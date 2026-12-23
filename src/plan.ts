@@ -21,8 +21,8 @@ const TONE = ["#ee8d72", "#5ea8d4", "#dfb040", "#7cb97a", "#ae8fdb", "#e08fb0"];
 const STAMP = { flip: "몇 명이 같을까?", most: "몇 명이 같을까?", all: "전원 일치", odd: "한 명만 다름", split: "1등 없음" };
 
 /** 누가 어디 앉고, 어떤 순서로 팻말을 들고, 무슨 말을 얼마나 빨리 할지 정한다 */
-export function direct(t: Topic, mine = "", pick: number | null = null) {
-  const f = facts(t), kind = shape(f), rand = rng(t.slug + t.week), lines = script(t, mine, pick);
+export function direct(t: Topic, mine = "", pick: number | null = null, lead: string | null = null) {
+  const f = facts(t), kind = shape(f), rand = rng(t.slug + t.week), lines = script(t, mine, pick, lead);
   const seat = [0, 1, 2, 3, 4, 5]; for (let i = 5; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [seat[i], seat[j]] = [seat[j], seat[i]]; }
   const top = f.top?.[0] ?? null, tie = !f.top && f.groups[0][1] > 1, alone = f.groups[0][1] === 1;
   const ais = f.now.map((x, i) => {
@@ -60,7 +60,7 @@ export function direct(t: Topic, mine = "", pick: number | null = null) {
   return {
     kind, cues, order, ais, rows, rest: alone ? 0 : f.groups.length - rows.length, top, tie, alone,
     before: f.before?.[0] ?? null, flipped: f.flipped, moved: f.moved, named: f.named, asked: f.asked,
-    label: t.label, question: t.question, source: source(t), stamp: STAMP[kind], look: LOOK[kind], tones: TONE,
+    label: t.label, question: t.question, source: source(t), stamp: lead ? "숏츠 0편" : STAMP[kind], look: LOOK[kind], tones: TONE,
     entry: Math.floor(rand() * 3), drift: rand() * 360, slug: t.slug, week: t.week, vow: pick,
   };
 }

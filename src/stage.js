@@ -301,6 +301,15 @@ export function room(look, t) {
   const d = n1((t * 14) % 96);
   return `<defs><pattern id="pt" width="96" height="96" patternUnits="userSpaceOnUse" patternTransform="translate(${d} ${d})"><g fill="${look.soft}" stroke="${look.soft}"><circle cx="24" cy="24" r="6"/><circle cx="72" cy="72" r="6"/></g></pattern></defs><rect width="${W}" height="${H}" fill="${look.bg}"/><rect width="${W}" height="${H}" fill="url(#pt)"/><circle cx="120" cy="90" r="230" fill="${look.soft}"/><circle cx="1000" cy="1780" r="300" fill="${look.soft}"/>`;
 }
+/** 같이 찍으면 이렇게 나온다고 보여 줄 때 카메라 자리에 서는 사람. 숨 쉬고 눈을 깜빡이고 말한다 */
+export function guest(t) {
+  const d = 14 * Math.sin(t * 1.1), nod = 5 * Math.sin(t * 2.3), shut = t % 3.4 < 0.13, talk = 6 + 11 * Math.abs(Math.sin(t * 6.5)), E = (x, y, a, b, f) => `<ellipse cx="${n1(x)}" cy="${n1(y)}" rx="${a}" ry="${n1(b)}" fill="${f}"/>`;
+  return `<rect width="${W}" height="${H}" fill="#dccfba"/><rect x="60" y="130" width="300" height="470" rx="14" fill="#b4cbd9"/><rect x="820" y="190" width="200" height="16" fill="#a98a68"/><rect x="850" y="110" width="44" height="80" rx="8" fill="#7f9c86"/><rect x="910" y="90" width="38" height="100" rx="8" fill="#c98d6b"/>`
+    + E(540 + d * 0.5, 1790, 455, 650, "#4f6c8f") + `<rect x="${n1(465 + d)}" y="850" width="150" height="320" rx="60" fill="#d9a784"/>`
+    + E(540 + d, 612 + nod, 232, 270, "#3d2e29") + E(540 + d, 672 + nod, 188, 232, "#ecbf9d") + `<path d="M${n1(352 + d)} ${n1(640 + nod)}q40 -190 200 -196 150 10 176 190 -90 -20 -140 -100 -90 90 -236 106Z" fill="#3d2e29"/>`
+    + [462, 618].map((x) => (shut ? `<path d="M${n1(x - 20 + d)} ${n1(672 + nod)}h40" stroke="#2b1f1b" stroke-width="8" stroke-linecap="round"/>` : E(x + d, 670 + nod, 17, 21, "#2b1f1b"))).join("")
+    + E(428 + d, 742 + nod, 34, 19, "#e7a184") + E(652 + d, 742 + nod, 34, 19, "#e7a184") + E(540 + d, 782 + nod, 36, talk, "#93423b");
+}
 export const ease = { back, out: eo, bump };
 export const credit = (s, y) => T(CX, y, s, { f: "N", size: 26, stroke: "#fff", sw: 7 });
 /** 칸에 다 들어가지 못한 글자. 비어 있어야 한다 */

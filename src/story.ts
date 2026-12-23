@@ -77,10 +77,10 @@ function twist(f: Facts): string {
 /** 예언 한 줄. -1은 아무도 안 바꾼다 */
 export const vow = (pick: number) => (pick < 0 ? "다음 주에는 아무도 답을 안 바꿉니다." : `다음 주에는 ${josa(AIS[pick][1], "이가")} 답을 바꿉니다.`);
 /** 영상 대본. mine은 만드는 사람이 고른 1등 */
-export function script(t: Topic, mine = "", pick: number | null = null): Line[] {
+export function script(t: Topic, mine = "", pick: number | null = null, lead: string | null = null): Line[] {
   const f = facts(t);
   return [
-    { kind: "hook", say: hook(f, t.label) },
+    { kind: "hook", say: lead ?? hook(f, t.label) },
     { kind: "ask", say: t.question },
     ...f.now.map((x, i): Line => ({ kind: "reveal", ai: i, say: sign(f, i).slice(0, 2).join(", ") || "1등을 대지 않았습니다" })),
     { kind: "count", say: count(f) },

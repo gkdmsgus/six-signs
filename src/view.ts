@@ -35,7 +35,7 @@ export function finding(all: Topic[], h: History): string {
 export function watchers(v: Videos): string {
   const w = tally(v), cited = w.by.reduce((n, x) => n + x.cited, 0), google = w.by.filter((x) => /Gemini|구글/.test(x.ai)).reduce((n, x) => n + x.cited, 0);
   const none = w.never.reduce((n, x) => n + x.answers, 0), sum = Math.max(...w.by.map((x) => x.cited / x.answers));
-  return `<h2>내 숏츠를 올리면 어느 AI가 볼까</h2>
+  return `<h2>유튜브를 근거로 드는 AI는 누구일까</h2>
 <p class="lede">유튜브 영상을 근거로 든 답 ${cited}개 가운데 <b>${google}개가 구글 AI</b>였습니다. ${josa(w.never.map((x) => x.ai).join(", "), "은는")} 답 ${none}개에서 <b>한 번도</b> 들지 않았습니다.</p>
 <ul class="eyes">${w.by.map((x, i) => { const k = x.cited / x.answers; return `<li class="${x.cited ? "sees" : "blind"}">${portrait(i, [0, 0.4], k > 0.1 ? "grin" : x.cited ? "smile" : "flat", !x.cited)}<b>${x.ai}</b><span>답 ${x.answers}개 중 ${x.cited}개</span><i style="--k:${(k / sum).toFixed(3)}"></i></li>`; }).join("")}</ul>
 <p class="small">질문 ${w.questions}개, ${day(w.from)} ~ ${day(w.to)} 여섯 주의 답 ${w.answers}개에 달린 출처를 셌습니다. 출처: <a href="https://www.genrank.com/ko-kr/sources">GenRank.com</a>, 질문마다의 링크는 아래 영상 옆에 있습니다.</p>`;
@@ -50,8 +50,8 @@ export function spot(v: Videos, t: Topic): string {
 /** 구글 AI가 영상을 찾는데 숏츠는 없는 주제. 여기서 바로 만들거나 찍는다 */
 export function empties(v: Videos, list: Topic[], base: string): string {
   const all = gaps(v, list.map((t) => t.slug)), open = all.filter((g) => g.empty), w = tally(v), films = new Set(Object.values(v.log).flat(2).filter((x) => x !== null)), shorts = [...films].filter((x) => x.startsWith("s:")).length;
-  const row = (g: Gap) => { const t = list.find((x) => x.slug === g.slug)!; return `<li><a href="${base}t/${t.slug}/"><strong>${esc(t.label)}</strong></a>${reel(g)}<span>답 ${g.asked}개 중 ${g.cited}개가 영상 ${g.films}편을 근거로 듦. 숏츠 ${g.shorts}편${g.old ? `, 제목이 작년인 영상 ${g.old}편` : ""}. ${link(t, `${day(w.to)} 주 질문`)}</span></li>`; };
-  return `<h2>AI는 영상을 찾는데 숏츠가 없는 주제 ${open.length}개</h2>
+  const row = (g: Gap) => { const t = list.find((x) => x.slug === g.slug)!; return `<li><a href="${base}t/${t.slug}/"><strong>${esc(t.label)}</strong></a>${reel(g)}<span>답 ${g.asked}개 중 ${g.cited}개가 유튜브를 인용. 나온 영상 ${g.films}편, 숏츠 ${g.shorts}편${g.old ? `, 제목이 작년인 영상 ${g.old}편` : ""}. ${link(t, `${day(w.to)} 주 질문`)}</span></li>`; };
+  return `<h2>구글 AI는 영상을 찾는데 숏츠가 없는 주제 ${open.length}개</h2>
 <p class="lede">AI가 답의 근거로 든 유튜브 영상 ${films.size}편 가운데 <b>숏츠는 ${shorts}편뿐</b>입니다. 아래 주제에서는 구글 AI가 영상을 거듭 찾았는데, 근거로 나온 숏츠가 한 편도 없었습니다.</p>
 ${open.length ? `<ol class="gaps">${open.slice(0, 6).map(row).join("")}</ol>${open.length > 6 ? `<details><summary>빈자리 ${open.length - 6}개 더</summary><ol class="gaps" start="7">${open.slice(6).map(row).join("")}</ol></details>` : ""}` : `<p class="empty">${notice.noGap}</p>`}
 <p class="small">한 칸이 답 하나입니다. ${day(w.from)} ~ ${day(w.to)} 여섯 주, 구글 AI 개요와 Gemini의 답을 셌습니다. 영상을 근거로 든 답이 세 개 이상이고 숏츠가 없으면 빈자리로 봅니다. 유튜브에 숏츠가 아예 없다는 뜻은 아니고, 여기 올린다고 AI가 꼭 근거로 드는 것도 아닙니다. 출처: <a href="https://www.genrank.com/ko-kr/sources">GenRank.com</a></p>`;
@@ -78,11 +78,11 @@ export function render(all: Topic[], slug: string | null, base: string, v: Video
   return `<header><a class="logo" href="${base}">팻말 들어</a><nav><a href="#oracle">예언</a><a href="#gaps">빈자리</a></nav></header>
 <main>
 <p id="banner" role="status" hidden></p><noscript><p class="empty">${notice.noScript}</p></noscript>
-<div class="intro"><h1>${slug ? `${esc(t.label)} 숏츠 한 편 만들기` : "AI는 영상을 찾는데 숏츠가 없는 자리"}</h1>
+<div class="intro"><h1>${slug ? `${esc(t.label)} 숏츠 한 편 만들기` : "구글 AI는 영상을 찾는데 <br>숏츠가 없는 자리"}</h1>
 <p>내일 올릴 숏츠가 없는 일요일 밤, 빈자리를 골라 AI 여섯과 같이 찍으세요.</p>
-<a id="next-look" href="#vow"><b>${day(next)} 월요일</b><span>누가 답을 바꿀지 예언하면, 이날 2편이 생깁니다</span></a></div>
+<a id="next-look" href="#vow"><b>${day(next)} 월요일</b><span>예언하면 이날 맞혔는지 알려 드려요</span></a></div>
 <div class="studio">
-<div class="screen"><canvas id="stage" width="540" height="960" aria-label="${esc(t.label)} 영상 미리 보기"></canvas><img id="poster" src="${base}cover/${t.slug}.webp" alt="AI 여섯이 ${esc(t.label)} 1등 팻말을 든 장면" width="540" height="960"><button id="play" aria-label="소리와 함께 재생">소리 켜고 보기</button></div>
+<div class="view"><div class="tabs" role="group" aria-label="미리 보기 고르기"><button id="with" aria-pressed="true">같이 찍기</button><button id="alone" aria-pressed="false">영상만</button></div><div class="screen"><canvas id="stage" width="540" height="960" aria-label="${esc(t.label)} 영상 미리 보기"></canvas><img id="poster" src="${base}cover/${t.slug}.webp" alt="AI 여섯이 ${esc(t.label)} 1등 팻말을 든 장면" width="540" height="960"><button id="play" aria-label="소리와 함께 재생">소리 켜고 보기</button></div></div>
 <div class="desk">
 <section class="first"><h2>주제</h2><div class="chips" id="topics">${list.map((x, i) => `<a href="${href(x)}" data-slug="${x.slug}"${x === t ? ' aria-current="true"' : ""}${i > 6 && x !== t ? " data-far" : ""}${empty.has(x.slug) ? ' class="open"' : ""}>${esc(x.label)}</a>`).join("")}<button id="more">${list.length - 7}개 더</button></div><p id="hook">${esc(hook(facts(t), t.label))}</p><p id="spot">${spot(v, t)}</p><p class="small" id="from">${link(t, `${day(t.week)} 주, GenRank.com 질문 보기`)}</p><p id="part" hidden></p></section>
 <section class="vow" id="vow"><h2>다음 주 예언</h2><p>누가 답을 바꿀까요? 맞았는지 ${day(next)} 월요일에 알려 드립니다.</p><div id="betting">${bets(h, t)}</div><p class="small" id="vow-note" role="status">고르면 마지막 장면에 들어가요.</p></section>
@@ -94,7 +94,7 @@ export function render(all: Topic[], slug: string | null, base: string, v: Video
 <section class="sheet" id="gaps">${empties(v, list, base)}</section>
 <section class="sheet" id="who">${watchers(v)}
 <div id="shown">${shown(v, t)}</div>
-<form id="track"><h3><label for="mine-url">올린 영상을 지켜볼까요?</label></h3><p>주소를 넣어 두면, 새 답이 들어온 뒤 다시 왔을 때 AI가 근거로 들었는지 먼저 알려 드립니다. 다음 답은 ${day(next)} 월요일입니다.</p><div><input id="mine-url" inputmode="url" autocomplete="off" placeholder="https://youtube.com/shorts/…"><button>지켜보기</button></div><p id="track-note" role="status"></p><ul id="tracked"></ul></form></section>
+<form id="track"><h3><label for="mine-url">올린 영상을 지켜볼까요?</label></h3><p>주소를 넣어 두면, 새 답이 들어온 뒤 다시 왔을 때 AI가 근거로 들었는지 먼저 알려 드립니다. 다음 답은 ${day(next)} 월요일입니다.</p><div><input id="mine-url" inputmode="url" autocomplete="off" placeholder="유튜브 주소"><button>지켜보기</button></div><p id="track-note" role="status"></p><ul id="tracked"></ul></form></section>
 <section class="sheet" id="answers"><details><summary>대본의 근거가 된 답과 GenRank.com 링크 보기</summary><div id="said">${answers(t)}</div></details></section>
 <section class="sheet" id="week">${finding(all, h)}<h3>이번 주 이야기 ${list.length}개</h3><ul class="stories">${list.map((x) => `<li><a href="${href(x)}">${esc(hook(facts(x), x.label))}</a> <small>${link(x, `${day(x.week)} 주 질문`)}</small></li>`).join("")}</ul><p><button id="remind" class="plain">다음 주 새 이야기 달력에 넣기</button></p></section>
 </main>

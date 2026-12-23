@@ -1,8 +1,8 @@
 // AI가 답의 근거로 든 유튜브 영상을 센다. 화면과 네트워크를 모른다.
-import { AIS } from "./story.ts";
+import { AIS, type Topic } from "./story.ts";
 
 /** log["질문|주"][AI 순서]: 답이 없으면 null, 있으면 근거로 든 영상 번호들. 숏츠는 s:로 시작한다 */
-export type Videos = { log: Record<string, (string[] | null)[]>; titles: Record<string, string> };
+export type Videos = { log: Record<string, (string[] | null)[]>; titles: Record<string, string>; unsure?: string[] };
 export type Cited = { id: string; shorts: boolean; title: string; ai: string; slug: string; week: string };
 
 /** 유튜브 주소에서 영상 번호를 꺼낸다. 영상 주소가 아니면 null */
@@ -35,7 +35,9 @@ export function gap(v: Videos, slug: string): Gap {
   const rows = Object.entries(v.log).filter(([k]) => k.startsWith(`${slug}|`)).sort(([a], [b]) => a.localeCompare(b)), answers = rows.flatMap(([, r]) => EYES.flatMap((i) => (r[i] ? [r[i]!.length > 0] : [])));
   const ids = new Set(rows.flatMap(([, r]) => EYES.flatMap((i) => r[i] ?? []))), year = Number(rows.at(-1)?.[0].split("|")[1].slice(0, 4) ?? 0), shorts = [...ids].filter((x) => x.startsWith("s:")).length, cited = answers.filter(Boolean).length;
   const old = [...ids].filter((x) => { const s = v.titles[x.replace(/^s:/, "")] ?? ""; return s.includes(String(year - 1)) && !s.includes(String(year)); }).length;
-  return { slug, answers, asked: answers.length, cited, films: ids.size, shorts, old, empty: cited >= 3 && !shorts };
+  return { slug, answers, asked: answers.length, cited, films: ids.size, shorts, old, empty: cited >= 3 && !shorts && ![...ids].some((x) => v.unsure?.includes(x)) }; // 숏츠인지 확인하지 못한 영상이 있으면 빈자리라고 하지 않는다
 }
+/** 빈자리에서 찍는 영상의 첫마디. 빈자리가 아니면 null */
+export function lead(v: Videos, t: Topic): string | null { const g = gap(v, t.slug); return g.empty ? `여섯 주 동안 구글 AI가 근거로 든 ${t.label} 영상 ${g.films}편, 숏츠는 0편. 그래서 찍었습니다.` : null; }
 /** 빈자리부터, 영상을 자주 찾는 순서로 */
 export const gaps = (v: Videos, slugs: string[]): Gap[] => slugs.map((s) => gap(v, s)).sort((a, b) => Number(b.empty) - Number(a.empty) || b.cited / b.asked - a.cited / a.asked || b.films - a.films);

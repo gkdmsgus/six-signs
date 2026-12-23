@@ -22,7 +22,7 @@ async function tidyUp(raw: Blob, step: (k: number) => void): Promise<Blob> {
 }
 
 /** 촬영 창을 연다. 닫힐 때 끝난다 */
-export async function open(box: HTMLDialogElement, file: string, make: (side: Side) => Show, hand: (f: File) => Promise<string>, copy: () => Promise<string>): Promise<void> {
+export async function open(box: HTMLDialogElement, file: string, make: (side: Side) => Show, hand: (f: File) => Promise<string>, copy: () => Promise<string>, watch: (url: string) => string | null): Promise<void> {
   let side: Side = "me", at = 0, began = performance.now(), lift = 0, live = true, rec: MediaRecorder | null = null, start = 0, cam: MediaStream | null = null, cost = 0, tick = 0, swapping = false;
   let S = make(side), list = S.list;
   const video = el("video", { muted: true, playsInline: true }), cv = el("canvas", { width: W, height: H }), g = cv.getContext("2d", { alpha: false })!, over = el("canvas", { width: W, height: H }), og = over.getContext("2d")!;
@@ -98,9 +98,11 @@ export async function open(box: HTMLDialogElement, file: string, make: (side: Si
     say.textContent = `${Math.round(sec)}초, ${(blob.size / 1e6).toFixed(1)}MB${ext === "webm" ? ". 이 브라우저는 webm으로만 저장합니다. 인스타그램에는 mp4가 필요할 수 있어요." : ""}`;
     const v = el("video", { src: url, controls: true, playsInline: true }), again = el("button", { type: "button", className: "plain", textContent: "다시 찍기" }), text = el("button", { type: "button", className: "plain", textContent: "올릴 글 복사" }), save = el("button", { type: "button", className: "go", textContent: "저장하거나 바로 올리기" });
     save.onclick = async () => (say.textContent = await hand(clip)); text.onclick = async () => (say.textContent = await copy());
-    again.onclick = () => { URL.revokeObjectURL(url); box.close(); void open(box, file, make, hand, copy); };
+    again.onclick = () => { URL.revokeObjectURL(url); box.close(); void open(box, file, make, hand, copy, watch); };
+    const url2 = document.createElement("input"), after = document.createElement("form"); url2.type = "text"; url2.inputMode = "url"; url2.placeholder = "올린 유튜브 주소"; after.className = "posted"; after.append(url2, el("button", { textContent: "지켜보기" })); url2.setAttribute("aria-label", "올린 유튜브 주소. AI가 근거로 드는지 지켜봅니다");
+    after.onsubmit = (e) => { e.preventDefault(); const said = watch(url2.value); say.textContent = said ?? notice.notUrl; if (said) after.remove(); };
     box.oncancel = null; box.onclose = () => URL.revokeObjectURL(url);
-    box.replaceChildren(el("div", { className: "got" }, el("h2", { textContent: "잘 찍혔나요?" }), v, say, save, el("div", {}, again, text, el("button", { type: "button", className: "plain", textContent: "닫기", onclick: () => box.close() }))));
+    box.replaceChildren(el("div", { className: "got" }, el("h2", { textContent: "잘 찍혔나요?" }), v, say, save, after, el("div", {}, again, text, el("button", { type: "button", className: "plain", textContent: "닫기", onclick: () => box.close() }))));
     Object.assign(window, { clip: blob }); // 시험에서 결과를 꺼내 본다
   }
   show(); await Promise.all([document.fonts.load('400 40px "Jua"', S.text), document.fonts.load('800 40px "Noto Sans KR"', S.text)]).catch(() => {}); await camera();

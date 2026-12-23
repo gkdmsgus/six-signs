@@ -50,7 +50,7 @@ writeFileSync("src/topics.json", JSON.stringify(out, null, 1) + "\n");
 
 // 주마다 여섯이 부른 1등. 예언이 맞았는지 가리는 데 쓴다. 이미 적어 둔 주는 다시 받지 않는다
 const past: History = existsSync("src/history.json") ? JSON.parse(readFileSync("src/history.json", "utf8")) : {};
-for (const { slug } of out) for (let back = 5; back >= 0; back--) {
+for (const [slug] of TOPICS) for (let back = 5; back >= 0; back--) { // 화면에서 빠진 주제도 걸어 둔 예언은 가려야 한다
   const w = sunday(back); if (past[slug]?.[w]) continue;
   const j = await get(slug, w); if (!j.responses?.length) continue;
   const f = firsts(j, slug); (past[slug] ??= {})[w] = AIS.map(([re]) => f[Object.keys(f).find((k) => re.test(k)) ?? ""] ?? []);
@@ -66,13 +66,17 @@ for (const { slug } of out) for (let back = 5; back >= 0; back--) {
     return [...new Set((r.citations ?? []).flatMap((c) => { const v = videoId(c.url); if (!v) return []; if (c.title && !/^(www\.)?youtube\.com$|^- YouTube$/.test(c.title)) book.titles[v.id] ??= c.title.replace(/ - YouTube$/, ""); return [(v.shorts ? "s:" : "") + v.id]; }))]; });
 }
 // 숏츠인데 일반 주소로 인용되기도 한다. 새로 적은 영상은 /shorts/ 주소가 그대로 열리는지로 가린다
-const fresh = new Set(Object.entries(book.log).filter(([k]) => !known.has(k)).flatMap(([, r]) => r.flat()).filter((x): x is string => !!x && !x.startsWith("s:")));
-for (const id of fresh) if ((await fetch(`https://www.youtube.com/shorts/${id}`, { method: "HEAD", redirect: "manual" }).catch(() => null))?.status === 200) for (const r of Object.values(book.log)) r.forEach((ids, i) => { if (ids) r[i] = ids.map((x) => (x === id ? `s:${id}` : x)); });
+const fresh = new Set([...(book.unsure ?? []), ...Object.entries(book.log).filter(([k]) => !known.has(k)).flatMap(([, r]) => r.flat()).filter((x): x is string => !!x && !x.startsWith("s:"))]), unsure: string[] = [];
+for (const id of fresh) {
+  const got = (await fetch(`https://www.youtube.com/shorts/${id}`, { method: "HEAD", redirect: "manual" }).catch(() => null))?.status ?? 0;
+  if (got === 200) for (const r of Object.values(book.log)) r.forEach((ids, i) => { if (ids) r[i] = ids.map((x) => (x === id ? `s:${id}` : x)); });
+  else if (got < 300 || got >= 400) unsure.push(id); // 확인하지 못했으면 다음 주에 다시 묻고, 그동안 빈자리로 세지 않는다
+}
 // 답에 제목이 없는 영상은 유튜브에 묻고, 지금 볼 수 없는 영상은 제목을 비워 화면에서 뺀다
 for (const id of new Set(Object.values(book.log).flat(2).filter((x) => x !== null).map((x) => x.replace(/^s:/, "")))) {
   if (book.titles[id]) continue;
   const r = await fetch(`https://www.youtube.com/oembed?format=json&url=https://youtu.be/${id}`).catch(() => null);
   if (r?.ok) book.titles[id] = ((await r.json()) as { title: string }).title;
 }
-writeFileSync("src/videos.json", JSON.stringify({ log: Object.fromEntries(Object.entries(book.log).sort()), titles: book.titles }, null, 1).replace(/\n\s{3,}/g, " ").replace(/ \]/g, "]") + "\n");
+writeFileSync("src/videos.json", JSON.stringify({ log: Object.fromEntries(Object.entries(book.log).sort()), titles: book.titles, ...(unsure.length ? { unsure } : {}) }, null, 1).replace(/\n\s{3,}/g, " ").replace(/ \]/g, "]") + "\n");
 console.log(`주제 ${out.length}개, ${week}`);

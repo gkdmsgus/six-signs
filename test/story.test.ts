@@ -7,9 +7,9 @@ import { mix, SR, tidy } from "../src/sound.ts";
 import { clean, facts, josa, post, script, shape, spice, week, vow, type Topic } from "../src/story.ts";
 import { notice } from "../src/notice.ts";
 import { beats, POP, same, sequel } from "../src/beats.ts";
-import { habit, judge, moved, odds, type History } from "../src/oracle.ts";
+import { habit, judge, lapsed, moved, odds, type History } from "../src/oracle.ts";
 import { empties, finding, lineup, render, shown, spot, usable, watchers } from "../src/view.ts";
-import { cited, gap, gaps, shelf, tally, videoId, type Videos } from "../src/videos.ts";
+import { cited, gap, gaps, lead, shelf, tally, videoId, type Videos } from "../src/videos.ts";
 
 const ids = ["openai/gpt", "anthropic/claude", "google/gemini", "serpapi/google-ai-overview", "serpapi/naver-ai-overview", "serpapi/naver-ai-mode"];
 const T = (now: string[][], was: string[][]): Topic => ({ slug: "s", label: "빵", question: "어디?", week: "2026-12-20", before: "2026-12-13", now: Object.fromEntries(ids.map((k, i) => [k, now[i]])), was: Object.fromEntries(ids.map((k, i) => [k, was[i]])) });
@@ -86,8 +86,16 @@ test("예언: 새 답이 없으면 기다리고, 들어오면 맞았는지 가�
 });
 test("2편 대본이 결과와 같은 말을 한다", () => {
   const say = (pick: number, all = 0, next: number | null = null) => { const v = { slug: "s", week: "2026-12-13", pick }; return sequel("빵", v, judge(H, v)!, { all, hit: 1 }, next).map((b) => b.say).join(" "); };
-  assert.match(say(0), /ChatGPT가 답을 바꾼다고 했습니다.*12월 13일 주에는 가\..*12월 20일 주에는 나!.*맞았습니다.*딱 한 명/); assert.match(say(1), /빗나갔습니다. 답이 그대로/); assert.match(say(4), /무효/); assert.match(say(-1), /빗나갔습니다. 답이 바뀌었네요/);
+  assert.match(say(0), /지난 예언.*ChatGPT가 답을 바꾼다고 했습니다.*12월 13일 주에는 가\..*12월 20일 주에는 나!.*제 예언이 맞았습니다.*딱 한 명/); assert.match(say(1), /빗나갔습니다. 답이 그대로/); assert.match(say(4), /무효/); assert.match(say(-1), /빗나갔습니다. 답이 바뀌었네요/);
   assert.ok(!/지금까지/.test(say(0, 1))); assert.match(say(0, 3), /3번 중 1번 맞혔습니다/); assert.match(say(0, 0, 5), /네이버 AI탭이 답을 바꿉니다/);
 });
 test("예언은 1편 끝과 올릴 글에 들어간다", () => { const t = usable(all)[0]; assert.match(script(t, "우리 동네", 2).at(-1)!.say, /제 1등은 우리 동네. 다음 주에는 Gemini가 답을 바꿉니다/); assert.match(post(t, "", -1).body, /제 예언: 다음 주에는 아무도/); assert.ok(beats(t, "", "me", 0).some((b) => b.say === vow(0))); assert.equal(beats(t, "", "me").some((b) => b.kind === "vow"), false); });
 test("모든 주제에서 지난주로 예언을 해 볼 수 있다", () => { for (const t of all) for (let i = -1; i < 6; i++) { const j = judge(past, { slug: t.slug, week: t.before, pick: i }); assert.equal(j?.next, t.week, t.label); assert.deepEqual(j!.moved.map((x) => x === true), facts(t).changed, t.label); } });
+
+test("연습으로 만든 영상은 예언이라고 말하지 않는다", () => { const v = { slug: "s", week: "2026-12-13", pick: 0 }, t = sequel("빵", v, judge(H, v)!, { all: 0, hit: 0 }, null, true).map((b) => b.say).join(" "); assert.match(t, /지난주 답으로 연습합니다/); assert.ok(!/제 예언|지난 예언/.test(t)); const m = readFileSync("src/main.ts", "utf8"); assert.match(m, /dataset\.done\) return/); });
+test("1등을 대지 않은 주를 이름처럼 외치지 않는다", () => { const v = { slug: "s", week: "2026-12-13", pick: 4 }; assert.ok(sequel("빵", v, judge(H, v)!, { all: 0, hit: 0 }).some((b) => b.say === "12월 20일 주에는 1등을 대지 않았습니다.")); });
+test("더 재지 않는 질문의 예언은 끝없이 기다리지 않는다", () => { const h: History = { ...H, old: { "2026-11-29": [A, A, A, A, A, A] } }; assert.equal(lapsed(h, { slug: "old", week: "2026-11-29", pick: 0 }), true); assert.equal(lapsed(h, { slug: "s", week: "2026-12-20", pick: 0 }), false); assert.equal(lapsed(h, { slug: "s", week: "2026-12-13", pick: 0 }), false); });
+test("빈자리에서 찍는 영상은 빈자리 이야기로 시작하고, 수가 자료와 같다", () => {
+  for (const t of usable(all)) { const g = gap(videos, t.slug), l = lead(videos, t), first = beats(t, "", "me", null, l)[0].say; assert.equal(l !== null, g.empty, t.label); if (l) { assert.ok(l.includes(`영상 ${g.films}편, 숏츠는 0편`)); assert.equal(first, l); assert.equal(script(t, "", null, l)[0].say, l); const d = direct(t, "", null, l), p = schedule(d, d.cues.map(readTime)); assert.ok(p.dur > 20 && p.dur < 45); } }
+  const v: Videos = { titles: {}, unsure: ["b"], log: { "s|2026-12-13": [[], [], ["a"], ["b"], [], []], "s|2026-12-20": [[], [], ["a"], [], [], []] } }; assert.equal(gap(v, "s").empty, false); assert.equal(gap({ ...v, unsure: [] }, "s").empty, true);
+});

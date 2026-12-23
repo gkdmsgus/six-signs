@@ -3,29 +3,29 @@ import { paint } from "./paint.ts";
 import { direct, readTime, schedule, type Plan } from "./plan.ts";
 import { mix, SR } from "./sound.ts";
 import type { Show } from "./scene.ts";
-import { frame, init, overflowed, room } from "./stage.js";
+import { frame, guest, init, overflowed, room } from "./stage.js";
 import type { Topic } from "./story.ts";
 
 /** svg(t)는 t초의 그림. cover는 표지로 멈출 때, end는 마지막 장면을 보여 줄 때 */
 export type Film = { dur: number; fps: number; pcm: Float32Array; svg: (t: number) => string; cover: number; end: number; look: { bg: string; soft: string }; cues: { speak: string }[] };
 /** voices: 대본 줄마다 녹음한 목소리. 없으면 읽을 시간만큼 자막이 머문다 */
-export async function shoot(topic: Topic, mine = "", voices: Float32Array[] | null = null, pick: number | null = null): Promise<Film & { plan: Plan }> {
-  const d = direct(topic, mine, pick), durs = d.cues.map((c, i) => (voices?.[i]?.length ? voices[i].length / SR : readTime(c)));
+export async function shoot(topic: Topic, mine = "", voices: Float32Array[] | null = null, pick: number | null = null, lead: string | null = null): Promise<Film & { plan: Plan }> {
+  const d = direct(topic, mine, pick, lead), durs = d.cues.map((c, i) => (voices?.[i]?.length ? voices[i].length / SR : readTime(c)));
   const plan = schedule(d, durs), drums = plan.sfx.filter((e) => e.type === "roll").map((e): [number, number] => [e.t, e.t + (e.len ?? 0.6)]);
   const talk = voices ? plan.scenes.flatMap((s, i) => (voices[i]?.length ? [{ at: s.v0, pcm: voices[i] }] : [])) : [];
   const pcm = mix(plan.dur, talk, plan.sfx, { key: Math.floor(plan.drift / 60) - 2, bpm: 96 + Math.floor(plan.drift / 18), bed: true, stops: drums });
   await init(plan);
   return { plan, pcm, dur: plan.dur, fps: plan.fps, svg: frame, cover: plan.cover, end: plan.scenes.at(-1)!.t0 + 1.2, look: plan.look, cues: plan.cues };
 }
-/** 줄마다 넘어가는 대본(2편)을 카메라 없이 영상으로. 목소리가 있으면 그 길이에, 없으면 읽을 시간에 맞춘다 */
-export async function reel(show: Show, voices: Float32Array[] | null = null): Promise<Film> {
-  const look = { bg: "#f6efe4", soft: "#ecdfca" }, t0s: number[] = []; let dur = 0;
-  show.list.forEach((b, i) => { t0s.push(dur); const talk = voices?.[i]?.length ? voices[i].length / SR + 0.5 : 0.9 + b.say.length * 0.098; dur += Math.max(talk, show.hold(i) + 0.7) + (i === show.list.length - 1 ? 1.4 : 0); });
+/** 줄마다 넘어가는 대본을 카메라 없이 영상으로. withGuest면 같이 찍은 모습을 보여 주는 견본이다. 목소리가 있으면 그 길이에, 없으면 읽을 시간에 맞춘다 */
+export async function reel(show: Show, voices: Float32Array[] | null = null, withGuest = false): Promise<Film> {
+  const look = { bg: "#f6efe4", soft: "#ecdfca" }, side = withGuest ? "me" : "film", t0s: number[] = []; let dur = 0;
+  show.list.forEach((b, i) => { t0s.push(dur); const talk = voices?.[i]?.length ? voices[i].length / SR + 0.5 : 0.9 + b.say.length * 0.098; dur += Math.max(talk, show.hold(i) + (withGuest ? 1.3 : 0.7)) + (i === show.list.length - 1 ? 1.4 : 0); });
   const sfx = show.list.flatMap((_, i) => show.sounds(i).map((e) => ({ ...e, t: t0s[i] + e.t }))), stops = sfx.filter((e) => e.type === "roll").map((e): [number, number] => [e.t, e.t + (e.len ?? 0.6)]);
   const pcm = mix(dur, (voices ?? []).flatMap((v, i) => (v.length ? [{ at: t0s[i] + 0.15, pcm: v }] : [])), sfx, { key: 1, bpm: 104, bed: true, stops });
   await Promise.all([document.fonts.load('400 40px "Jua"', show.text), document.fonts.load('800 40px "Noto Sans KR"', show.text)]);
   const at = (t: number) => Math.max(0, t0s.filter((x) => t >= x).length - 1);
-  return { dur, fps: 30, pcm, look, cues: show.list.map((b) => ({ speak: b.say })), cover: t0s[3] + 1, end: t0s.at(-1)! + 1, svg: (t) => room(look, t) + show.frame(at(t), t - t0s[at(t)], t, "film", 0) };
+  return { dur, fps: 30, pcm, look, cues: show.list.map((b) => ({ speak: b.say })), cover: withGuest ? t0s[2] + show.hold(2) + 0.6 : t0s[3] + 1, end: t0s.at(-1)! + 1, svg: (t) => (withGuest ? guest(t) : room(look, t)) + show.frame(at(t), t - t0s[at(t)], t, side, 0) };
 }
 export const draw = (g: CanvasRenderingContext2D, f: Film, t: number) => paint(g, f.svg(t));
 export { overflowed };

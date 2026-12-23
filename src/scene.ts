@@ -21,8 +21,8 @@ export type Show = {
 const fidget = (x: number): Look => [x < 494 ? -0.8 : 0.8, 0.45];
 
 /** 1편: 이번 주 답 */
-export function first(t: Topic, mine: string, side: Side, pick: number | null): Show {
-  const list = beats(t, mine, side, pick), d = direct(t, mine), mates = same(t, mine), rv = list.findIndex((b) => b.kind === "reveal"), top = d.top;
+export function first(t: Topic, mine: string, side: Side, pick: number | null, lead: string | null = null): Show {
+  const list = beats(t, mine, side, pick, lead), d = direct(t, mine), mates = same(t, mine), rv = list.findIndex((b) => b.kind === "reveal"), top = d.top;
   return {
     list, text: JSON.stringify(d) + list.map((b) => b.say + b.do).join("") + mine + "내 1등 지난주 외",
     hold: (at) => (at === rv ? POP(5) : 0),
@@ -60,12 +60,12 @@ export function first(t: Topic, mine: string, side: Side, pick: number | null): 
 }
 
 /** 2편: 지난 예언이 맞았나 */
-export function second(label: string, v: Vow, j: Judged, score: { all: number; hit: number }, next: number | null): Show {
-  const list = sequel(label, v, j, score, next), one = v.pick >= 0, FLIP = 1.05, TURN = (i: number) => 0.7 + i * 0.28;
+export function second(label: string, v: Vow, j: Judged, score: { all: number; hit: number }, next: number | null, trial = false): Show {
+  const list = sequel(label, v, j, score, next, trial), one = v.pick >= 0, FLIP = 1.05, TURN = (i: number) => 0.7 + i * 0.28;
   const names = [...new Set(j.now.flat())], tone = (x: string[]) => (x.length ? TONE[names.indexOf(x[0]) % 6] : GREY), when = `출처: GenRank.com ${j.week.slice(0, 4)}년 ${day(j.week)} 주, ${day(j.next)} 주`;
   const step = (k: string) => list.findIndex((b) => b.kind === k), changed = j.moved.flatMap((m, i) => (m ? [i] : []));
   return {
-    list, text: JSON.stringify([label, j.was, j.now, list, AIS.map(([, ai]) => ai), when]) + "예언 다음 주 외…",
+    list, text: JSON.stringify([label, j.was, j.now, list, AIS.map(([, ai]) => ai), when]) + "예언 편 연습 다음 주 외…0123456789",
     hold: (at) => (list[at].kind === "after" ? FLIP + 0.5 : list[at].kind === "others" ? TURN(changed.length) + 0.2 : 0),
     frame(at, u, now, side, lift) {
       const G = at3(side), b = list[at], seat = AIS.map((_, i) => [G.x[i % 3], G.y[i > 2 ? 1 : 0]] as const);
@@ -89,7 +89,7 @@ export function second(label: string, v: Vow, j: Judged, score: { all: number; h
       });
       const hide = b.kind === "after" && one && u < FLIP, say = hide ? `${day(j.next)} 주에는…` : b.say, k = ease.back((b.kind === "after" && u >= FLIP ? u - FLIP : u) / 0.16);
       const good = b.kind === "verdict" && j.hit;
-      return actors.join("") + words(say, G.words, { size: b.kind === "verdict" || b.kind === "end" || b.kind === "after" ? 80 : 64, k, fill: good ? "#c4482f" : undefined, tag: b.kind === "recall" ? "예언 2편" : b.kind === "vow" ? "다음 예언" : b.kind === "end" ? "댓글로 알려 주세요" : "", bg: b.kind === "recall" ? "#2b3350" : "#c4482f" }) + credit(when, G.credit);
+      return actors.join("") + words(say, G.words, { size: b.kind === "verdict" || b.kind === "end" || b.kind === "after" ? 80 : 64, k, fill: good ? "#c4482f" : undefined, tag: b.kind === "recall" ? (trial ? "연습" : `예언 ${(v.ep ?? 1) + 1}편`) : b.kind === "vow" ? "다음 예언" : b.kind === "end" ? "댓글로 알려 주세요" : "", bg: b.kind === "recall" ? "#2b3350" : "#c4482f" }) + credit(when, G.credit);
     },
     sounds(at) {
       const k = list[at].kind;

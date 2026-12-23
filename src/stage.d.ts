@@ -9,4 +9,5 @@ export function words(s: string, y: number, o?: { size?: number; fill?: string; 
 export function myBoard(name: string, y: number, k: number, t: number): string;
 export function credit(s: string, y: number): string;
 export function room(look: { bg: string; soft: string }, t: number): string;
+export function guest(t: number): string;
 export const ease: { back(k: number): number; out(k: number): number; bump(k: number): number };
