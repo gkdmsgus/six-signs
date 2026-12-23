@@ -14,7 +14,7 @@ export function answers(t: Topic): string {
 }
 export function finding(all: Topic[]): string {
   const w = week(all), [most] = w.by, calm = w.by.at(-1)!, pct = (x: { seen: number; changed: number }) => Math.round((x.changed / x.seen) * 100), t = all[0];
-  return `<h2>AI의 1등은 일주일이면 셋 중 하나가 바뀝니다</h2>`.replace("셋 중 하나가", w.changed / w.seen > 0.45 ? "절반쯤" : w.changed / w.seen > 0.29 ? "셋 중 하나가" : "꽤 많이") + `<p>질문 ${all.length}개를 ${day(t.before)} 주와 ${day(t.week)} 주에 똑같이 던진 기록을 견줬습니다. 두 주 모두 1등을 부른 ${w.seen}번 가운데 <b>${w.changed}번</b>은 이름이 완전히 달라졌습니다. 가장 자주 바꾼 곳은 ${most.ai}(${pct(most)}%), 가장 덜 바꾼 곳은 ${calm.ai}(${pct(calm)}%)입니다. 여섯이 모두 같은 1등을 부른 질문은 ${w.shapes.all}개뿐입니다.</p>
+  return `<h2>AI의 1등은 일주일 뒤 열에 ${["영", "하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉", "열"][Math.round((w.changed / w.seen) * 10)]}꼴로 바뀝니다</h2>` + `<p>질문 ${all.length}개를 ${day(t.before)} 주와 ${day(t.week)} 주에 똑같이 던진 기록을 견줬습니다. 두 주 모두 1등을 부른 ${w.seen}번 가운데 <b>${w.changed}번</b>은 이름이 완전히 달라졌습니다. 가장 자주 바꾼 곳은 ${most.ai}(${pct(most)}%), 가장 덜 바꾼 곳은 ${calm.ai}(${pct(calm)}%)입니다. 여섯이 모두 같은 1등을 부른 질문은 ${w.shapes.all}개뿐입니다.</p>
 <p class="small">바뀐 답이 영상의 이야깃거리가 됩니다. 출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a></p>`;
 }
 
