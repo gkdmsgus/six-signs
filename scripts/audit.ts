@@ -24,6 +24,11 @@ for (const p of pages) {
   if (/undefined|NaN|\[object/.test(text)) no("깨진 글자");
   if (!/https:\/\/www\.genrank\.com\/ko-kr\/q\//.test(t) && !/최근 9주 답에서는 나오지 않았습니다/.test(t)) no("GenRank 질문 링크 없음");
   if (/noindex/.test(t)) no("검색을 막음");
+  // 방 셋 가운데 그 주소의 방 하나만 열려 있다
+  const want = p === "dist/gaps/index.html" ? "gaps" : p === "dist/oracle/index.html" ? "oracle" : "studio", shownRooms = [...t.matchAll(/<div class="room[^"]*" id="(\w+)"( hidden)?>/g)].filter((m) => !m[2]).map((m) => m[1]);
+  if (shownRooms.join() !== want) no(`열린 방이 ${shownRooms.join() || "없음"}, ${want}이어야 함`);
+  if (!new RegExp(`data-room="${want}"[^>]*aria-current="page"`).test(t)) no("메뉴에 지금 방 표시가 없음");
+  if (!/출처: <a href="https:\/\/www\.genrank\.com\/ko-kr/.test(t)) no("출처 표시 없음");
   // AI 답에서 옮긴 문장 옆에는 어느 주, 어느 질문인지와 GenRank 질문 링크가 있다
   for (const [, li] of (t.match(/<ul class="quotes">([\s\S]*?)<\/ul>/)?.[1] ?? "").matchAll(/<li>([\s\S]*?)<\/li>/g)) {
     const plain = li.replace(/<!-- -->/g, "");
@@ -37,6 +42,7 @@ for (const p of pages) {
 // 없는 주소에 나오는 쪽: 검색에 올리지 않고, 고를 주제를 보여 준다
 const gone = existsSync("dist/404.html") ? readFileSync("dist/404.html", "utf8") : "";
 if (!/noindex/.test(gone) || !/찾는 쪽이 없습니다/.test(gone) || (gone.match(/href="\/six-signs\/t\//g)?.length ?? 0) < 8) bad.push("404.html이 없거나 안내가 모자람");
+for (const need of ["dist/index.html", "dist/gaps/index.html", "dist/oracle/index.html"]) if (!pages.includes(need)) bad.push(`${need} 없음`);
 if (pages.length < 12) bad.push(`페이지가 ${pages.length}개뿐`);
 const map = readFileSync("dist/sitemap.xml", "utf8").match(/<loc>/g)?.length ?? 0;
 if (map !== pages.length) bad.push(`사이트맵 ${map}개, 페이지 ${pages.length}개`);
