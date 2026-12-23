@@ -10,6 +10,10 @@ export function videoId(url: string): { id: string; shorts: boolean } | null {
   const m = url.trim().match(/(?:youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|(shorts)\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})(?![\w-])/);
   return m ? { id: m[2], shorts: !!m[1] } : null;
 }
+/** 자료는 계속 쌓이지만 화면에서는 늘 최근 여섯 주만 센다 */
+export function recent(v: Videos, n = 6): Videos { const keep = new Set([...new Set(Object.keys(v.log).map((k) => k.split("|")[1]))].sort().slice(-n)); return { ...v, log: Object.fromEntries(Object.entries(v.log).filter(([k]) => keep.has(k.split("|")[1]))) }; }
+/** 자료에 들어 있는 주 수를 우리말로 */
+export const span = (v: Videos) => `${["", "한", "두", "세", "네", "다섯", "여섯"][tally(v).weeks] ?? tally(v).weeks} 주`;
 /** AI마다 답 몇 개 가운데 몇 개가 유튜브 영상을 근거로 들었나 */
 export function tally(v: Videos) {
   const by = AIS.map(([, ai]) => ({ ai, answers: 0, cited: 0 })), weeks = new Set<string>(), asked = new Set<string>();
@@ -38,6 +42,6 @@ export function gap(v: Videos, slug: string): Gap {
   return { slug, answers, asked: answers.length, cited, films: ids.size, shorts, old, empty: cited >= 3 && !shorts && ![...ids].some((x) => v.unsure?.includes(x)) }; // 숏츠인지 확인하지 못한 영상이 있으면 빈자리라고 하지 않는다
 }
 /** 빈자리에서 찍는 영상의 첫마디. 빈자리가 아니면 null */
-export function lead(v: Videos, t: Topic): string | null { const g = gap(v, t.slug); return g.empty ? `여섯 주 동안 구글 AI가 근거로 든 ${t.label} 영상 ${g.films}편, 숏츠는 0편. 그래서 찍었습니다.` : null; }
+export function lead(v: Videos, t: Topic): string | null { const g = gap(v, t.slug); return g.empty ? `${span(v)} 동안 구글 AI가 근거로 든 ${t.label} 영상 ${g.films}편, 숏츠는 0편. 그래서 찍었습니다.` : null; }
 /** 빈자리부터, 영상을 자주 찾는 순서로 */
 export const gaps = (v: Videos, slugs: string[]): Gap[] => slugs.map((s) => gap(v, s)).sort((a, b) => Number(b.empty) - Number(a.empty) || b.cited / b.asked - a.cited / a.asked || b.films - a.films);

@@ -56,8 +56,8 @@ export async function open(box: HTMLDialogElement, file: string, make: (side: Si
   const tap = () => {
     const left = S.hold(at) - (performance.now() - began) / 1000;
     if (!tapped) { tapped = true; hint.hidden = true; }
-    if (left > 0) { // 팻말이 다 나오기 전이다. 눌린 것은 알리고, 거의 다 나왔으면 기억했다가 바로 넘긴다
-      if (left <= 0.6) early = true; next.textContent = "팻말이 다 올라오면 넘어갑니다"; if (!still) dots.animate([{ scale: "1" }, { scale: "1.18" }, { scale: "1" }], { duration: 220 }); return;
+    if (left > 0) { // 팻말이 다 나오기 전이다. 누른 것을 기억했다가 다 나오면 바로 넘긴다
+      early = true; next.textContent = "팻말이 다 올라오면 넘어갑니다"; if (!still) dots.animate([{ scale: "1" }, { scale: "1.18" }, { scale: "1" }], { duration: 220 }); return;
     }
     advance();
   };
@@ -99,6 +99,7 @@ export async function open(box: HTMLDialogElement, file: string, make: (side: Si
     } catch (e) { blocked(why(e)); }
     swapping = false;
   };
+  begin.onclick = () => void camera(); // 글꼴을 기다리는 동안에도 눌린다
   flip.onclick = () => { if (rec || swapping || frame.classList.contains("pre")) return; side = side === "me" ? "place" : "me"; S = make(side); list = S.list; go(at); void camera(); };
 
   const stop = () => { if (rec?.state === "recording") rec.stop(); };
@@ -116,7 +117,9 @@ export async function open(box: HTMLDialogElement, file: string, make: (side: Si
   const lock = await (navigator as { wakeLock?: { request(k: "screen"): Promise<{ release(): Promise<void> }> } }).wakeLock?.request("screen").catch(() => null); // 찍는 동안 화면이 꺼지지 않게
   const halt = () => { live = false; clearInterval(timer); off(); playing?.stop(); void audio.close().catch(() => {}); void lock?.release().catch(() => {}); };
   const quit = () => { if (rec) { rec.onstop = null; stop(); } if (live) halt(); box.close(); };
-  out.onclick = quit; box.oncancel = (e) => { e.preventDefault(); quit(); };
+  // 찍은 것이 있으면 한 번 더 물어본다. 3초 안에 다시 눌러야 버린다
+  const sure = (b: HTMLButtonElement, ask: string, risky: () => boolean, then: () => void) => { const was = b.textContent!; let armed = 0; return () => { if (!risky() || Date.now() - armed < 3000) { then(); return; } armed = Date.now(); b.textContent = ask; setTimeout(() => (b.textContent = was), 3000); }; };
+  const leave = sure(out, "한 번 더: 버리기", () => !!rec, quit); out.onclick = leave; box.oncancel = (e) => { e.preventDefault(); leave(); };
   const fail = (s: string) => { box.classList.add("after"); box.replaceChildren(el("div", { className: "got" }, six("flat", [0, 0.4]), el("p", { textContent: s }), el("button", { type: "button", className: "plain", textContent: "닫기", onclick: () => box.close() }))); };
 
   async function done(raw: Blob, sec: number) {
@@ -125,14 +128,15 @@ export async function open(box: HTMLDialogElement, file: string, make: (side: Si
     const clip = new File([blob], `${file}.${ext}`, { type: blob.type });
     say.textContent = `${Math.round(sec)}초, ${(blob.size / 1e6).toFixed(1)}MB${ext === "webm" ? ". 이 브라우저는 webm으로만 저장합니다. 인스타그램에는 mp4가 필요할 수 있어요." : ""}`;
     const v = el("video", { src: url, controls: true, playsInline: true }), again = el("button", { type: "button", className: "plain", textContent: "다시 찍기" }), text = el("button", { type: "button", className: "plain", textContent: "올릴 글 복사" }), save = el("button", { type: "button", className: "go", textContent: "저장하거나 바로 올리기" });
-    save.onclick = async () => (say.textContent = await hand(clip)); text.onclick = async () => (say.textContent = await copy());
-    again.onclick = () => { URL.revokeObjectURL(url); box.close(); void open(box, file, make, hand, copy, watch, alone); };
+    let kept = false; save.onclick = async () => { say.textContent = await hand(clip); kept ||= !/그만두었습니다/.test(say.textContent); }; text.onclick = async () => (say.textContent = await copy());
+    again.onclick = sure(again, "한 번 더: 버리고 다시", () => !kept, () => { URL.revokeObjectURL(url); box.close(); void open(box, file, make, hand, copy, watch, alone); });
+    const shut = el("button", { type: "button", className: "plain", textContent: "닫기" }), end = sure(shut, "한 번 더: 저장 안 함", () => !kept, () => box.close()); shut.onclick = end;
     const url2 = document.createElement("input"), after = document.createElement("form"); url2.type = "text"; url2.inputMode = "url"; url2.placeholder = "올린 유튜브 주소"; after.className = "posted"; after.append(el("p", { textContent: "올린 뒤 주소를 넣어 두면, AI가 근거로 드는지 지켜봅니다." }), url2, el("button", { textContent: "지켜보기" })); url2.setAttribute("aria-label", "올린 유튜브 주소. AI가 근거로 드는지 지켜봅니다");
     after.onsubmit = (e) => { e.preventDefault(); const said = watch(url2.value); say.textContent = said ?? notice.notUrl; if (said) after.remove(); };
-    box.oncancel = null; box.onclose = () => URL.revokeObjectURL(url);
-    box.replaceChildren(el("div", { className: "got" }, six("joy", [0, -0.5]), el("h2", { textContent: "잘 찍혔나요?" }), v, say, save, el("div", { className: "row" }, again, text, el("button", { type: "button", className: "plain", textContent: "닫기", onclick: () => box.close() })), after));
+    box.oncancel = (e) => { e.preventDefault(); end(); }; box.onclose = () => URL.revokeObjectURL(url);
+    box.replaceChildren(el("div", { className: "got" }, six("joy", [0, -0.5]), el("h2", { textContent: "잘 찍혔나요?" }), v, say, save, el("div", { className: "row" }, again, text, shut), after));
     Object.assign(window, { clip: blob }); // 시험에서 결과를 꺼내 본다
   }
   show(); await Promise.all([document.fonts.load('400 40px "Jua"', S.text), document.fonts.load('800 40px "Noto Sans KR"', S.text)]).catch(() => {});
-  if (await allowed()) await camera(); else begin.onclick = () => void camera();
+  if (await allowed()) await camera();
 }

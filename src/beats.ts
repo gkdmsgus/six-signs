@@ -40,4 +40,4 @@ export function sequel(label: string, v: Vow, j: Judged, score: { all: number; h
   ];
 }
 /** 차례로 드는 장면에서 k번째 팻말이 나오는 때(초) */
-export const POP = (k: number) => 0.35 + k * 1.05;
+export const POP = (k: number) => 0.35 + k * 0.86;

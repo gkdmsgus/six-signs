@@ -9,11 +9,11 @@ import { notice } from "../src/notice.ts";
 import { beats, POP, same, sequel } from "../src/beats.ts";
 import { habit, judge, lapsed, moved, odds, type History } from "../src/oracle.ts";
 import { empties, finding, lineup, render, shown, spot, usable, watchers } from "../src/view.ts";
-import { cited, gap, gaps, lead, shelf, tally, videoId, type Videos } from "../src/videos.ts";
+import { cited, gap, gaps, lead, recent, shelf, span, tally, videoId, type Videos } from "../src/videos.ts";
 
 const ids = ["openai/gpt", "anthropic/claude", "google/gemini", "serpapi/google-ai-overview", "serpapi/naver-ai-overview", "serpapi/naver-ai-mode"];
 const T = (now: string[][], was: string[][]): Topic => ({ slug: "s", label: "빵", question: "어디?", week: "2026-12-20", before: "2026-12-13", now: Object.fromEntries(ids.map((k, i) => [k, now[i]])), was: Object.fromEntries(ids.map((k, i) => [k, was[i]])) });
-const videos = JSON.parse(readFileSync("src/videos.json", "utf8")) as Videos;
+const videos = recent(JSON.parse(readFileSync("src/videos.json", "utf8")) as Videos);
 const past = JSON.parse(readFileSync("src/history.json", "utf8")) as History;
 const A = ["가"], B = ["나"], C = ["다"], all = JSON.parse(readFileSync("src/topics.json", "utf8")) as Topic[], text = (t: Topic) => script(t).map((l) => l.say).join(" ");
 
@@ -32,7 +32,7 @@ test("모든 주제의 영상 계획이 선다: 20~45초, 장면이 이어지고
 test("목소리가 길어지면 장면도 길어진다", () => { const d = direct(all[0]), base = d.cues.map(readTime); assert.ok(schedule(d, base.map((x) => x + 1)).dur > schedule(d, base).dur + d.cues.length - 1); });
 test("소리가 찌그러지지 않는다", () => { const x = mix(2, [], [{ type: "tada", t: 0.2 }, { type: "pop", t: 0.3 }], { key: 0, bpm: 100, bed: true, stops: [] }); assert.ok(x.every((v) => Math.abs(v) <= 1)); assert.ok(x.some((v) => Math.abs(v) > 0.05)); });
 test("무음만 녹음되면 빈 소리", () => assert.equal(tidy(new Float32Array(SR)).length, 0));
-test("발견 문장의 숫자가 자료와 같다", () => { const x = habit(past), seen = x.reduce((n, y) => n + y.seen, 0), ch = x.reduce((n, y) => n + y.moved, 0), h = finding(all, past); assert.ok(h.includes(`${seen}번 가운데 <b>${ch}번</b>`)); const n = ["영", "하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉", "열"].findIndex((y) => h.includes(`열에 ${y}꼴`)); assert.ok(Math.abs(n / 10 - ch / seen) <= 0.05); assert.ok(h.includes(`질문은 ${all.filter((t) => shape(facts(t)) === "all").length}개`)); });
+test("발견 문장의 숫자가 자료와 같다", () => { const x = habit(past), seen = x.reduce((n, y) => n + y.seen, 0), ch = x.reduce((n, y) => n + y.moved, 0), h = finding(all, past); assert.ok(h.includes(`${seen}번 가운데 <b>${ch}번</b>`)); assert.ok(h.includes(`일주일 만에 ${Math.round((ch / seen) * 100)}%가 바뀝니다`)); assert.ok(h.includes(`질문은 ${all.filter((t) => shape(facts(t)) === "all").length}개`)); });
 test("첫 HTML에 주제, 답, 출처 링크가 있다", () => { const h = render(all, null, "/", videos, past); for (const t of usable(all)) assert.ok(h.includes(`/t/${t.slug}/`)); assert.match(h, /genrank\.com\/ko-kr\/q\//); assert.ok(!/undefined|NaN/.test(h)); });
 test("달력 알림", () => { const f = ics("2026-12-20", "https://example.com/"); assert.match(f, /DTSTART:20261228T110000Z/); assert.ok(!/[^\r]\n/.test(f)); });
 test("비밀과 문구: 키도 빈말도 이모지도 없다", () => { for (const f of ["src/main.ts", "src/view.ts", "src/film.ts", "src/duet.ts", "src/beats.ts", "src/scene.ts", "src/oracle.ts", "src/story.ts", "src/notice.ts", "src/style.css", "docs/design.md", "index.html", "README.md"]) { const s = readFileSync(f, "utf8"); assert.ok(!/Bearer |한눈에|인사이트|스마트한|심사위원/.test(s), f); assert.ok(!/\p{Extended_Pictographic}/u.test(s), f); } });
@@ -49,7 +49,7 @@ test("볼 수 없는 영상은 목록에서 빼고, 같은 영상은 한 줄로 
   const v: Videos = { titles: { aaaaaaaaaaa: "본 것" }, log: { "s|2026-12-13": [[], [], ["aaaaaaaaaaa"], [], [], []], "s|2026-12-20": [[], [], [], ["s:aaaaaaaaaaa", "bbbbbbbbbbb"], [], []] } };
   assert.equal(cited(v, "s").length, 3); assert.deepEqual(shelf(v, "s").map((x) => [x.title, x.times, x.ais.length]), [["본 것", 2, 2]]);
 });
-test("화면에 적은 인용 수가 자료와 같다", () => { const w = tally(videos), n = w.by.reduce((s, x) => s + x.cited, 0), h = watchers(videos); assert.ok(h.includes(`근거로 든 답 ${n}개`)); for (const x of w.by) assert.ok(h.includes(`답 ${x.answers}개 중 ${x.cited}개`), x.ai); });
+test("화면에 적은 인용 수가 자료와 같다", () => { const w = tally(videos), n = w.by.reduce((s, x) => s + x.cited, 0), h = watchers(videos, usable(all)); assert.ok(h.includes(`근거로 든 답 ${n}개`)); for (const x of w.by) assert.ok(h.includes(`답 ${x.answers}개 중 ${x.cited}개`), x.ai); });
 test("빈 결과를 화면에서 알린다: 영상이 없는 주제, 만들 주제가 없는 주", () => {
   const t = usable(all)[0]; assert.ok(shown({ titles: {}, log: { [`${t.slug}|2026-12-20`]: [[], [], [], [], [], []] } }, t).includes("영상을 근거로 든 AI가 없었습니다"));
   assert.ok(render([], null, "/", videos, past).includes(notice.noTopic));
@@ -115,4 +115,11 @@ test("개인정보: 남는 것을 적고, 기록 지우기가 그 셋을 모두 
   for (const k of ["vows", "tracks", "done"]) { assert.ok(m.includes(`localStorage.setItem("${k}"`), k); assert.ok(new RegExp(`for \\(const k of \\[[^\\]]*"${k}"[^\\]]*\\]\\) localStorage.removeItem`).test(m), k); }
   assert.ok(readFileSync("src/duet.ts", "utf8").includes('getElementById("privacy")'));
 });
-test("촬영: 조금 이른 탭을 버리지 않고, 카메라가 막히면 영상만 받는 길이 있다", () => { const d = readFileSync("src/duet.ts", "utf8"); assert.match(d, /left <= 0\.6\) early = true/); assert.match(d, /early && u >= S\.hold\(at\)\) advance\(\)/); assert.match(d, /카메라 없이 영상만 받기/); assert.match(d, /prefers-reduced-motion/); });
+test("촬영: 조금 이른 탭을 버리지 않고, 카메라가 막히면 영상만 받는 길이 있다", () => { const d = readFileSync("src/duet.ts", "utf8"); assert.match(d, /if \(left > 0\) \{[^\n]*\n\s*early = true/); assert.match(d, /early && u >= S\.hold\(at\)\) advance\(\)/); assert.match(d, /카메라 없이 영상만 받기/); assert.match(d, /prefers-reduced-motion/); });
+
+test("새 주가 쌓여도 늘 최근 여섯 주만 세고, 말하는 주 수가 자료와 같다", () => {
+  const last = tally(videos).to, next = new Date(Date.parse(last) + 7 * 86_400_000).toISOString().slice(0, 10), more: Videos = { ...videos, log: { ...videos.log, ...Object.fromEntries(Object.entries(videos.log).filter(([k]) => k.endsWith(last)).map(([k, r]) => [k.replace(last, next), r])) } };
+  const w = tally(recent(more)); assert.equal(tally(more).weeks, tally(videos).weeks + 1); assert.equal(w.weeks, 6); assert.equal(w.to, next); assert.equal(span(recent(more)), "여섯 주"); assert.equal(span({ titles: {}, log: { "a|2026-12-20": [[], [], [], [], [], []] } }), "한 주");
+  for (const f of ["src/view.ts", "src/videos.ts", "src/main.ts"]) assert.ok(!/여섯 주[의,] |`여섯 주 동안/.test(readFileSync(f, "utf8").replace(/\/\*\*[^*]*\*\/|\/\/.*/g, "")), f);
+});
+test("찍은 영상은 한 번 더 물어본 뒤에만 버린다. 이어지는 편은 번호가 되돌아가지 않는다", () => { const d = readFileSync("src/duet.ts", "utf8"), m = readFileSync("src/main.ts", "utf8"); assert.match(d, /box\.oncancel = \(e\) => \{ e\.preventDefault\(\); end\(\); \}/); assert.match(d, /한 번 더: 저장 안 함/); assert.match(m, /ep: nextEp\(\)/); assert.match(m, /"tracks", "done", "tried"/); });

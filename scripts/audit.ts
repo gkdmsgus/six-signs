@@ -28,7 +28,7 @@ for (const p of pages) {
   const pickAt = t.indexOf('<div class="pick">'), spotAt = t.slice(pickAt, t.indexOf('<div class="about">'));
   const chosen = id ?? t.match(/data-slug="([^"]+)" aria-current="true"/)?.[1] ?? "";
   if (pickAt < t.indexOf('class="screen"')) no("영상이 주제보다 뒤에 있음");
-  if (!/<span id="spot">[^<]*(<b class="flag">숏츠 빈자리<\/b>)?구글 AI[^<]*\d+개[^<]*<\/span>/.test(spotAt)) no("주제 옆에 발견 문장 없음");
+  if (!/<span id="spot">[^<]*(<b class="flag">숏츠 빈자리<\/b>)?구글의 두 AI 답 \d+개[^<]*<\/span>/.test(spotAt)) no("주제 옆에 발견 문장 없음");
   if (!spotAt.includes(`href="https://www.genrank.com/ko-kr/q/${chosen}"`) || !/\d+월 \d+일 주/.test(spotAt.replace(/<[^>]+>/g, ""))) no("발견 문장 옆에 그 질문의 링크나 측정 주가 없음");
   // 접어 둔 곳을 빼고도, 수가 나오는 묶음마다 질문 링크가 있다
   const openText = t.replace(/<details[\s\S]*?<\/details>/g, ""), q = /href="https:\/\/www\.genrank\.com\/ko-kr\/q\/[^"]+"/;
@@ -36,8 +36,8 @@ for (const p of pages) {
   for (const [, li] of (openText.match(/<ol class="gaps">([\s\S]*?)<\/ol>/)?.[1] ?? "").matchAll(/<li>([\s\S]*?)<\/li>/g)) if (!q.test(li) || !/\d+월 \d+일 주/.test(li)) no("빈자리 줄에 질문 링크나 측정 주 없음");
   for (const [, li] of (t.match(/<ul class="menu">([\s\S]*?)<\/ul>/)?.[1] ?? "").matchAll(/<li>([\s\S]*?)<\/li>/g)) if (!q.test(li)) no("주제 판의 줄에 질문 링크 없음");
   // 첫 화면의 한 줄 목적과 다시 올 까닭
-  if (!/<h1>[^<]*(카메라를 켜면|숏츠,)<br>AI 여섯/.test(t)) no("찍기 방의 제목이 없음");
-  if (!/id="next-look"[^>]*>예언<b>\d+월 \d+일<\/b>/.test(t)) no("메뉴에 다음 답이 들어오는 날이 없음");
+  if (!/<h1>(AI 여섯이 부른 1등,<br>같이 숏츠로 찍기|[^<]+ 숏츠,<br>AI 여섯이랑 찍기)</.test(t)) no("찍기 방의 제목이 없음");
+  if (!/id="next-look"[^>]*>예언<b>\d+일 새 답<\/b>/.test(t)) no("메뉴에 다음 답이 들어오는 날이 없음");
   // 방 셋 가운데 그 주소의 방 하나만 열려 있다
   const want = p === "dist/gaps/index.html" ? "gaps" : p === "dist/oracle/index.html" ? "oracle" : "studio", shownRooms = [...t.matchAll(/<div class="room[^"]*" id="(\w+)"( hidden)?>/g)].filter((m) => !m[2]).map((m) => m[1]);
   if (shownRooms.join() !== want) no(`열린 방이 ${shownRooms.join() || "없음"}, ${want}이어야 함`);

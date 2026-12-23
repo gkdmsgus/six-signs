@@ -318,9 +318,9 @@ export function guest(t) {
   const eye = (x) => (shut ? `<path d="M${x - 17} 2q17 12 34 0" stroke="${HAIR}" stroke-width="8" fill="none" stroke-linecap="round"/>` : E(x, 0, 15, 19, HAIR) + `<circle cx="${x + 5}" cy="-7" r="5.500" fill="#fff"/>`);
   const head = `<path d="${HAIR_BACK}" fill="${HAIR}"/>` + E(-158, 26, 24, 32, SKIN, ` stroke="${SKIN_D}" stroke-width="6"`) + E(158, 26, 24, 32, SKIN, ` stroke="${SKIN_D}" stroke-width="6"`)
     + `<path d="${FACE}" fill="${SKIN}" stroke="${SKIN_D}" stroke-width="6"/><path d="${FRINGE}" fill="${HAIR}"/>`
-    + `<path d="M-90 ${n1(-50 + brow)}q24 -12 48 0M42 ${n1(-50 + brow)}q24 -12 48 0" stroke="${HAIR}" stroke-width="8" fill="none" stroke-linecap="round"/>` + eye(-66) + eye(66)
+    + `<path d="M-90 ${n1(-50 + brow)}q24 -15 48 -2M42 ${n1(-52 + brow)}q24 -13 48 2" stroke="${HAIR}" stroke-width="8" fill="none" stroke-linecap="round"/>` + eye(-66) + eye(66)
     + E(-106, 64, 30, 17, "#f08f7c", ' opacity=".55"') + E(106, 64, 30, 17, "#f08f7c", ' opacity=".55"') + `<path d="M-8 44q8 9 16 0" stroke="${SKIN_D}" stroke-width="6" fill="none" stroke-linecap="round"/>`
-    + E(0, 112, 30, talk, "#8f3b38") + (talk > 9 ? E(0, 112 + talk * 0.5, 16, talk * 0.34, "#ee8a86") : "");
+    + (talk > 8 ? `<path d="M-38 100Q0 ${n1(104)} 38 100Q30 ${n1(108 + talk * 2.1)} 0 ${n1(108 + talk * 2.1)}T-38 100Z" fill="#8f3b38"/>` + E(0, 104 + talk * 1.5, 15, talk * 0.36, "#ee8a86") : `<path d="M-40 98Q0 140 40 98" stroke="#8f3b38" stroke-width="9" fill="none" stroke-linecap="round"/>`);
   const body = `<path d="${HOODBACK}" fill="${HOOD_D}"/><rect x="-62" y="-150" width="124" height="290" rx="50" fill="${SKIN}" stroke="${SKIN_D}" stroke-width="6"/>` + E(0, -96, 58, 22, SKIN_D, ' opacity=".5"')
     + `<path d="${TORSO}" fill="${HOOD}" stroke="${HOOD_D}" stroke-width="8"/><path d="M-150 76Q0 170 150 76" stroke="${HOOD_D}" stroke-width="20" fill="none" stroke-linecap="round"/>`;
   // 처음 한 번 손을 흔든다. 팻말이 올라오기 전에 내린다

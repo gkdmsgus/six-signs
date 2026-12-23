@@ -83,7 +83,7 @@ svg { display: block; }
 
 .view { display: grid; justify-items: center; }
 /* 휴대폰에서는 영상의 가운데 칸(위 200, 아래 350을 뺀 곳)만 크게 보여 주고, 고르는 단추는 그 위 띠에 둔다 */
-.screen { position: relative; width: min(100%, 440px, calc((100dvh - 384px) * .788)); min-width: 200px; border: 4px solid var(--ink); border-radius: var(--R); overflow: hidden; background: var(--soft); box-shadow: 0 8px 0 var(--rule); }
+.screen { position: relative; width: min(100%, 440px, calc((100dvh - 430px) * .788)); min-width: 184px; border: 4px solid var(--ink); border-radius: var(--R); overflow: hidden; background: var(--soft); box-shadow: 0 8px 0 var(--rule); }
 .screen::before { content: ""; display: block; padding-top: calc(46px + 126.850%); }
 .screen::after { content: ""; position: absolute; inset: 0 0 auto; height: 46px; background: var(--paper); border-bottom: 3px solid var(--ink); }
 .screen canvas, .screen img { position: absolute; left: 0; top: 46px; translate: 0 -10.417%; width: 100%; height: auto; aspect-ratio: 9 / 16; display: block; }
@@ -290,6 +290,6 @@ footer .plain { padding: 10px 0; }
 @media (max-width: 350px) {
   .logo { font-size: 19px; gap: 5px; } .logo svg { width: 23px; height: 23px; } .top nav { gap: 11px; } .top nav a { font-size: 15px; } #next-look b { margin-left: 4px; padding: 2px 4px 3px; }
   .hero h1 { font-size: 24px; } #shoot { font-size: 17px; } #shoot svg { display: none; } #save { font-size: 16px; }
-  .eyes { grid-template-columns: repeat(2, 1fr); } .tabs span { padding: 0 8px 1px; } .screen { min-width: 236px; } #play { right: 0; } .tabs { left: 2px; }
+  .eyes { grid-template-columns: repeat(2, 1fr); } .tabs span { padding: 0 8px 1px; } .screen { min-width: 200px; } .tabs span { font-size: 14px; } #play { right: 0; } .tabs { left: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

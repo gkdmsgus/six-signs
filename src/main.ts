@@ -6,12 +6,12 @@ import { ics, late, nextLook, upcoming } from "./calendar.ts";
 import { notice } from "./notice.ts";
 import { judge, lapsed, type History, type Judged, type Vow } from "./oracle.ts";
 import { first, second } from "./scene.ts";
-import { cited, lead, tally, videoId, type Videos } from "./videos.ts";
+import { cited, lead, recent, tally, videoId, type Videos } from "./videos.ts";
 import { answers, bets, headline, lineup, render, shown, spot, trial, type Room } from "./view.ts";
 import { AIS, ask, day, facts, hook, josa, post, vow, type Topic } from "./story.ts";
 import "./style.css";
 
-const BASE = import.meta.env.BASE_URL, all = raw as Topic[], videos = book as Videos, past = ledger as History, list = lineup(all, videos);
+const BASE = import.meta.env.BASE_URL, all = raw as Topic[], whole = book as Videos, videos = recent(whole), past = ledger as History, list = lineup(all, videos);
 const root = document.getElementById("app")!, slugOf = () => location.pathname.match(/\/t\/([^/]+)/)?.[1] ?? null;
 const roomOf = (): Room => (/\/gaps\/?$/.test(location.pathname) ? "gaps" : /\/oracle\/?$/.test(location.pathname) ? "oracle" : "studio");
 if (!root.firstElementChild) root.innerHTML = render(all, slugOf(), BASE, videos, past, roomOf());
@@ -37,13 +37,14 @@ const top = () => scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
 
 // ── 방: 찍기, 빈자리, 예언. 주소가 따로 있고, 옮겨 다녀도 고른 주제와 만들던 영상은 그대로다 ──
 const TITLE: Record<Room, () => string> = { studio: () => (chosen ? `${topic.label} 숏츠 만들기 | 팻말 들어` : "팻말 들어: 숏츠 빈자리를 찾아 AI 여섯과 같이 찍기"), gaps: () => "숏츠 빈자리 | 팻말 들어", oracle: () => "다음 주 예언 | 팻말 들어" };
+const visit = (path: string) => { if (location.pathname !== path) history.pushState(null, "", path); };
 let room: Room = roomOf(), chosen = !!slugOf(); // chosen: 주제를 직접 골랐거나 주제 주소로 들어왔다
 function go(r: Room, push = true) {
   if (busy && r !== "studio") return;
   const was = room; room = r;
   for (const x of ["studio", "gaps", "oracle"] as Room[]) $(x).hidden = x !== r;
   for (const a of document.querySelectorAll<HTMLAnchorElement>("nav a[data-room]")) if (a.dataset.room === r) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
-  if (push) history.pushState(null, "", r === "studio" ? (chosen ? `${BASE}t/${topic.slug}/` : BASE) : `${BASE}${r}/`);
+  if (push) visit(r === "studio" ? (chosen ? `${BASE}t/${topic.slug}/` : BASE) : `${BASE}${r}/`);
   document.title = TITLE[r]();
   if (r === "studio") { if (!player.playing && film && !calm) loop(); } else player.stop();
   if (was !== r) scrollTo(0, 0);
@@ -73,9 +74,9 @@ function pick(t: Topic, push = true) {
   for (const a of document.querySelectorAll<HTMLElement>("#topics a, #sheet .go")) if (a.dataset.slug === t.slug) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
   $("topics").querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
   $("studio").querySelector("h1")!.innerHTML = headline(t.label); stage.setAttribute("aria-label", `${t.label} 영상 미리 보기`);
-  mine.placeholder = `예: ${facts(t).groups[0][0]}`; $("hook").textContent = hook(facts(t), t.label); $("said").innerHTML = answers(t); $("shown").innerHTML = shown(videos, t); $("spot").innerHTML = spot(videos, t); $("betting").innerHTML = bets(past, t); $("try").innerHTML = trial(t); drawVow(); drawPart(); $("from").querySelector("a")!.href = ask(t);
-  Object.assign($<HTMLAnchorElement>("to-vow"), { href: `${BASE}t/${t.slug}/`, textContent: `${t.label} 예언 걸러 가기` });
-  if (push) history.pushState(null, "", `${BASE}t/${t.slug}/`); if (room === "studio") document.title = TITLE.studio(); void build();
+  mine.placeholder = `예: ${facts(t).groups[0][0]}`; $("hook").textContent = hook(facts(t), t.label); $("said").innerHTML = answers(t); $("shown").innerHTML = shown(videos, t); $("spot").innerHTML = spot(videos, t); $("betting").innerHTML = bets(past, t); drawTrial(); drawVow(); drawPart(); $("from").querySelector("a")!.href = ask(t);
+  Object.assign($<HTMLAnchorElement>("to-vow"), { href: `${BASE}t/${t.slug}/`, textContent: `${t.label} 예언하러 가기` });
+  if (push) visit(`${BASE}t/${t.slug}/`); if (room === "studio") document.title = TITLE.studio(); void build();
 }
 document.addEventListener("click", (e) => {
   const el = e.target as Element, a = el.closest<HTMLAnchorElement>("a[href]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || a.target) return;
@@ -83,10 +84,14 @@ document.addEventListener("click", (e) => {
   if (!a.pathname.startsWith(`${BASE}t/`)) return;
   const t = list.find((x) => a.pathname.includes(`/t/${x.slug}/`)); if (!t) return; e.preventDefault(); if (busy) return;
   const sheet = $<HTMLDialogElement>("sheet"); if (sheet.open) sheet.close();
-  chosen = true; pick(t, false); go("studio", false); history.pushState(null, "", `${BASE}t/${t.slug}/`); document.title = TITLE.studio();
+  chosen = true; pick(t, false); go("studio", false); visit(`${BASE}t/${t.slug}/`); document.title = TITLE.studio();
   if (a.id === "to-vow") $("vow").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" }); else if (!a.closest("#topics")) top();
 });
-addEventListener("popstate", () => { const r = roomOf(); if (r === "studio") { chosen = !!slugOf(); pick(list.find((t) => t.slug === slugOf()) ?? topic, false); } go(r, false); });
+addEventListener("popstate", () => {
+  const r = roomOf(), s = slugOf();
+  if (r === "studio") { chosen = !!s; pick(list.find((t) => t.slug === s) ?? list[0], false); $("studio").querySelector("h1")!.innerHTML = headline(chosen ? topic.label : null); }
+  go(r, false);
+});
 { // 주제 전체: 아래에서 올라오는 판
   const sheet = $<HTMLDialogElement>("sheet");
   $("more").onclick = () => { sheet.showModal(); sheet.querySelector("[aria-current]")?.scrollIntoView({ block: "center" }); };
@@ -95,7 +100,7 @@ addEventListener("popstate", () => { const r = roomOf(); if (r === "studio") { c
 }
 { // 개인정보: 이 기기에 남는 것을 보여 주고, 한 번에 지운다
   const box = $<HTMLDialogElement>("privacy"); $("privacy-open").onclick = () => { $("wipe-note").textContent = ""; box.showModal(); }; $("privacy-x").onclick = () => box.close(); box.onclick = (e) => { if (e.target === box) box.close(); };
-  $("wipe").onclick = () => { for (const k of ["vows", "tracks", "done"]) localStorage.removeItem(k); part = null; drawPart(); drawVow(); drawRecord(); drawTracks(); mark(); $("banner").hidden = true; $("wipe-note").textContent = "예언, 지켜보던 영상, 저장 표시를 모두 지웠습니다."; if (!busy) void build(); };
+  $("wipe").onclick = () => { for (const k of ["vows", "tracks", "done", "tried"]) localStorage.removeItem(k); part = null; drawPart(); drawVow(); drawRecord(); drawTracks(); drawTrial(); mark(); $("banner").hidden = true; $("wipe-note").textContent = "예언, 지켜보던 영상, 저장 표시를 모두 지웠습니다."; if (!busy) void build(); };
 }
 let wait = 0; mine.oninput = () => { voices = null; voice(); clearTimeout(wait); wait = window.setTimeout(() => void build("end"), 350); };
 
@@ -104,13 +109,13 @@ function voice() { $("quiet").setAttribute("aria-pressed", String(!voices)); $("
 $("quiet").onclick = () => { if (voices && !busy) { voices = null; voice(); void build(); } };
 $("speak").onclick = async () => {
   if (busy || !film) return; await plain(); player.stop(); const booth = $<HTMLDialogElement>("booth"), cues = film.cues, mic = new Mic(); let at = -1;
-  try { await mic.open(); } catch (e) { const n = (e as Error).name; say(n === "NotAllowedError" ? "마이크를 허용해야 녹음할 수 있어요. 주소창 옆 자물쇠에서 바꿀 수 있습니다." : n === "NotFoundError" ? "마이크를 찾지 못했습니다." : (e as Error).message); loop(); return; }
+  try { await mic.open(); } catch (e) { const n = (e as Error).name; say(n === "NotAllowedError" ? notice.micNo : n === "NotFoundError" ? notice.micNone : (e as Error).message); loop(); return; }
   const show = () => { const c = cues[at]; $("count").textContent = c ? `${at + 1} / ${cues.length}` : `${cues.length}줄을 한 번에 녹음합니다`; $("line").textContent = c ? c.speak : "시작을 누르고 보이는 문장을 읽으세요"; $("after").textContent = c ? (cues[at + 1] ? `다음: ${cues[at + 1].speak}` : "마지막 줄") : "한 줄 읽고 다음을 누르면 됩니다. 말투는 바꿔도 좋아요."; $("next").textContent = !c ? "시작" : cues[at + 1] ? "다음" : "끝내기"; };
   const quit = () => { mic.close(); booth.close(); loop(); }; $("stop").onclick = quit; booth.oncancel = (e) => { e.preventDefault(); quit(); };
   $("next").onclick = async () => {
     if (at < 0) { mic.start(); at = 0; show(); return; }
     if (at < cues.length - 1) { mic.next(); at++; show(); return; }
-    $("next").textContent = "다듬는 중"; try { const got = await mic.finish(); if (got.filter((x) => x.length > 2000).length < cues.length / 2) throw new Error("목소리가 거의 들리지 않았습니다. 마이크를 확인해 주세요."); voices = got; voice(); booth.close(); await build(); } catch (e) { booth.close(); say((e as Error).message); loop(); }
+    $("next").textContent = "다듬는 중"; try { const got = await mic.finish(); if (got.filter((x) => x.length > 2000).length < cues.length / 2) throw new Error(notice.micQuiet); voices = got; voice(); booth.close(); await build(); } catch (e) { booth.close(); say((e as Error).message); loop(); }
   };
   show(); booth.showModal();
 };
@@ -132,17 +137,23 @@ function drawVow() {
 }
 $("betting").onclick = (e) => {
   const b = (e.target as Element).closest<HTMLElement>("[data-pick]"); if (!b || busy) return; const pick = Number(b.dataset.pick), rest = vows().filter((v) => v.slug !== topic.slug || v.week !== topic.week);
-  keepVows(mineFor(topic) === pick ? rest : [{ slug: topic.slug, week: topic.week, pick, ep: part && !part.trial ? (part.v.ep ?? 1) + 1 : 1, label: topic.label }, ...rest]); voices = null; voice(); drawVow(); drawRecord(); void build("end");
+  keepVows(mineFor(topic) === pick ? rest : [{ slug: topic.slug, week: topic.week, pick, ep: nextEp(), label: topic.label }, ...rest]); voices = null; voice(); drawVow(); drawRecord(); void build("end");
 };
+/** 이 주제에서 앞서 건 예언이 있으면 그다음 편이다 */
+const nextEp = () => { const before = vows().filter((v) => v.slug === topic.slug && v.week < topic.week && !lapsed(past, v)); return before.length ? Math.max(...before.map((v) => v.ep ?? 1)) + 1 : 1; };
 /** 지난주로 해 보는 연습. 바로 결과를 열고 2편까지 볼 수 있다 */
 $("try").onclick = (e) => {
-  const b = (e.target as Element).closest<HTMLElement>("[data-pick]"); if (!b || $("trial").dataset.done) return; const v = { slug: topic.slug, week: topic.before, pick: Number(b.dataset.pick) }, j = judge(past, v); if (!j) return; press($("trial"), v.pick); $("trial").dataset.done = "1"; for (const x of $("trial").querySelectorAll("button")) x.disabled = true; // 답을 본 뒤에는 다시 고를 수 없다
+  const b = (e.target as Element).closest<HTMLElement>("[data-pick]"); if (!b || $("trial").dataset.done) return; const n = Number(b.dataset.pick);
+  localStorage.setItem("tried", JSON.stringify({ ...read<Record<string, number>>("tried", {}), [`${topic.slug}|${topic.before}`]: n })); openTrial(n); $("opened").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "nearest" });
+};
+function openTrial(n: number) {
+  const v = { slug: topic.slug, week: topic.before, pick: n }, j = judge(past, v); if (!j) return; press($("trial"), v.pick); $("trial").dataset.done = "1"; for (const x of $("trial").querySelectorAll("button")) x.disabled = true; // 답을 본 뒤에는 다시 고를 수 없다
   const li = (i: number) => { const x = document.createElement("li"); if (j.moved[i]) x.className = "new"; x.append(Object.assign(document.createElement("b"), { textContent: AIS[i][1] }), Object.assign(document.createElement("span"), { textContent: j.moved[i] === false ? `그대로 ${j.now[i].slice(0, 2).join(", ")}` : `${j.was[i].slice(0, 2).join(", ") || "답 없음"} → ${j.now[i].slice(0, 2).join(", ") || "답 없음"}` })); return x; };
   const list = document.createElement("ul"); list.className = "turned"; list.append(...AIS.map((_, i) => li(i)));
   $("opened").replaceChildren(Object.assign(document.createElement("p"), { className: `ruling${j.hit ? " hit" : ""}`, textContent: j.hit === null ? "가릴 수 없는 예언입니다" : j.hit ? "맞았습니다!" : "빗나갔습니다" }), list, button("이걸로 연습 영상 만들기", () => showPart({ v, j, trial: true }), "go2"));
-  $("opened").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "nearest" });
-};
-function showPart(p: Part) { const t = all.find((x) => x.slug === p.v.slug); if (!t) return; chosen = true; if (t !== topic) pick(t); part = p; voices = null; voice(); drawPart(); go("studio", room !== "studio"); void build(); top(); }
+}
+const drawTrial = () => { $("try").innerHTML = trial(topic); const n = read<Record<string, number>>("tried", {})[`${topic.slug}|${topic.before}`]; if (n !== undefined) openTrial(n); };
+function showPart(p: Part) { const t = all.find((x) => x.slug === p.v.slug); if (!t) return; chosen = true; if (t !== topic) pick(t, false); part = p; voices = null; voice(); drawPart(); go("studio"); void build(); top(); }
 function drawPart() {
   const n = $("part"); n.hidden = !part; document.body.classList.toggle("two", !!part); if (!part) { $("hook").textContent = hook(facts(topic), topic.label); return; }
   $("hook").textContent = sequelShow(part).list[0].say; n.replaceChildren(Object.assign(document.createElement("b"), { className: "flag", textContent: part.trial ? "연습" : `${(part.v.ep ?? 1) + 1}편` }), part.j.hit === null ? "무효 " : part.j.hit ? "맞은 예언입니다. " : "빗나간 예언입니다. ", button("이번 주 답으로 돌아가기", () => { part = null; voices = null; voice(); drawPart(); void build(); }, "plain"));
@@ -150,7 +161,7 @@ function drawPart() {
 /** 늘 보이는 약속: 다음 답이 열리는 날과, 그날 결과가 나올 내 예언 */
 function drawNext() {
   const at = upcoming(topic.week, new Date()), left = Math.ceil((at.getTime() - Date.now()) / 86_400_000), wait = vows().filter((v) => !judge(past, v) && !lapsed(past, v)), s = score(), when = day(at.toISOString().slice(0, 10));
-  const tab = $("next-look"); tab.classList.toggle("due", wait.length > 0); tab.querySelector("b")!.textContent = when;
+  const tab = $("next-look"); tab.classList.toggle("due", wait.length > 0); tab.querySelector("b")!.textContent = `${at.toISOString().slice(8, 10).replace(/^0/, "")}일 ${wait.length ? "결과" : "새 답"}`;
   tab.setAttribute("aria-label", `예언. ${when} 월요일에 새 답이 들어옵니다${wait.length ? `. 기다리는 내 예언 ${wait.length}개` : ""}`);
   $("next-note").textContent = `${wait.length ? `내 예언 ${wait.length}개의 결과가 ${left > 1 ? `${left}일 뒤` : "곧"} 나옵니다.` : "새 답이 들어오는 날입니다. 예언을 걸어 두면 이날 맞았는지 알려 드리고, 그 결과로 2편을 찍습니다."}${s.all ? ` 지금까지 ${s.all}번 중 ${s.hit}번 맞혔어요.` : ""}`;
   for (const b of document.querySelectorAll(".sign")) b.textContent = `${when} 월요일`;
@@ -159,7 +170,7 @@ function drawRecord() {
   drawNext();
   const s = score(), all2 = vows(); $("record").hidden = !all2.length; $("score").textContent = s.all ? `${s.all}번 중 ${s.hit}번 맞혔습니다.` : "아직 결과가 나온 예언이 없습니다.";
   $("vows").replaceChildren(...all2.map((v) => {
-    const j = judge(past, v), li = document.createElement("li"), when = `${day(v.week)} 주 ${tellOf(v)}`; li.append(Object.assign(document.createElement("b"), { textContent: `${when}, ${who(v.pick)}` }), Object.assign(document.createElement("span"), { textContent: !j ? lapsed(past, v) ? notice.lapsed : `${day(nextLook(v.week).toISOString().slice(0, 10))} 월요일에 확인` : j.hit === null ? notice.void : j.hit ? "맞음" : "빗나감", className: j?.hit ? "hit" : "" }));
+    const j = judge(past, v), li = document.createElement("li"), when = `${day(v.week)} 주 ${tellOf(v)}`; li.append(Object.assign(document.createElement("b"), { textContent: `${when}, ${who(v.pick)}` }), Object.assign(document.createElement("span"), { textContent: !j ? lapsed(past, v) ? notice.lapsed : nextLook(v.week) > new Date() ? `${day(nextLook(v.week).toISOString().slice(0, 10))} 월요일에 확인` : "새 답을 기다리는 중" : j.hit === null ? notice.void : j.hit ? "맞음" : "빗나감", className: j?.hit ? "hit" : "" }));
     if (j && j.hit !== null && all.some((x) => x.slug === v.slug)) li.append(button(`${(v.ep ?? 1) + 1}편 만들기`, () => showPart({ v, j, trial: false }), "plain")); return li;
   }));
 }
@@ -170,7 +181,7 @@ function openResults() {
   const seen = () => keepVows(vows().map((v) => (judge(past, v) ? { ...v, told: true } : v)));
   if (!known.length) { banner(notice.void); seen(); return; }
   banner(known.length === 1 ? `${tellOf(known[0].v)} 예언, ${good ? "맞았습니다!" : "빗나갔습니다."}` : good ? `예언 ${known.length}개 중 ${good}개가 맞았습니다.` : `예언 ${known.length}개가 모두 빗나갔습니다.`);
-  if (!main) { seen(); return; }
+  if (!main) { banner(notice.resting); seen(); return; }
   if (slugOf() || room !== "studio") { $("banner").append(button(`${(main.v.ep ?? 1) + 1}편 보기`, () => { seen(); $("banner").hidden = true; showPart(main); }, "open")); return; }
   const t = all.find((x) => x.slug === main.v.slug)!; if (t !== topic) pick(t, false); part = main; drawPart(); seen();
 }
@@ -191,7 +202,7 @@ $("save").onclick = async () => {
     const made = await save(film!, (k, slow) => { bar.value = k; draw(g, film!, k * film!.dur); say(slow ? `영상 길이만큼 걸립니다. 화면을 켜 두세요. ${Math.round(k * 100)}%` : `만드는 중 ${Math.round(k * 100)}%`); }, stop);
     Object.assign(window, { made: made.blob }); await hand(new File([made.blob], `${name(part ? "part2" : "signs")}.${made.ext}`, { type: made.blob.type }));
     const done = new Set<string>(JSON.parse(localStorage.getItem("done") ?? "[]")); done.add(topic.slug + topic.week); localStorage.setItem("done", JSON.stringify([...done])); mark();
-  } catch (e) { say(e instanceof Cancelled ? "그만두었습니다." : `저장하지 못했습니다. ${(e as Error).message}`); }
+  } catch (e) { say(e instanceof Cancelled ? "그만두었습니다." : notice.notSaved((e as Error).message)); }
   busy = false; for (const x of off) x.disabled = false; $("bar").hidden = true; document.body.classList.remove("saving"); $("play").hidden = false; if (calm) player.still(film!.cover); else loop();
 };
 /** 휴대폰은 공유 창으로, PC는 내려받기로 건넨다. 공유 창은 누른 직후에만 열린다 */
@@ -206,13 +217,13 @@ async function hand(file: File) {
   const b = Object.assign(document.createElement("button"), { textContent: "사진첩에 넣거나 바로 올리기" }); note.replaceChildren("영상이 완성됐습니다. ", b, text); b.onclick = () => void give(file); // 다 만든 뒤 단추를 한 번 더 누르게 한다
 }
 const mark = () => { const done = new Set<string>(JSON.parse(localStorage.getItem("done") ?? "[]")); for (const a of document.querySelectorAll<HTMLElement>("#topics a, #sheet .go")) a.classList.toggle("done", done.has(a.dataset.slug! + topic.week)); };
-async function copy(): Promise<string> { const p = part ? sequelPost(part) : post(topic, mine.value.trim(), mineFor(topic)); try { await navigator.clipboard.writeText(`${p.title}\n\n${p.body}\n\n${p.tags.map((x) => `#${x}`).join(" ")}`); return "제목과 설명을 복사했습니다. 출처도 들어 있어요."; } catch { return "복사가 막혔습니다. 브라우저 설정을 확인해 주세요."; } }
+async function copy(): Promise<string> { const p = part ? sequelPost(part) : post(topic, mine.value.trim(), mineFor(topic)); try { await navigator.clipboard.writeText(`${p.title}\n\n${p.body}\n\n${p.tags.map((x) => `#${x}`).join(" ")}`); return "제목과 설명을 복사했습니다. 출처도 들어 있어요."; } catch { return notice.notCopied; } }
 $("copy").onclick = async () => say(await copy());
 $("remind").onclick = () => { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([ics(topic.week, location.origin + BASE, upcoming(topic.week, new Date()))], { type: "text/calendar" })), download: "next-story.ics" }); a.click(); $("remind").textContent = "파일을 열면 달력에 들어갑니다"; };
 // ── 알림: 늦어진 답, 지켜보는 영상 ──
 type Track = { id: string; url: string; seen: string };
 const tracks = () => read<Track[]>("tracks", []), keep = (x: Track[]) => localStorage.setItem("tracks", JSON.stringify(x));
-const hits = (id: string) => cited(videos).filter((c) => c.id === id), newest = tally(videos).to;
+const hits = (id: string) => cited(whole).filter((c) => c.id === id), newest = tally(videos).to;
 const label = (slug: string) => all.find((t) => t.slug === slug)?.label ?? "";
 const told = (id: string) => { const h = hits(id); return h.length ? `${day(h[0].week)} 주 ${h[0].ai}의 ${label(h[0].slug)} 답에 근거로 나왔습니다${h.length > 1 ? ` (모두 ${h.length}번)` : ""}` : `아직 질문 ${tally(videos).questions}개의 답에 나오지 않았습니다`; };
 function drawTracks() {
@@ -231,5 +242,6 @@ const days = late(topic.week, new Date()); if (days) banner(notice.stale(topic.w
 const waiting = tracks().filter((x) => x.seen < newest); // 지난번에 온 뒤로 새 답이 들어왔다
 if (waiting.length) { const found = waiting.filter((x) => hits(x.id).some((h) => h.week > x.seen)); banner(found.length ? `지켜보던 영상 ${found.length}편을 AI가 근거로 들었습니다. ${told(found[0].id)}.` : `${day(newest)} 주의 새 답이 들어왔습니다. 지켜보던 영상 ${waiting.length}편은 아직 나오지 않았습니다.`); keep(tracks().map((x) => ({ ...x, seen: newest }))); }
 addEventListener("offline", () => say(notice.offline));
-drawTracks(); drawVow(); drawRecord(); openResults();
+drawTracks(); drawVow(); drawRecord(); drawTrial(); openResults();
+$("topics").querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
 mark(); void build();

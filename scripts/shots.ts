@@ -20,16 +20,16 @@ const file = (path: string, data: string) => writeFileSync(path, Buffer.from(dat
 for (const d of ["public/og", "public/cover", "docs"]) mkdirSync(d, { recursive: true });
 await send("Page.enable"); await send("Page.navigate", { url: URL0 }); await wait(3500);
 const [part, of] = (only?.startsWith("cover") ? only.slice(5) || "1/1" : "1/1").split("/").map(Number);
-if (only !== "docs") for (const t of [null, ...list].filter((_, i) => i % of === part - 1)) {
-  const got = await run(`const F=await import("/src/film.ts"), S=await import("/src/scene.ts"), V=await import("/src/videos.ts"), v=(await import("/src/videos.json")).default, t=${JSON.stringify(t ?? list[0])};
+if (only !== "docs") for (const [t, room] of [[null, "home"], [null, "gaps"], [null, "oracle"], ...list.map((x) => [x, ""])].map((x) => x as [Topic | null, string]).filter((_, i) => i % of === part - 1)) {
+  const got = await run(`const F=await import("/src/film.ts"), S=await import("/src/scene.ts"), V=await import("/src/videos.ts"), v=V.recent((await import("/src/videos.json")).default), t=${JSON.stringify(t ?? list[0])};
     const film=await F.reel(S.first(t,"","me",null,V.lead(v,t)),null,true); const c=document.createElement("canvas"); c.width=540; c.height=960; F.draw(c.getContext("2d",{alpha:false}),film,film.cover); const cover=c.toDataURL("image/webp",0.82);
     const big=document.createElement("canvas"); big.width=1080; big.height=1920; F.draw(big.getContext("2d",{alpha:false}),film,film.cover);
     const o=document.createElement("canvas"); o.width=1200; o.height=630; const p=o.getContext("2d"); p.fillStyle="#f5efe6"; p.fillRect(0,0,1200,630); p.save(); p.beginPath(); p.roundRect(716,28,440,574,28); p.clip(); p.drawImage(big,0,190,1080,1409,716,28,440,574); p.restore(); p.lineWidth=7; p.strokeStyle="#2b3350"; p.beginPath(); p.roundRect(716,28,440,574,28); p.stroke();
-    p.fillStyle="#2b3350"; p.font="400 72px Jua"; p.textBaseline="top"; const words=${JSON.stringify(t ? `${t.label}, AI 여섯과 같이 찍기` : "숏츠 빈자리, AI 여섯과 같이 찍기")}.split(" "); let line="",y=96; for(const w of words){const n=line?line+" "+w:w; if(p.measureText(n).width>610&&line){p.fillText(line,56,y);y+=88;line=w}else line=n} p.fillText(line,56,y);
-    const g=V.gap(v,t.slug); p.font="800 29px 'Noto Sans KR'"; p.fillStyle="#b03a22"; p.fillText(${t ? "g.empty?'구글 AI가 근거로 든 영상 '+g.films+'편, 숏츠 0편':'AI들이 이번 주에 부른 1등으로'" : "'구글 AI는 영상을 찾는데 숏츠가 없는 주제'"},58,y+110); p.fillStyle="#59617a"; p.font="800 26px 'Noto Sans KR'"; p.fillText("팻말 들어   출처: GenRank.com",58,548);
+    p.fillStyle="#2b3350"; p.font="400 72px Jua"; p.textBaseline="top"; const words=${JSON.stringify(t ? `${t.label}, AI 여섯과 같이 찍기` : room === "gaps" ? "AI가 찾는데 숏츠가 없는 주제" : room === "oracle" ? "다음 주, 어느 AI가 답을 바꿀까" : "AI 여섯이 부른 1등, 같이 숏츠로 찍기")}.split(" "); let line="",y=96; for(const w of words){const n=line?line+" "+w:w; if(p.measureText(n).width>610&&line){p.fillText(line,56,y);y+=88;line=w}else line=n} p.fillText(line,56,y);
+    const g=V.gap(v,t.slug); p.font="800 29px 'Noto Sans KR'"; p.fillStyle="#b03a22"; p.fillText(${t ? "g.empty?'구글 AI가 근거로 든 영상 '+g.films+'편, 숏츠 0편':'AI들이 이번 주에 부른 1등으로'" : room === "oracle" ? "'예언을 걸고, 월요일에 맞혀 봅니다'" : "'구글 AI는 영상을 찾는데 숏츠가 없는 주제'"},58,y+110); p.fillStyle="#59617a"; p.font="800 26px 'Noto Sans KR'"; p.fillText("팻말 들어   출처: GenRank.com",58,548);
     return {cover, og:o.toDataURL("image/png"), over:F.overflowed()}`);
   if (got.over.length && (!t || spice(t) > 0)) throw new Error(`글자가 넘침: ${got.over}`);
-  if (t) file(`public/cover/${t.slug}.webp`, got.cover); file(`public/og/${t?.slug ?? "home"}.png`, got.og);
+  if (t) file(`public/cover/${t.slug}.webp`, got.cover); file(`public/og/${t?.slug ?? room}.png`, got.og);
 }
 if (!only?.startsWith("cover")) {
 const shot = async (n: string) => file(`docs/${n}.png`, (await send("Page.captureScreenshot", { format: "png" })).data);
