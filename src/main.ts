@@ -47,7 +47,7 @@ $("play").onclick = () => { if (player.playing && !player.muted) { player.stop()
 function pick(t: Topic, push = true) {
   if (busy || (t === topic && !part)) return; topic = t; part = null; voices = null; voice(); mine.value = ""; say("");
   for (const a of $("topics").querySelectorAll("a")) if (a.dataset.slug === t.slug) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
-  mine.placeholder = `예: ${facts(t).groups[0][0]}`; $("hook").textContent = hook(facts(t), t.label); $("answers").innerHTML = answers(t); $("shown").innerHTML = shown(videos, t); $("spot").innerHTML = spot(videos, t); $("betting").innerHTML = bets(past, t); $("try").innerHTML = trial(t); drawVow(); drawPart(); $("from").querySelector("a")!.href = ask(t); $("play").textContent = "소리 켜고 보기";
+  mine.placeholder = `예: ${facts(t).groups[0][0]}`; $("hook").textContent = hook(facts(t), t.label); $("said").innerHTML = answers(t); $("shown").innerHTML = shown(videos, t); $("spot").innerHTML = spot(videos, t); $("betting").innerHTML = bets(past, t); $("try").innerHTML = trial(t); drawVow(); drawPart(); $("from").querySelector("a")!.href = ask(t); $("play").textContent = "소리 켜고 보기";
   if (push) history.pushState(null, "", `${BASE}t/${t.slug}/`); document.title = `${t.label} 숏츠 만들기 | 팻말 들어`; void build();
 }
 document.addEventListener("click", (e) => {
@@ -105,7 +105,13 @@ function drawPart() {
   const n = $("part"); n.hidden = !part; document.body.classList.toggle("two", !!part); if (!part) { $("hook").textContent = hook(facts(topic), topic.label); return; }
   $("hook").textContent = sequelShow(part).list[0].say; n.replaceChildren(Object.assign(document.createElement("b"), { className: "flag", textContent: part.trial ? "2편 연습" : "2편" }), part.j.hit === null ? "무효 " : part.j.hit ? "맞은 예언입니다. " : "빗나간 예언입니다. ", button("이번 주 1편으로 돌아가기", () => { part = null; voices = null; voice(); drawPart(); void build(); }, "plain"));
 }
+/** 첫 화면의 약속: 다음 답이 열리는 날과, 그날 결과가 나올 내 예언 */
+function drawNext() {
+  const at = upcoming(topic.week, new Date()), left = Math.ceil((at.getTime() - Date.now()) / 86_400_000), wait = vows().filter((v) => !judge(past, v)), s = score();
+  $("next-look").replaceChildren(Object.assign(document.createElement("b"), { textContent: `${day(at.toISOString().slice(0, 10))} 월요일` }), Object.assign(document.createElement("span"), { textContent: `${wait.length ? `내 예언 ${wait.length}개의 결과가 ${left > 1 ? `${left}일 뒤` : "곧"} 나옵니다` : "누가 답을 바꿀지 예언하면, 이날 2편이 생깁니다"}${s.all ? ` (지금까지 ${s.all}번 중 ${s.hit}번 맞힘)` : ""}` }));
+}
 function drawRecord() {
+  drawNext();
   const s = score(), all2 = vows(); $("record").hidden = !all2.length; $("score").textContent = s.all ? `${s.all}번 중 ${s.hit}번 맞혔습니다.` : "아직 결과가 나온 예언이 없습니다.";
   $("vows").replaceChildren(...all2.map((v) => {
     const j = judge(past, v), li = document.createElement("li"), when = `${day(v.week)} 주 ${tellOf(v)}`; li.append(Object.assign(document.createElement("b"), { textContent: `${when}, ${who(v.pick)}` }), Object.assign(document.createElement("span"), { textContent: !j ? `${day(nextLook(v.week).toISOString().slice(0, 10))} 월요일에 확인` : j.hit === null ? notice.void : j.hit ? "맞음" : "빗나감", className: j?.hit ? "hit" : "" }));

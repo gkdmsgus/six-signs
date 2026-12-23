@@ -19,7 +19,7 @@ export function lineup(all: Topic[], v: Videos): Topic[] {
 /** 고른 주제에서 AI 여섯이 부른 1등. 자료 옆에 질문 링크와 측정 주를 단다 */
 export function answers(t: Topic): string {
   const f = facts(t);
-  return `<h2>${esc(t.label)}, AI들이 한 답</h2><p>“${esc(t.question)}” ${link(t, `${day(t.week)} 주, GenRank.com 질문 보기`)}</p>
+  return `<h2>이 대본에 쓴 답</h2><p>“${esc(t.question)}” ${link(t, `${day(t.week)} 주, GenRank.com 질문 보기`)}</p>
 <ul class="said">${f.now.map((x, i) => `<li${f.changed[i] ? ' class="new"' : ""}><b>${x.ai}</b><span>${esc(sign(f, i).join(", ")) || "1등을 대지 않음"}</span>${f.changed[i] ? `<small>지난주에는 ${esc(f.was[i].join(", "))}</small>` : ""}</li>`).join("")}</ul>
 <p class="small">각 AI의 답에서 1등으로 읽힌 이름입니다. GenRank.com 순위가 아니고, 품질 순서도 아닙니다.</p>`;
 }
@@ -44,8 +44,8 @@ export function watchers(v: Videos): string {
 const reel = (g: Gap) => `<i class="reel" role="img" aria-label="답 ${g.asked}개 중 ${g.cited}개가 영상을 근거로 듦">${g.answers.map((x) => `<b${x ? ' class="on"' : ""}></b>`).join("")}</i>`;
 /** 고른 주제가 빈자리인지 한 줄로 */
 export function spot(v: Videos, t: Topic): string {
-  const g = gap(v, t.slug), seen = `구글 AI의 답 ${g.asked}개 중 ${g.cited}개가 유튜브 영상을 근거로 들었`;
-  return g.empty ? `<b class="flag">숏츠 빈자리</b>${seen}는데, 그 영상 ${g.films}편에 숏츠가 없습니다.` : g.cited ? `${seen}고, 영상 ${g.films}편 중 숏츠는 ${g.shorts}편입니다.` : `구글 AI의 답 ${g.asked}개 중 영상을 근거로 든 답이 없습니다.`;
+  const g = gap(v, t.slug), seen = `구글 AI 답 ${g.asked}개 중 ${g.cited}개가 유튜브를 근거로 들었`;
+  return g.empty ? `<b class="flag">숏츠 빈자리</b>${seen}는데, 영상 ${g.films}편 중 숏츠는 0편입니다.` : g.cited ? `${seen}고, 영상 ${g.films}편 중 숏츠는 ${g.shorts}편입니다.` : `구글 AI의 답 ${g.asked}개 중 영상을 근거로 든 답이 없습니다.`;
 }
 /** 구글 AI가 영상을 찾는데 숏츠는 없는 주제. 여기서 바로 만들거나 찍는다 */
 export function empties(v: Videos, list: Topic[], base: string): string {
@@ -79,12 +79,13 @@ export function render(all: Topic[], slug: string | null, base: string, v: Video
 <main>
 <p id="banner" role="status" hidden></p><noscript><p class="empty">${notice.noScript}</p></noscript>
 <div class="intro"><h1>${slug ? `${esc(t.label)} 숏츠 한 편 만들기` : "AI는 영상을 찾는데 숏츠가 없는 자리"}</h1>
-<p>내일 올릴 숏츠가 없는 일요일 밤, 빈자리를 골라 AI 여섯과 같이 찍으세요. 예언을 걸면 다음 주에 2편이 생깁니다.</p></div>
+<p>내일 올릴 숏츠가 없는 일요일 밤, 빈자리를 골라 AI 여섯과 같이 찍으세요.</p>
+<a id="next-look" href="#vow"><b>${day(next)} 월요일</b><span>누가 답을 바꿀지 예언하면, 이날 2편이 생깁니다</span></a></div>
 <div class="studio">
 <div class="screen"><canvas id="stage" width="540" height="960" aria-label="${esc(t.label)} 영상 미리 보기"></canvas><img id="poster" src="${base}cover/${t.slug}.webp" alt="AI 여섯이 ${esc(t.label)} 1등 팻말을 든 장면" width="540" height="960"><button id="play" aria-label="소리와 함께 재생">소리 켜고 보기</button></div>
 <div class="desk">
 <section class="first"><h2>주제</h2><div class="chips" id="topics">${list.map((x, i) => `<a href="${href(x)}" data-slug="${x.slug}"${x === t ? ' aria-current="true"' : ""}${i > 6 && x !== t ? " data-far" : ""}${empty.has(x.slug) ? ' class="open"' : ""}>${esc(x.label)}</a>`).join("")}<button id="more">${list.length - 7}개 더</button></div><p id="hook">${esc(hook(facts(t), t.label))}</p><p id="spot">${spot(v, t)}</p><p class="small" id="from">${link(t, `${day(t.week)} 주, GenRank.com 질문 보기`)}</p><p id="part" hidden></p></section>
-<section class="vow"><h2>다음 주 예언</h2><p>누가 답을 바꿀까요? 맞았는지 ${day(next)} 월요일에 알려 드립니다.</p><div id="betting">${bets(h, t)}</div><p class="small" id="vow-note" role="status">고르면 마지막 장면에 들어가요.</p></section>
+<section class="vow" id="vow"><h2>다음 주 예언</h2><p>누가 답을 바꿀까요? 맞았는지 ${day(next)} 월요일에 알려 드립니다.</p><div id="betting">${bets(h, t)}</div><p class="small" id="vow-note" role="status">고르면 마지막 장면에 들어가요.</p></section>
 <section><h2><label for="mine">내 1등은?</label></h2><input id="mine" maxlength="14" autocomplete="off" placeholder="예: ${esc(facts(t).groups[0][0])}"><p class="small">적으면 마지막 장면에 들어가요.</p></section>
 <section><h2>목소리</h2><div class="voice"><button id="quiet" aria-pressed="true">자막과 효과음</button><button id="speak" aria-pressed="false">내 목소리 넣기</button></div><p class="small" id="voice-note">내 목소리를 넣으면 말하는 길이에 맞춰 장면이 바뀝니다.</p></section>
 <div class="make"><button id="shoot">AI 여섯이랑 같이 찍기</button><button id="save">영상만 저장</button><div id="bar" hidden><progress max="1" value="0"></progress><button id="cancel">그만두기</button></div><p id="note" role="status"></p></div><button id="copy" class="plain">올릴 제목과 설명 복사</button>
@@ -94,7 +95,7 @@ export function render(all: Topic[], slug: string | null, base: string, v: Video
 <section class="sheet" id="who">${watchers(v)}
 <div id="shown">${shown(v, t)}</div>
 <form id="track"><h3><label for="mine-url">올린 영상을 지켜볼까요?</label></h3><p>주소를 넣어 두면, 새 답이 들어온 뒤 다시 왔을 때 AI가 근거로 들었는지 먼저 알려 드립니다. 다음 답은 ${day(next)} 월요일입니다.</p><div><input id="mine-url" inputmode="url" autocomplete="off" placeholder="https://youtube.com/shorts/…"><button>지켜보기</button></div><p id="track-note" role="status"></p><ul id="tracked"></ul></form></section>
-<section class="sheet" id="answers">${answers(t)}</section>
+<section class="sheet" id="answers"><details><summary>대본의 근거가 된 답과 GenRank.com 링크 보기</summary><div id="said">${answers(t)}</div></details></section>
 <section class="sheet" id="week">${finding(all, h)}<h3>이번 주 이야기 ${list.length}개</h3><ul class="stories">${list.map((x) => `<li><a href="${href(x)}">${esc(hook(facts(x), x.label))}</a> <small>${link(x, `${day(x.week)} 주 질문`)}</small></li>`).join("")}</ul><p><button id="remind" class="plain">다음 주 새 이야기 달력에 넣기</button></p></section>
 </main>
 <footer><p>AI 답변 출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a>. ${source(t).replace("출처: GenRank.com ", "")}에 잰 답입니다. 영상에는 출처가 자동으로 들어갑니다.</p><p>캐릭터, 효과음은 이 작품을 위해 코드로 만들었습니다. 만든 영상은 자유롭게 올려도 됩니다. 녹음한 목소리는 이 기기를 떠나지 않습니다.</p></footer>

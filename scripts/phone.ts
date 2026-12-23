@@ -1,6 +1,6 @@
 // 휴대폰 폭마다 화면을 잰다: 옆으로 넘침, 누르는 크기, 글자 크기와 대비, 첫 화면의 찍기 단추. npm run dev를 켠 채 BROWSER=<Chrome> npm run phone
 import { spawn } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -23,14 +23,15 @@ for(const e of root.querySelectorAll("*")){ if(!seen(e)||e.closest("svg,canvas,n
  if(e.matches("button,input,summary,.chips a,nav a,.logo")){const h=e.getBoundingClientRect().height; tap=Math.min(tap,h); if(h<43.5) bad.push("누르기 작음 "+Math.round(h)+" "+name(e))} }
 if(document.documentElement.scrollWidth>W) bad.push("옆으로 넘침 "+document.documentElement.scrollWidth);
 return {bad:[...new Set(bad)],least,small,tap,n}`;
-let fails = 0; await send("Page.enable");
-const report = async (what: string) => { const r = await run(check); fails += r.bad.length; console.log(`${what}: 글자 ${r.n}곳, 가장 낮은 대비 ${r.least.toFixed(1)}:1, 가장 작은 글자 ${r.small}px, 누르는 높이 ${Math.round(r.tap)}px 이상${r.bad.length ? `\n  ${r.bad.slice(0, 12).join("\n  ")}` : ""}`); };
+let fails = 0; const table: string[] = []; await send("Page.enable");
+const report = async (what: string) => { const r = await run(check); fails += r.bad.length; const s = await run(`const b=(document.querySelector("dialog[open] .frame")??document.querySelector(".screen")).getBoundingClientRect();return Math.round(b.width)+"×"+Math.round(b.height)`); table.push(`| ${what} | ${s} | ${r.small}px | ${r.least.toFixed(1)}:1 | ${Math.round(r.tap)}px | ${r.bad.some((x: string) => x.startsWith("옆")) ? "넘침" : "없음"} |`); console.log(`${what}: 글자 ${r.n}곳, 가장 낮은 대비 ${r.least.toFixed(1)}:1, 가장 작은 글자 ${r.small}px, 누르는 높이 ${Math.round(r.tap)}px 이상${r.bad.length ? `\n  ${r.bad.slice(0, 12).join("\n  ")}` : ""}`); };
 await send("Page.navigate", { url: URL0 }); await wait(3500);
 for (const w of [320, 360, 375, 390, 412, 430]) {
   await send("Emulation.setDeviceMetricsOverride", { width: w, height: w < 360 ? 568 : 780, deviceScaleFactor: 1, mobile: true }); await wait(300); await run("scrollTo(0,0)"); await wait(100);
   const hot = await run(`const r=document.getElementById("shoot").getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight`); if (!hot) { fails++; console.log("  첫 화면에 찍기 단추가 안 보임"); }
+  const soon = await run(`const r=document.getElementById("next-look").getBoundingClientRect();return r.bottom<=innerHeight-60`); if (!soon) { fails++; console.log("  첫 화면에 다음 결과 날짜가 안 보임"); }
   await report(`폭 ${w}`);
 }
 await run(`document.querySelector('#bets [data-pick="1"]').click();document.querySelector('#trial [data-pick="5"]').click();document.querySelector(".go2").click()`); await wait(1200); await report("예언을 걸고 2편을 연 화면");
 await run(`const c=document.createElement("canvas");c.width=720;c.height=1280;c.getContext("2d").fillRect(0,0,9,9);navigator.mediaDevices.getUserMedia=async()=>c.captureStream(5);document.getElementById("shoot").click()`); await wait(1800); await report("촬영 화면");
-await send("Browser.close"); chrome.kill(); if (fails) { console.error(`고칠 곳 ${fails}건`); process.exit(1); } console.log("모두 통과");
+await send("Browser.close"); chrome.kill(); if (fails) { console.error(`고칠 곳 ${fails}건`); process.exit(1); } const md = readFileSync("README.md", "utf8"), mark = /(<!--phone-->)[\s\S]*(<!--\/phone-->)/; writeFileSync("README.md", md.replace(mark, (_, a, b) => `${a}\n| 화면 | 영상 크기 | 가장 작은 글자 | 가장 낮은 대비 | 가장 낮은 단추 | 옆으로 넘침 |\n|---|---|---|---|---|---|\n${table.join("\n")}\n${b}`)); console.log("모두 통과");

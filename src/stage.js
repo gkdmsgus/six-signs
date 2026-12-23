@@ -121,10 +121,10 @@ const mini = (i, x, y, size) => G(`${blob(i, K.chars[i])}<circle cx="23" cy="30"
 const board = (a, old) => plate(old ? a.was : a.sign, old ? a.wasMore : a.more, a.tone < 0 || old ? "#c9ccd6" : P.tones[a.tone], old);
 function plate(names, more, tone, old) {
   if (!names.length) return `<rect x="-134" y="-52" width="268" height="104" rx="20" fill="none" stroke="${INK}" stroke-width="4" stroke-dasharray="14 12" opacity=".35"/>`;
-  let s = `<rect x="-140" y="-49" width="280" height="116" rx="22" fill="${INK}" opacity=".13"/><rect x="-140" y="-58" width="280" height="116" rx="22" fill="${old ? "#f1efe9" : "#fff"}" stroke="${INK}" stroke-width="5"/><rect x="-118" y="-46" width="236" height="10" rx="5" fill="${tone}"/>`;
+  let s = `<rect x="-140" y="-49" width="280" height="116" rx="22" fill="${INK}" opacity=".13"/><rect x="-140" y="-58" width="280" height="116" rx="22" fill="${old ? "#efede7" : tint("#ffffff", tone, 0.26)}" stroke="${INK}" stroke-width="5"/>`;
   const ink = old ? "#737b90" : INK;
-  if (names.length === 1) { const long = names[0].includes(" "), one = long ? tryFit(names[0], 240, 56, 38, 1) : fit(names[0], 240, 56, 24, 1), ft = one ?? tryFit(names[0], 220, 40, 26, 2) ?? fit(names[0], 232, 28, 20, 3); s += lines(0, ft.lines.length > 2 ? 11 : ft.lines.length > 1 ? 9 : 8, ft, { fill: ink }, 1.06); }
-  else { const size = Math.min(...names.map((n) => fit(n, 214, 38, 20, 1).size)); s += T(0, -11, names[0], { size, fill: ink }) + T(0, 28, names[1], { size, fill: ink }); }
+  if (names.length === 1) { const long = names[0].includes(" "), one = long ? tryFit(names[0], 240, 56, 38, 1) : fit(names[0], 240, 56, 24, 1), ft = one ?? tryFit(names[0], 220, 40, 26, 2) ?? fit(names[0], 232, 28, 20, 3); s += lines(0, 2, ft, { fill: ink }, 1.06); }
+  else { const size = Math.min(...names.map((n) => fit(n, 214, 38, 20, 1).size)); s += T(0, -18, names[0], { size, fill: ink }) + T(0, 22, names[1], { size, fill: ink }); }
   if (more) s += pill(96, -60, `외 ${more}`, { size: 22, bg: INK });
   if (old) s += pill(-92, -56, old === true ? "지난주" : old, { size: 22, bg: "#737b90" });
   return s;
@@ -294,7 +294,7 @@ export function words(s, y, { size = 74, fill = INK, edge = "#fff", max = 2, tag
 }
 /** 내가 드는 팻말 */
 export function myBoard(name, y, k, t) {
-  return G(`<rect x="-300" y="-66" width="600" height="150" rx="30" fill="${INK}" opacity=".16"/><rect x="-300" y="-75" width="600" height="150" rx="30" fill="#fff" stroke="${INK}" stroke-width="7"/><rect x="-262" y="-60" width="524" height="13" rx="6.5" fill="#c4482f"/>` + lines(0, 13, fit(name, 530, 92, 44, 1), {}) + pill(0, -84, "내 1등", { size: 32, bg: "#c4482f" }), CX, y, k, k, (1 - cl(k)) * -10 + Math.sin(t * 2.4) * 1.3);
+  return G(`<rect x="-300" y="-66" width="600" height="150" rx="30" fill="${INK}" opacity=".16"/><rect x="-300" y="-75" width="600" height="150" rx="30" fill="#fff" stroke="${INK}" stroke-width="7"/>` + lines(0, 6, fit(name, 530, 92, 44, 1), {}) + pill(0, -84, "내 1등", { size: 32, bg: "#c4482f" }), CX, y, k, k, (1 - cl(k)) * -10 + Math.sin(t * 2.4) * 1.3);
 }
 /** 카메라 없이 찍을 때의 바탕 */
 export function room(look, t) {
