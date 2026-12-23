@@ -1,13 +1,16 @@
 import raw from "./topics.json";
+import book from "./videos.json";
 import { Cancelled, draw, Mic, Player, save, shoot, type Film } from "./film.ts";
 import { ics, late, upcoming } from "./calendar.ts";
-import { answers, render, usable } from "./view.ts";
-import { facts, hook, post, type Topic } from "./story.ts";
+import { notice } from "./notice.ts";
+import { cited, tally, videoId, type Videos } from "./videos.ts";
+import { answers, render, shown, usable } from "./view.ts";
+import { ask, day, facts, hook, post, type Topic } from "./story.ts";
 import "./style.css";
 
-const BASE = import.meta.env.BASE_URL, all = raw as Topic[], list = usable(all);
+const BASE = import.meta.env.BASE_URL, all = raw as Topic[], videos = book as Videos, list = usable(all);
 const root = document.getElementById("app")!, slugOf = () => location.pathname.match(/\/t\/([^/]+)/)?.[1] ?? null;
-if (!root.firstElementChild) root.innerHTML = render(all, slugOf(), BASE);
+if (!root.firstElementChild) root.innerHTML = render(all, slugOf(), BASE, videos);
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const stage = $<HTMLCanvasElement>("stage"), player = new Player(stage.getContext("2d", { alpha: false })!), note = $("note"), mine = $<HTMLInputElement>("mine");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -16,9 +19,10 @@ let topic = list.find((t) => t.slug === slugOf()) ?? list[0], film: Film | null 
 const say = (s: string) => (note.textContent = s);
 
 async function build(show: "loop" | "end" = "loop") {
-  const my = ++turn; player.stop();
-  try { const f = await shoot(topic, mine.value.trim(), voices); if (my !== turn) return; film = player.film = f; }
-  catch (e) { if (my === turn) say(`미리 보기를 만들지 못했습니다. 인터넷 연결을 확인하고 새로 고쳐 주세요. (${(e as Error).message})`); return; }
+  const my = ++turn; player.stop(); const slow = setTimeout(() => say(navigator.onLine ? notice.slow : notice.offline), 3500);
+  try { const f = await shoot(topic, mine.value.trim(), voices); if (my !== turn) return; film = player.film = f; if ([notice.slow, notice.broken, notice.offline].includes(note.textContent!)) say(""); }
+  catch { if (my === turn) { const again = Object.assign(document.createElement("button"), { textContent: "다시 만들기" }); again.onclick = () => { say(""); void build(show); }; note.replaceChildren(navigator.onLine ? notice.broken : notice.offline, again); } return; }
+  finally { clearTimeout(slow); }
   $("poster").hidden = true; document.body.style.setProperty("--bg", film.plan.look.bg); document.body.style.setProperty("--soft", film.plan.look.soft);
   const end = film.plan.scenes.at(-1)!;
   if (show === "end") player.still(end.t0 + 1.2); else if (calm) player.still(film.plan.cover); else loop();
@@ -31,7 +35,7 @@ $("play").onclick = () => { if (player.playing && !player.muted) { player.stop()
 function pick(t: Topic, push = true) {
   if (busy || t === topic) return; topic = t; voices = null; voice(); mine.value = ""; say("");
   for (const a of $("topics").querySelectorAll("a")) if (a.dataset.slug === t.slug) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
-  mine.placeholder = `예: ${facts(t).groups[0][0]}`; $("hook").textContent = hook(facts(t), t.label); $("answers").innerHTML = answers(t); $("play").textContent = "소리 켜고 보기";
+  mine.placeholder = `예: ${facts(t).groups[0][0]}`; $("hook").textContent = hook(facts(t), t.label); $("answers").innerHTML = answers(t); $("shown").innerHTML = shown(videos, t); $("from").querySelector("a")!.href = ask(t); $("play").textContent = "소리 켜고 보기";
   if (push) history.pushState(null, "", `${BASE}t/${t.slug}/`); document.title = `${t.label} 숏츠 만들기 | 팻말 들어`; void build();
 }
 document.addEventListener("click", (e) => {
@@ -83,5 +87,25 @@ async function hand(file: File) {
 const mark = () => { const done = new Set<string>(JSON.parse(localStorage.getItem("done") ?? "[]")); for (const a of $("topics").querySelectorAll("a")) a.classList.toggle("done", done.has(a.dataset.slug! + topic.week)); };
 $("copy").onclick = async () => { const p = post(topic, mine.value.trim()); try { await navigator.clipboard.writeText(`${p.title}\n\n${p.body}\n\n${p.tags.map((x) => `#${x}`).join(" ")}`); say("제목과 설명을 복사했습니다. 출처도 들어 있어요."); } catch { say("복사가 막혔습니다. 브라우저 설정을 확인해 주세요."); } };
 $("remind").onclick = () => { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([ics(topic.week, location.origin + BASE, upcoming(topic.week, new Date()))], { type: "text/calendar" })), download: "next-story.ics" }); a.click(); $("remind").textContent = "파일을 열면 달력에 들어갑니다"; };
-if (late(topic.week, new Date())) say(`새 주의 답을 아직 받지 못했습니다. 지금 보이는 것은 ${topic.week.replaceAll("-", ".")}에 잰 답입니다.`);
+// ── 알림: 늦어진 답, 지켜보는 영상 ──
+type Track = { id: string; url: string; seen: string };
+const read = <T>(k: string, or: T): T => { try { return JSON.parse(localStorage.getItem(k) ?? "") as T; } catch { return or; } };
+const tracks = () => read<Track[]>("tracks", []), keep = (x: Track[]) => localStorage.setItem("tracks", JSON.stringify(x));
+const hits = (id: string) => cited(videos).filter((c) => c.id === id), newest = tally(videos).to;
+const label = (slug: string) => all.find((t) => t.slug === slug)?.label ?? "";
+const told = (id: string) => { const h = hits(id); return h.length ? `${day(h[0].week)} 주 ${h[0].ai}의 ${label(h[0].slug)} 답에 근거로 나왔습니다${h.length > 1 ? ` (모두 ${h.length}번)` : ""}` : `아직 질문 ${tally(videos).questions}개의 답에 나오지 않았습니다`; };
+function drawTracks() {
+  $("tracked").replaceChildren(...tracks().map((x) => { const li = document.createElement("li"), a = Object.assign(document.createElement("a"), { href: `https://youtu.be/${x.id}`, textContent: videos.titles[x.id] ?? x.url, target: "_blank", rel: "noreferrer" }), b = Object.assign(document.createElement("button"), { type: "button", textContent: "그만 보기", className: "plain" }), s = Object.assign(document.createElement("span"), { textContent: told(x.id) }); b.onclick = () => { keep(tracks().filter((y) => y.id !== x.id)); drawTracks(); }; li.append(a, s, b); return li; }));
+}
+$<HTMLFormElement>("track").onsubmit = (e) => {
+  e.preventDefault(); const box = $<HTMLInputElement>("mine-url"), v = videoId(box.value), out = $("track-note");
+  if (!v) { out.textContent = notice.notUrl; return; }
+  keep([{ id: v.id, url: box.value.trim(), seen: newest }, ...tracks().filter((x) => x.id !== v.id)].slice(0, 20)); box.value = ""; out.textContent = `${told(v.id)}. 이 기기에 적어 뒀습니다.`; drawTracks();
+};
+const banner = (s: string) => { const b = $("banner"); b.hidden = false; b.append(Object.assign(document.createElement("span"), { textContent: s })); };
+const days = late(topic.week, new Date()); if (days) banner(notice.stale(topic.week, days));
+const waiting = tracks().filter((x) => x.seen < newest); // 지난번에 온 뒤로 새 답이 들어왔다
+if (waiting.length) { const found = waiting.filter((x) => hits(x.id).some((h) => h.week > x.seen)); banner(found.length ? `지켜보던 영상 ${found.length}편을 AI가 근거로 들었습니다. ${told(found[0].id)}.` : `${day(newest)} 주의 새 답이 들어왔습니다. 지켜보던 영상 ${waiting.length}편은 아직 나오지 않았습니다.`); keep(tracks().map((x) => ({ ...x, seen: newest }))); }
+addEventListener("offline", () => say(notice.offline));
+drawTracks();
 mark(); void build();

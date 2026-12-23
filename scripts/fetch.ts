@@ -1,6 +1,7 @@
 // 질문마다 가장 새 주와 그 전 주의 AI 답을 받아 1등으로 부른 이름(1등)만 남긴다. 원문은 data/에 두고 올리지 않는다.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { clean, type Topic } from "../src/story.ts";
+import { AIS, clean, type Topic } from "../src/story.ts";
+import { videoId, type Videos } from "../src/videos.ts";
 
 const TOPICS: [string, string][] = [
   ["restaurant-brands-best-general-3", "햄버거"], ["restaurant-brands-best-general", "치킨 순위"], ["restaurant-brands-best-general-2", "피자"], ["restaurant-brands-best-general-4", "떡볶이"],
@@ -11,7 +12,7 @@ const TOPICS: [string, string][] = [
   ["sports-fishing-best-general-5", "낚시 입문 장비"], ["sports-fishing-best-general-2", "붕어 낚싯대"],
 ];
 const sunday = (back: number) => { const d = new Date(); d.setUTCDate(d.getUTCDate() - d.getUTCDay() - back * 7); return d.toISOString().slice(0, 10); };
-type Raw = { question?: { text: string }; responses?: { model_id: string; response_text: string | null; entities: { name: string; rank: number }[] }[] };
+type Raw = { question?: { text: string }; responses?: { model_id: string; response_text: string | null; entities: { name: string; rank: number }[]; citations?: { url: string; title?: string }[] }[] };
 
 async function get(slug: string, week: string): Promise<Raw> {
   const f = `data/${slug}.${week}.json`;
@@ -41,4 +42,20 @@ for (const [slug, label] of TOPICS) {
 }
 if (out.length < 12) throw new Error("받은 주제가 모자라 저장하지 않았습니다");
 writeFileSync("src/topics.json", JSON.stringify(out, null, 1) + "\n");
+
+// 근거로 든 유튜브 영상: 여섯 주를 모으고, 이미 적어 둔 주는 다시 받지 않는다
+const book: Videos = existsSync("src/videos.json") ? JSON.parse(readFileSync("src/videos.json", "utf8")) : { log: {}, titles: {} };
+for (const { slug } of out) for (let back = 5; back >= 0; back--) {
+  const w = sunday(back), key = `${slug}|${w}`; if (book.log[key]) continue;
+  const all = (await get(slug, w)).responses ?? []; if (!all.length) continue;
+  book.log[key] = AIS.map(([re]) => { const r = all.find((x) => re.test(x.model_id) && x.response_text); if (!r) return null;
+    return [...new Set((r.citations ?? []).flatMap((c) => { const v = videoId(c.url); if (!v) return []; if (c.title && !/^(www\.)?youtube\.com$|^- YouTube$/.test(c.title)) book.titles[v.id] ??= c.title.replace(/ - YouTube$/, ""); return [(v.shorts ? "s:" : "") + v.id]; }))]; });
+}
+// 답에 제목이 없는 영상은 유튜브에 묻고, 지금 볼 수 없는 영상은 제목을 비워 화면에서 뺀다
+for (const id of new Set(Object.values(book.log).flat(2).filter((x) => x !== null).map((x) => x.replace(/^s:/, "")))) {
+  if (book.titles[id]) continue;
+  const r = await fetch(`https://www.youtube.com/oembed?format=json&url=https://youtu.be/${id}`).catch(() => null);
+  if (r?.ok) book.titles[id] = ((await r.json()) as { title: string }).title;
+}
+writeFileSync("src/videos.json", JSON.stringify({ log: Object.fromEntries(Object.entries(book.log).sort()), titles: book.titles }, null, 1).replace(/\n\s{3,}/g, " ").replace(/ \]/g, "]") + "\n");
 console.log(`주제 ${out.length}개, ${week}`);

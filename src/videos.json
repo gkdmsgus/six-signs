@@ -1,0 +1,376 @@
+{
+ "log": {
+  "beauty-skincare-best-general-4|2026-11-15": [ [], [], [ "J78cMCS2Mng"], [], [], []
+ ],
+  "beauty-skincare-best-general-4|2026-11-22": [ [], [], [ "J78cMCS2Mng"], [], [], []
+ ],
+  "beauty-skincare-best-general-4|2026-11-29": [ [], [], [ "J78cMCS2Mng"], [], [], []
+ ],
+  "beauty-skincare-best-general-4|2026-12-06": [ [], [], [], [], [], []
+ ],
+  "beauty-skincare-best-general-4|2026-12-13": [ [], [], [], [ "S3FZdwmqrQc"], [], []
+ ],
+  "beauty-skincare-best-general-4|2026-12-20": [ [], [], [ "XffhqpCYmv0"], [], [], []
+ ],
+  "cafes-best-general-5|2026-11-15": [ [], [], [ "UbAGaPKOPmE"], [], [], []
+ ],
+  "cafes-best-general-5|2026-11-22": [ [], [], [], [], [], []
+ ],
+  "cafes-best-general-5|2026-11-29": [ [], [], [], [ "emSi_f1Q9so", "UkpPK7eS_nY"], [], []
+ ],
+  "cafes-best-general-5|2026-12-06": [ [], [], [], [ "M1JDhVfG0Mw"], [], []
+ ],
+  "cafes-best-general-5|2026-12-13": [ [], [], [], [], [], []
+ ],
+  "cafes-best-general-5|2026-12-20": [ [], [], [], [ "UbAGaPKOPmE"], [], []
+ ],
+  "cafes-best-general|2026-11-15": [ [], [], [ "UQbQ-slElGI"], [ "JxvQ2O-lliw"], [], []
+ ],
+  "cafes-best-general|2026-11-22": [ [], [], [], [ "yYXgpVEA6_o"], [], []
+ ],
+  "cafes-best-general|2026-11-29": [ [], [], [], [], [], []
+ ],
+  "cafes-best-general|2026-12-06": [ [], [], [], [], [], []
+ ],
+  "cafes-best-general|2026-12-13": [ [], [], [], [], [], []
+ ],
+  "cafes-best-general|2026-12-20": [ [], [], [ "s:EDqaV6CvNNA", "ZTFa4L81Zoo"], [], [], []
+ ],
+  "entertainment-best-general-10|2026-11-15": [ [], [], [], [ "s:jofUxAgjhK0"], [], []
+ ],
+  "entertainment-best-general-10|2026-11-22": [ [], [], [], [ "s:eTFlY0qdcTg"], [], []
+ ],
+  "entertainment-best-general-10|2026-11-29": [ [], [], [], [], [], []
+ ],
+  "entertainment-best-general-10|2026-12-06": [ [], [], [], [], [], []
+ ],
+  "entertainment-best-general-10|2026-12-13": [ [], [], [], [ "2Q3WUDWZF88", "aueyZr9lklk"], [], []
+ ],
+  "entertainment-best-general-10|2026-12-20": [ [], [], [], [ "s:eTFlY0qdcTg"], [], []
+ ],
+  "houseplants-easiest-care-ko|2026-11-15": [ [], [], [ "hMMtagrZBj0"], [], [], []
+ ],
+  "houseplants-easiest-care-ko|2026-11-22": [ [], [], [], [], [], []
+ ],
+  "houseplants-easiest-care-ko|2026-11-29": [ [], [], [], [ "wc6ffXBSnRA", "7c2EW_Gejcg"], [], []
+ ],
+  "houseplants-easiest-care-ko|2026-12-06": [ [], [], [], [], [], []
+ ],
+  "houseplants-easiest-care-ko|2026-12-13": [ [], [], [], [ "G5pJ0Nr8YmY", "5wWarA9dOUE"], [], []
+ ],
+  "houseplants-easiest-care-ko|2026-12-20": [ [], [], [], [ "ZyhsMVjf0wk", "hMMtagrZBj0", "G5pJ0Nr8YmY"], [], []
+ ],
+  "korean-films-all-time-ko|2026-11-15": [ [], [], [ "gJmidVnnp-4", "OvNSpZSB9cU"], [ "s:b6csl92iwxw", "758ckW9A4KI"], [], []
+ ],
+  "korean-films-all-time-ko|2026-11-22": [ [], [], [], [ "s:b6csl92iwxw"], [], []
+ ],
+  "korean-films-all-time-ko|2026-11-29": [ [], [], [ "5PPVlpwWtKc"], [ "s:b6csl92iwxw"], [], []
+ ],
+  "korean-films-all-time-ko|2026-12-06": [ [], [], [ "gJmidVnnp-4", "F7yUGK84y0s"], [], [], []
+ ],
+  "korean-films-all-time-ko|2026-12-13": [ [], [], [], [ "OvNSpZSB9cU"], [], []
+ ],
+  "korean-films-all-time-ko|2026-12-20": [ [], [], [ "OvNSpZSB9cU", "sAUxTDY6j8c"], [], [], []
+ ],
+  "music-streaming-apps-ko|2026-11-15": [ [], [], [], [], [], []
+ ],
+  "music-streaming-apps-ko|2026-11-22": [ [], [], [], [ "pAFc6VMfQOg", "SKmdGT53QRo", "fCRnckzbVqc"], [], []
+ ],
+  "music-streaming-apps-ko|2026-11-29": [ [], [], [], [], [], []
+ ],
+  "music-streaming-apps-ko|2026-12-06": [ [], [], [], [], [], []
+ ],
+  "music-streaming-apps-ko|2026-12-13": [ [], [], [], [], [], []
+ ],
+  "music-streaming-apps-ko|2026-12-20": [ [], [], [], [], [], []
+ ],
+  "restaurant-brands-best-general-2|2026-11-15": [ [], [], [], [], [], []
+ ],
+  "restaurant-brands-best-general-2|2026-11-22": [ [], [], [], [], [], []
+ ],
+  "restaurant-brands-best-general-2|2026-11-29": [ [], [], [], [], [], []
+ ],
+  "restaurant-brands-best-general-2|2026-12-06": [ [], [], [], [], [], []
+ ],
+  "restaurant-brands-best-general-2|2026-12-13": [ [], [], [], [ "vh3IzjTOgKY"], [], []
+ ],
+  "restaurant-brands-best-general-2|2026-12-20": [ [], [], [], [], [], []
+ ],
+  "restaurant-brands-best-general-3|2026-11-15": [ [], [], [], [], [], []
+ ],
+  "restaurant-brands-best-general-3|2026-11-22": [ [], [], [], [], [], []
+ ],
+  "restaurant-brands-best-general-3|2026-11-29": [ [], [], [], [ "0McuhbyIhi4", "SKZOq64Phnk"], [], []
+ ],
+  "restaurant-brands-best-general-3|2026-12-06": [ [], [], [], [], [], []
+ ],
+  "restaurant-brands-best-general-3|2026-12-13": [ [], [], [], [], [], []
+ ],
+  "restaurant-brands-best-general-3|2026-12-20": [ [], [], [ "0McuhbyIhi4"], [], [], []
+ ],
+  "restaurant-brands-best-general-4|2026-11-15": [ [], [], [], [], [], []
+ ],
+  "restaurant-brands-best-general-4|2026-11-22": [ [], [], [], [], [], []
+ ],
+  "restaurant-brands-best-general-4|2026-11-29": [ [], [], [], [], [], []
+ ],
+  "restaurant-brands-best-general-4|2026-12-06": [ [], [], [], [ "YstEk0g6vxI"], [], []
+ ],
+  "restaurant-brands-best-general-4|2026-12-13": [ [], [], [], [ "fnw0mmNYh2Q", "CznX4NfDRy4", "KHbA32022mc"], [], []
+ ],
+  "restaurant-brands-best-general-4|2026-12-20": [ [], [], [], [], [], []
+ ],
+  "restaurant-brands-best-general-5|2026-11-15": [ [], [], [], [], [], []
+ ],
+  "restaurant-brands-best-general-5|2026-11-22": [ [], [], [], [], [], []
+ ],
+  "restaurant-brands-best-general-5|2026-11-29": [ [], [], [ "TntScrKulIc"], [], [], []
+ ],
+  "restaurant-brands-best-general-5|2026-12-06": [ [], [], [], null, [], []
+ ],
+  "restaurant-brands-best-general-5|2026-12-13": [ [], [], [], [ "TntScrKulIc"], [], []
+ ],
+  "restaurant-brands-best-general-5|2026-12-20": [ [], [], [], [], [], []
+ ],
+  "restaurant-brands-best-general-6|2026-11-15": [ [], [], [ "s:x1Yrjmxvw_8", "s:TOYBvflxSoU"], [ "GzEGDNWSwY4"], [], []
+ ],
+  "restaurant-brands-best-general-6|2026-11-22": [ [], [], [ "s:TOYBvflxSoU"], [], [], []
+ ],
+  "restaurant-brands-best-general-6|2026-11-29": [ [], [], [ "s:TOYBvflxSoU"], [ "_8VSa0i-4Vw"], [], []
+ ],
+  "restaurant-brands-best-general-6|2026-12-06": [ [], [], [], [ "ygzyQf8J6Hs"], [], []
+ ],
+  "restaurant-brands-best-general-6|2026-12-13": [ [], [], [], [ "8kMTSytCPt4"], [], []
+ ],
+  "restaurant-brands-best-general-6|2026-12-20": [ [], [], [], [], [], []
+ ],
+  "restaurant-brands-best-general|2026-11-15": [ [], [], [], [], [], []
+ ],
+  "restaurant-brands-best-general|2026-11-22": [ [], [], [], [], [], []
+ ],
+  "restaurant-brands-best-general|2026-11-29": [ [], [], [], [ "s:WxizWNOKgTQ"], [], []
+ ],
+  "restaurant-brands-best-general|2026-12-06": [ [], [], [ "s:ePqUkJlQS0k"], [], [], []
+ ],
+  "restaurant-brands-best-general|2026-12-13": [ [], [], [], [], [], []
+ ],
+  "restaurant-brands-best-general|2026-12-20": [ [], [], [], [], [], []
+ ],
+  "sneakers-everyday-wear-ko|2026-11-15": [ [], [], [ "mSswqtSgQuQ"], [ "3hcrKLjFeuE"], [], []
+ ],
+  "sneakers-everyday-wear-ko|2026-11-22": [ [], [], [ "wc1e8sMsDkI"], [ "jTqRIHe8g-0"], [], []
+ ],
+  "sneakers-everyday-wear-ko|2026-11-29": [ [], [], [ "zqYk1UWawwo", "wc1e8sMsDkI"], [], [], []
+ ],
+  "sneakers-everyday-wear-ko|2026-12-06": [ [], [], [], [], [], []
+ ],
+  "sneakers-everyday-wear-ko|2026-12-13": [ [], [], [], [ "WetJSjgw9bs"], [], []
+ ],
+  "sneakers-everyday-wear-ko|2026-12-20": [ [], [], [ "y4gGE_3WUYY"], [ "ejgppOXHtBI", "oPSNYezjD10", "M6jBjPILq_k"], [], []
+ ],
+  "sports-fishing-best-general-2|2026-11-15": [ [], [], [ "ojuqjLQZBqU", "8QRBTtvfY5M", "tSK0EM1ihDc", "7kFO0RdQkKc"], [ "O42R5xqLBbw", "OW6N23HBVc8", "U47tisBGVQI"], [], []
+ ],
+  "sports-fishing-best-general-2|2026-11-22": [ [], [], [ "pwCQRdQ4y50", "Z_LX-cNKVII", "8QRBTtvfY5M", "JWd-wIXyPT4"], [ "LofZMMDA5oI", "vZx-VUT28go", "btb5lfFutis", "IsPYEe5LqHk"], [], []
+ ],
+  "sports-fishing-best-general-2|2026-11-29": [ [], [], [ "x91BMveFtvM", "pwCQRdQ4y50"], [], [], []
+ ],
+  "sports-fishing-best-general-2|2026-12-06": [ [], [], [ "K-g-Ubv5gMg", "pwCQRdQ4y50", "t6hOGw7AdQo", "EFQszpOdnyY"], [], [], []
+ ],
+  "sports-fishing-best-general-2|2026-12-13": [ [], [], [ "FDnvutPSZPg", "8QRBTtvfY5M", "JWd-wIXyPT4"], [ "LofZMMDA5oI", "anGcEJxcTpA"], [], []
+ ],
+  "sports-fishing-best-general-2|2026-12-20": [ [], [], [ "ph9Iwg7gbJQ", "FDnvutPSZPg"], [ "LofZMMDA5oI", "anGcEJxcTpA"], [], []
+ ],
+  "sports-fishing-best-general-5|2026-11-15": [ [], [], [], [ "-ZC8HR7_NHI"], [], []
+ ],
+  "sports-fishing-best-general-5|2026-11-22": [ [], [], [ "gp461hP6V0E"], [ "gp461hP6V0E"], [], []
+ ],
+  "sports-fishing-best-general-5|2026-11-29": [ [], [], [], [], [], []
+ ],
+  "sports-fishing-best-general-5|2026-12-06": [ [], [], [], [ "gp461hP6V0E"], [], []
+ ],
+  "sports-fishing-best-general-5|2026-12-13": [ [], [], [], [], [], []
+ ],
+  "sports-fishing-best-general-5|2026-12-20": [ [], [], [ "xGNPrvbz8qw", "-ZC8HR7_NHI", "zp7psjwvS-g", "bEh9wKnegR8", "3nCI5tvAI_0", "SwEkHbG2YwQ", "4e9eAOMIPSY", "ntR1uZTkFHo"], [ "cTUAuCYapP8"], [], []
+ ],
+  "telecom-best-general-4|2026-11-15": [ [], [], [], [], [], []
+ ],
+  "telecom-best-general-4|2026-11-22": [ [], [], [], [ "BmnB6q88tIw", "Qw8pCSpb2zo", "6H8h72y9iwo"], [], []
+ ],
+  "telecom-best-general-4|2026-11-29": [ [], [], [], [ "IH_Lp8LaSOQ", "-UjI0S3DfVM"], [], []
+ ],
+  "telecom-best-general-4|2026-12-06": [ [], [], [], [ "BmnB6q88tIw", "Qw8pCSpb2zo", "3Cget19ygX4", "gNVBlbhUU6k"], [], []
+ ],
+  "telecom-best-general-4|2026-12-13": [ [], [], [], [ "LhcTOp1b228", "Qw8pCSpb2zo", "ggAyBIpugE0", "s:7d1Zj_BEze4"], [], []
+ ],
+  "telecom-best-general-4|2026-12-20": [ [], [], [ "Qw8pCSpb2zo"], [], [], []
+ ],
+  "tv-kdramas-best-general-2|2026-11-15": [ [], [], [], [], [], []
+ ],
+  "tv-kdramas-best-general-2|2026-11-22": [ [], [], [], [ "5-jsDmnqwFk", "Xx-ktFEBHqg"], [], []
+ ],
+  "tv-kdramas-best-general-2|2026-11-29": [ [], [], [], [], [], []
+ ],
+  "tv-kdramas-best-general-2|2026-12-06": [ [], [], [], [ "lFyCV6jBDto", "TUOKJeqQSXk"], [], []
+ ],
+  "tv-kdramas-best-general-2|2026-12-13": [ [], [], [], [], [], []
+ ],
+  "tv-kdramas-best-general-2|2026-12-20": [ [], [], [ "s:RP8al757H0s"], [], [], []
+ ],
+  "tv-reality-best-general-2|2026-11-15": [ [], [], [], [], [], []
+ ],
+  "tv-reality-best-general-2|2026-11-22": [ [], [], [], [ "t4-0ICytQZY"], [], []
+ ],
+  "tv-reality-best-general-2|2026-11-29": [ [], [], [], [ "o6tHnRtkxBY"], [], []
+ ],
+  "tv-reality-best-general-2|2026-12-06": [ [ "tm15fcjxQZQ"], [], [], [], [], []
+ ],
+  "tv-reality-best-general-2|2026-12-13": [ [], [], [], [ "U8y7Uagz6Zo", "dR_p520Y-D0"], [], []
+ ],
+  "tv-reality-best-general-2|2026-12-20": [ [], [], [ "cMZc1v6r7IU", "U8y7Uagz6Zo"], [], [], []
+ ],
+  "tv-reality-best-general|2026-11-15": [ [ "n3RLJF2QNKw"], [], [], [], [], []
+ ],
+  "tv-reality-best-general|2026-11-22": [ [ "6ePL3w334Bs"], [], [], [ "s:RiRmtVrIlYs"], [], []
+ ],
+  "tv-reality-best-general|2026-11-29": [ [], [], [], [ "QBjJUszJnAU"], [], []
+ ],
+  "tv-reality-best-general|2026-12-06": [ [], [], [], [], [], []
+ ],
+  "tv-reality-best-general|2026-12-13": [ [], [], [], [], [], []
+ ],
+  "tv-reality-best-general|2026-12-20": [ [], [], [ "PYrqCietUMg"], [ "CCTQ1PoWrNI"], [], []
+ ],
+  "video-streaming-apps-ko|2026-11-15": [ [], [], [], [ "nIZj38yAET4"], [], []
+ ],
+  "video-streaming-apps-ko|2026-11-22": [ [], [], [], [], [], []
+ ],
+  "video-streaming-apps-ko|2026-11-29": [ [], [], [], [], [], []
+ ],
+  "video-streaming-apps-ko|2026-12-06": [ [], [], [ "s:Wx9TDCivY-k"], [], [], []
+ ],
+  "video-streaming-apps-ko|2026-12-13": [ [], [], [], [ "Qd_q91f-Sp8"], [], []
+ ],
+  "video-streaming-apps-ko|2026-12-20": [ [], [], [], [], [], []
+ ]
+ },
+ "titles": {
+  "0McuhbyIhi4": "What's the Most Popular Burger in South Korea!? Anonymous Voting Results ...",
+  "SKZOq64Phnk": "[Ranking Foodie EP.9] I almost had a disaster eating 15 burgers... A real taste test ...",
+  "WxizWNOKgTQ": "치킨 창업 순위 41~50등 #치킨순위 #치킨프랜차이즈순위 #치킨체인점순위 # ...",
+  "vh3IzjTOgKY": "\"그 돈 주고는 안 먹죠\" 프랜차이즈 피자집의 인기가 식어버린 이유 🍕 I 피자 편",
+  "YstEk0g6vxI": "로제떡볶이 막차 탑승! 삼첩분식 신전떡볶이 배떡 엽떡 걸작떡볶이 5대 브랜드 비교 끝판왕 [노사연 노사봉의 노노TV] Ep.35",
+  "fnw0mmNYh2Q": "맛, 가성비 다 잡은 1위 떡볶이는?",
+  "CznX4NfDRy4": "떡볶이 30년 외길 인생이 추천하는 떡볶이 브랜드 티어메이커📑",
+  "KHbA32022mc": "한국인 3600명이 뽑은 1위 떡볶이는?",
+  "JxvQ2O-lliw": "1086 ☕국내 커피전문점 본사매출 순위(2000-2024) | 스타벅스,투썸,메가MGC ...",
+  "yYXgpVEA6_o": "커피 프랜차이즈 가맹점 매출 순위 1위~10위 과연 어떤 브랜드가 속해있을까?",
+  "GzEGDNWSwY4": "전국 가맹점 '540개 돌파!' 한국 1등 마라탕 슈퍼바이저",
+  "_8VSa0i-4Vw": "가맹점 419개 '탕화쿵푸 마라탕', 순이익 900만원 '춘리 ...",
+  "ygzyQf8J6Hs": "마라탕 이렇게 장사하세요! 마라탕 창업전에 꼭 알아야 할 TIP [가맹점 530개 마라 ...",
+  "8kMTSytCPt4": "[4K] 최근에 다녀온 강추하는 마라탕, 마라샹궈 맛집 2군데 소개합니다.",
+  "emSi_f1Q9so": "Paris Baguette vs. Tous Les Jours: The Healthy Bread War! Will Blue Label and .. ...",
+  "UkpPK7eS_nY": "eng) 뚜레쥬르에서 어떤 빵을 사먹지?🥯 제가 직접 11가지를 먹어봤어요. 빵 추천 브이 ...",
+  "M1JDhVfG0Mw": "프랑스 유학파 제빵사가 추천하는 파리바게뜨 VS 뚜레쥬르 1등은?",
+  "UbAGaPKOPmE": "베이커리 프랜차이즈 순위에 따른 창업비용 비교(2026년)",
+  "jofUxAgjhK0": "Best domestic theme park recommendations #tourist attractions #domestic travel #attractions #amus...",
+  "eTFlY0qdcTg": "Best Domestic Amusement Parks and Theme Parks Ranking",
+  "2Q3WUDWZF88": "2025 NEW! 서울랜드🎢 - 달라진 국내최초 놀이공원 2배로 즐기는 완벽풀코스•가성비맛집",
+  "aueyZr9lklk": "서울 근교 데이트 끝판왕! 용인 에버랜드와 한국민속촌 꿀팁🎡 꼭 타아 할 놀이기구, 호러 ...",
+  "n3RLJF2QNKw": "Single’s Inferno Season 5 | Official Trailer | Netflix [ENG SUB]",
+  "6ePL3w334Bs": "[연애남매] 사랑 VS 혈육, 남매들의 선택은?! | 티저 | 웨이브",
+  "RiRmtVrIlYs": "이번 주 신작 소개 《모태솔로지만 연애는 하고 싶어2》",
+  "QBjJUszJnAU": "올해도 쏟아지는 연애 리얼리티…더 자극적으로? / 연합뉴스TV (YonhapnewsTV)",
+  "CCTQ1PoWrNI": "아직도 드라마만 본다고? 넷플릭스 추천 핫한 리얼리티쇼, 프로그램 다 모았다!",
+  "b6csl92iwxw": "역대 한국영화 TOP 10 골라준다! #영화 #top10",
+  "758ckW9A4KI": "한국영화흥행순위 역대 베스트5",
+  "OvNSpZSB9cU": "I'll Pick the Top 10 Korean Movies of All Time!",
+  "3hcrKLjFeuE": "A collection of comfortable and pretty sneakers these days🙆🏻‍♀️Recommended fall ...",
+  "jTqRIHe8g-0": "이 안에서 고르세요, 2026년 여름 신발 총정리",
+  "WetJSjgw9bs": "아디다스 삼바 말고❌ 2025년 뒤흔들 데일리 운동화 6가지추천",
+  "ejgppOXHtBI": "👟50켤레 전부 직접 신어보고 만든 26년 신발 티어리스트",
+  "oPSNYezjD10": "광고❌ 데일리 운동화 추천👟🔥 내돈내산! 모든 코디에 잘 어울리는 요즘 신발 (사이즈 팁✔️)",
+  "M6jBjPILq_k": "지금 가장 핫한🔥 데일리 운동화 내돈내산 추천👟 코디하기 너무 쉬운! 갓성비 신발 하울 (사이즈 팁✔️)",
+  "TntScrKulIc": "건강한 음식 족발·보쌈! 성공확률 높은 브랜드 | 3대장 #프랜차이즈 #프만사 #2025 #창업 #족발 #보쌈",
+  "pAFc6VMfQOg": "Spotify vs. Apple Music: Which Streaming Service Is Right for You?",
+  "SKmdGT53QRo": "음악 앱 너무 많다 뭐가 좋은걸까? | 나에게 맞는 음악 앱은? 음악 앱 어떤게 좋을까요?",
+  "fCRnckzbVqc": "Which music streaming app is best? | Melon, Genie Music, Vibe, YouTube Music, Spotify",
+  "nIZj38yAET4": "내가 찾는 OTT 플랫폼은 무엇일까? ㅣ OTT 플랫폼 비교 ㅣ 넷플릭스, 웨이브, 티빙, 시즌, 왓챠",
+  "Qd_q91f-Sp8": "Top 5 Ultimate Free Media Players, Ad-Free and Codec-Worry-Free All-in-One Players",
+  "5-jsDmnqwFk": "PD지망생의 로맨스 드라마 추천! 1위부터 6위까지~",
+  "Xx-ktFEBHqg": "[#손해보기싫어서] 연출부터 배우 케미까지 반응 터진 로코 드라마! 자극과 코믹 두 ...",
+  "lFyCV6jBDto": "Top 13 Best Korean Romance Dramas of 2026 (So Far!)",
+  "TUOKJeqQSXk": "Hitting right off the mark! Refreshing, heart-fluttering, and even fun!! 📢 [January 2026 New Rele...",
+  "t4-0ICytQZY": "와.. 미쳤다.. 24시간이 주어진 후,🔥시간=돈🔥으로 생활하게 되는 인타임 실사 ...",
+  "o6tHnRtkxBY": "데블스 플랜: 데드 어게인 | 공식 예고편 | 넷플릭스",
+  "tm15fcjxQZQ": "[피의 게임3] 브금부터 짜릿한 콩장란 매치 | 하이라이트 | 웨이브 오리지널",
+  "U8y7Uagz6Zo": "골방랭킹 [리얼 서바이벌 프로그램 속 생존기 BEST5]",
+  "dR_p520Y-D0": "와..미쳤다.. 국내 최초의 이념 서바이벌 예능이 공개됐다고?? \"웨이브\"에서 작정 ...",
+  "S3FZdwmqrQc": "이걸 혼자 쓰고 있었단 말이지...? 구독자 추천템 7종 리뷰",
+  "BmnB6q88tIw": "26년 10월 알뜰폰 요금제 특가 떴습니다! 역대급 최저가 갱신?! 놓치면 무조건 손해!",
+  "Qw8pCSpb2zo": "26년 7월 알뜰폰 가성비 요금제 총정리! 이제 비싼 요금제 쓰지마세요!",
+  "6H8h72y9iwo": "26년 6월 3차 알뜰폰 특가 요금제!",
+  "IH_Lp8LaSOQ": "지금 알뜰폰으로 왜 갈아타야하나? 알뜰폰 요금제 추천",
+  "-UjI0S3DfVM": "알뜰폰 끝판왕이 나왔습니다... 모든 알뜰폰 가격비교 추천 (Feat. 꿀팁)",
+  "3Cget19ygX4": "11월 1차 알뜰폰 요금제 특가 떴습니다! 역대급 혜택, 빨리 확인하세요! (KT SKT LG 아이즈 티플러스 프리티 모나 이야기 핀다이렉트 이지 슈가 인스 에이 유모바일 아정당)",
+  "gNVBlbhUU6k": "6월 알뜰폰 요금제 2차 초특가 추천! 안 바꾸면 무조건 손해입니다! (LG 유플러스 KT SK 아이즈 티플러스 프리티 모빙 모나 스마텔 이야기 핀다이렉트 유모바일 아정당)",
+  "LhcTOp1b228": "Budget phone plans are at an all-time high... They're this cheap and come with such great perks?",
+  "ggAyBIpugE0": "6월 알뜰폰 마지막 초특가! 데이터 무제한 0원에 쓰세요! (KT SKT LG 비교 추천 아이즈 에이 인스모바일 티플러스 프리티 모나 모빙 이야기 핀다이렉트 유모바일 아정당)",
+  "7d1Zj_BEze4": "Best Budget Phone Plans with Lifetime Discounts: Moyo Recommendations | U+ U-Mobile",
+  "wc6ffXBSnRA": "#실내에서키우기쉬운식물 #top10",
+  "7c2EW_Gejcg": "🪴식물 50개 죽이고 찾아 낸 키우기 쉬운 실내식물 TOP 3 추천👌/물주기 쉽고 햇빛 ...",
+  "G5pJ0Nr8YmY": "키우기 쉬운 식물 10가지!! 초보 식물집사를 위한 추천 식물!!",
+  "5wWarA9dOUE": "거실&사무실에서 키우기 쉬운 식물 5가지!! 식물 키우기를 포기한 사람들 꼭 보세요!!",
+  "ZyhsMVjf0wk": "세상에서 가장 키우기 쉬운 우리집 식물 10가지",
+  "hMMtagrZBj0": "#실내식물 #키우기쉬운 #추천 7 가지! 실내에서 키우기 쉬운 멋진 식물을 추천 드립니다.^^",
+  "-ZC8HR7_NHI": "These Are Made to Last! Top 3 Spinning Reels for Beginners to Intermediates",
+  "gp461hP6V0E": "낚시 장비 브랜드별 장단점 완벽 가이드 총정리",
+  "cTUAuCYapP8": "실제로 써보고 비교해보니 가성비 릴 맞습니다!! (광고/협찬 아님)",
+  "O42R5xqLBbw": "#붕어낚싯대추천#대물낚싯대추천#붕어낚싯대#중국낚싯대#무사레전드",
+  "OW6N23HBVc8": "민물낚시대 선택요령 ! 무조건 알아야 합니다 !",
+  "U47tisBGVQI": "민물붕어낚시대 무엇이 좋은가??",
+  "LofZMMDA5oI": "세상에서 가장이쁜 민물낚시대 추천! 입문자에게 권장하는 스팩1순위는?",
+  "vZx-VUT28go": "The legendary yellowtail carp fishing rod is back! Eunseongsa SupaLT first unveiled ...",
+  "btb5lfFutis": "은성사의 모든것!! 일급비밀 대공개?! 낚시대 모든 제조 공정 전부 오픈 공개?!",
+  "IsPYEe5LqHk": "Expensive Freshwater Fishing Rods Aren't Always Better!",
+  "anGcEJxcTpA": "An insanely budget-friendly, heavy-duty fishing rod for monster fish / Freshwater carp fishing ro...",
+  "ePqUkJlQS0k": "32026년 한국 치킨 브랜드 인기 순위 TOP 19 🍗 #한국치킨 #치킨순위 #한국치킨추천",
+  "UQbQ-slElGI": "매장 수 1위는 거기가 아니었습니다 — 순위가 뒤집힌 커피 프랜차이즈 TOP5",
+  "EDqaV6CvNNA": "2026년 대한민국 커피 프랜차이즈 TOP 7 ☕ 메가커피가 4,000개를 넘었다고?! #shorts",
+  "ZTFa4L81Zoo": "최근 20년간 커피 프랜차이즈 매장 수 순위",
+  "x1Yrjmxvw_8": "2026 중식 프랜차이즈 순위 TOP 20! 마라탕 창업비용 및 진짜 수익률 비교🔥 #마라탕창업 #중식창업 #프랜차이즈순위 #식당창업비용 #식당수익률",
+  "TOYBvflxSoU": "서울에서 가장 많이 시킨 마라탕 TOP5 #shorts",
+  "PYrqCietUMg": "실험부터 가족 등판 맞선까지…파격 연프의 귀환 / 연합뉴스TV (YonhapnewsTV)",
+  "gJmidVnnp-4": "한국영화 TOP 10, 세계적으로 유명한 작품들🎥🌟  #한국영화 #한국영화TOP10 #국제박스오피스 #영화추천 #비평가추천 #영화 #한국문화 #한국영화사",
+  "F7yUGK84y0s": "Top 10 Best Korean Movies Of All Time | You MUST Watch in 2026!",
+  "sAUxTDY6j8c": "역대 한국영화 추천 관객수 흥행 순위 TOP 100 (Korean  Movie Ranking)",
+  "mSswqtSgQuQ": "2026 가을 운동화 추천👟 모든 코디에 잘 어울리고, 발 편한 운동화만 쏙쏙✔️",
+  "wc1e8sMsDkI": "2026 봄여름 운동화 추천👟💞 예쁜 건 같이 신어요.•* 샌들·로퍼까지 총정리••💥",
+  "zqYk1UWawwo": "요즘 가장 핫한🔥 데일리 운동화 신발 BEST 7 내돈내산 추천 👟 지금 사면 무.조.건 뽕뽑음!!",
+  "y4gGE_3WUYY": "매일 신어도 안 질리는 데일리 운동화 10가지👟 기본템부터 유니크템까지〰️ 사이즈 고르는 꿀팁ミ★  | 령령Ryeongryeong",
+  "Wx9TDCivY-k": "2026 OTT 추천 BEST 7｜넷플릭스·티빙·디즈니+ 어디가 나한테 맞을까?",
+  "RP8al757H0s": "로코에 환장한 사람이 추천해주는 엄청난 #드라마추천",
+  "cMZc1v6r7IU": "2026 서바이벌 추천&평점(스포x) [서바이벌 예능 추천]",
+  "J78cMCS2Mng": "원장이 직접 써본 올영 기초제품 8가지 추천! 지금 당장 쟁여놓으세요! | 올영세일, 올리브영세일, 올리브영추천템",
+  "XffhqpCYmv0": "2025년 역대 가장 많이 판매된 기초 화장품 추천 TOP5",
+  "xGNPrvbz8qw": "낚시입문 | 본인에게 맞는 릴을 선택하는 방법.  이 영상 보시면 스피닝릴에 대해서 모든것을 알게됩니다.",
+  "zp7psjwvS-g": "초보 낚시대 추천 | 이것저것 다 잡는 가성비 최고의 낚시대!! 초보자, 입문자, 어린이 강추 (민물낚시, 바다낚시 모두 가능)",
+  "bEh9wKnegR8": "[ 초보자 1호대] 낚시입문 1호대 초보낚시대 가성비 릴1호 낚시대 530.",
+  "3nCI5tvAI_0": "루어 낚시대 세트 비교｜초보부터 중급까지 추천! 지금 인기 있는 베스트3",
+  "SwEkHbG2YwQ": "(허기자 추천) \"바다낚시 첫 낚싯대는 이거 사세요!\" ... 8만원대 초경량 고탄성 범용 루어대 출현",
+  "4e9eAOMIPSY": "그 유명한 알리 가성비 원투낚시대 써봤습니다! (내돈내산)  | 한입의 바다",
+  "ntR1uZTkFHo": "낚시 팬 필수 시청! 초보 탈출 시켜주는 최고의 릴 3종 추천",
+  "ojuqjLQZBqU": "민물낚싯대 추천! 2026년 가장 많이 판매되고 있는 역대급 가성비 인기상품Best5",
+  "8QRBTtvfY5M": "인기좋고 잘팔리는 붕어 낚시대 추천 TOP7  (가격,후기,비교)",
+  "tSK0EM1ihDc": "2025년 최신 바낙스민물낚시대 추천 순위 TOP5",
+  "7kFO0RdQkKc": "잘나가는 붕어낚시대 5총사!! 입문용부터 고급형까지(DIF 야전대물)",
+  "pwCQRdQ4y50": "민물낚싯대 추천 Best10 2026년 지금 당장 구매하세요! 초특가 가성비 최신 인기상품",
+  "Z_LX-cNKVII": "2025년 가성비 민물낚싯대 추천 TOP10",
+  "JWd-wIXyPT4": "인기좋고 잘팔리는 붕어 낚시대 추천 TOP7  (가격,후기,비교)",
+  "x91BMveFtvM": "민물낚싯대 추천! 2026년 인기 가성비 모두 갖춘 역대급 최신 인기제품Best5✔",
+  "K-g-Ubv5gMg": "가성비 좋고 인기많은 민물 낚시대 추천 TOP7  (가격,후기,비교)",
+  "t6hOGw7AdQo": "인기좋고 잘팔리는 붕어 낚시대 추천 TOP7  (가격,후기,비교)",
+  "EFQszpOdnyY": "가성비 좋은 붕어낚시대 추천 Best7!! (가격 비교 가성비 순위)",
+  "FDnvutPSZPg": "민물낚싯대 추천! 2025년 제발 아무거나 사지마세요! 역대급 가성비 최신 인기제품Best10",
+  "ph9Iwg7gbJQ": "인기많은 꿀템! 붕어 낚시대 추천 TOP5 (가격,평점,비교)"
+ }
+}

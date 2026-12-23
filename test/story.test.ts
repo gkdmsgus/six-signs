@@ -5,10 +5,13 @@ import { ics } from "../src/calendar.ts";
 import { direct, readTime, schedule } from "../src/plan.ts";
 import { mix, SR, tidy } from "../src/sound.ts";
 import { clean, facts, josa, post, script, shape, spice, week, type Topic } from "../src/story.ts";
-import { finding, render, usable } from "../src/view.ts";
+import { notice } from "../src/notice.ts";
+import { finding, render, shown, usable, watchers } from "../src/view.ts";
+import { cited, shelf, tally, videoId, type Videos } from "../src/videos.ts";
 
 const ids = ["openai/gpt", "anthropic/claude", "google/gemini", "serpapi/google-ai-overview", "serpapi/naver-ai-overview", "serpapi/naver-ai-mode"];
 const T = (now: string[][], was: string[][]): Topic => ({ slug: "s", label: "빵", question: "어디?", week: "2026-12-20", before: "2026-12-13", now: Object.fromEntries(ids.map((k, i) => [k, now[i]])), was: Object.fromEntries(ids.map((k, i) => [k, was[i]])) });
+const videos = JSON.parse(readFileSync("src/videos.json", "utf8")) as Videos;
 const A = ["가"], B = ["나"], C = ["다"], all = JSON.parse(readFileSync("src/topics.json", "utf8")) as Topic[], text = (t: Topic) => script(t).map((l) => l.say).join(" ");
 
 test("이름이 갈라진 브랜드를 하나로 센다", () => { assert.equal(clean("메가엠지씨커피"), "메가커피"); assert.equal(clean("BBQ (제너시스BBQ)"), "BBQ"); });
@@ -27,6 +30,25 @@ test("목소리가 길어지면 장면도 길어진다", () => { const d = direc
 test("소리가 찌그러지지 않는다", () => { const x = mix(2, [], [{ type: "tada", t: 0.2 }, { type: "pop", t: 0.3 }], { key: 0, bpm: 100, bed: true, stops: [] }); assert.ok(x.every((v) => Math.abs(v) <= 1)); assert.ok(x.some((v) => Math.abs(v) > 0.05)); });
 test("무음만 녹음되면 빈 소리", () => assert.equal(tidy(new Float32Array(SR)).length, 0));
 test("발견 문장의 숫자가 자료와 같다", () => { const w = week(all); assert.ok(finding(all).includes(`${w.seen}번 가운데 <b>${w.changed}번</b>`)); const n = ["영", "하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉", "열"].findIndex((x) => finding(all).includes(`열에 ${x}꼴`)); assert.ok(Math.abs(n / 10 - w.changed / w.seen) <= 0.05); assert.equal(w.shapes.all, all.filter((t) => shape(facts(t)) === "all").length); });
-test("첫 HTML에 주제, 답, 출처 링크가 있다", () => { const h = render(all, null, "/"); for (const t of usable(all)) assert.ok(h.includes(`/t/${t.slug}/`)); assert.match(h, /genrank\.com\/ko-kr\/q\//); assert.ok(!/undefined|NaN/.test(h)); });
+test("첫 HTML에 주제, 답, 출처 링크가 있다", () => { const h = render(all, null, "/", videos); for (const t of usable(all)) assert.ok(h.includes(`/t/${t.slug}/`)); assert.match(h, /genrank\.com\/ko-kr\/q\//); assert.ok(!/undefined|NaN/.test(h)); });
 test("달력 알림", () => { const f = ics("2026-12-20", "https://example.com/"); assert.match(f, /DTSTART:20261228T110000Z/); assert.ok(!/[^\r]\n/.test(f)); });
 test("비밀과 문구: 키도 빈말도 이모지도 없다", () => { for (const f of ["src/main.ts", "src/view.ts", "src/film.ts", "src/story.ts", "index.html", "README.md"]) { const s = readFileSync(f, "utf8"); assert.ok(!/Bearer |한눈에|인사이트|스마트한|심사위원/.test(s), f); assert.ok(!/\p{Extended_Pictographic}/u.test(s), f); } });
+test("유튜브 주소에서 영상 번호를 꺼내고, 아닌 주소는 거른다", () => {
+  assert.deepEqual(videoId("https://www.youtube.com/shorts/EDqaV6CvNNA?feature=share"), { id: "EDqaV6CvNNA", shorts: true });
+  for (const u of ["https://youtu.be/xFQQXDQxCJg?si=a", "https://www.youtube.com/watch?t=334&v=xFQQXDQxCJg", "https://m.youtube.com/watch?v=xFQQXDQxCJg&t=1"]) assert.equal(videoId(u)?.id, "xFQQXDQxCJg", u);
+  for (const u of ["", "https://www.youtube.com/@channel", "https://youtube.com/results?search_query=abcdefghijk", "https://example.com/watch?v=xFQQXDQxCJg"]) assert.equal(videoId(u), null, u);
+});
+test("AI마다 답과 인용을 센다. 답이 없으면 세지 않는다", () => {
+  const w = tally({ titles: {}, log: { "a|2026-12-13": [["x"], [], null, ["y", "z"], [], []], "a|2026-12-20": [[], [], [], [], [], []] } });
+  assert.deepEqual(w.by.map((x) => [x.answers, x.cited]), [[2, 1], [2, 0], [1, 0], [2, 1], [2, 0], [2, 0]]); assert.equal(w.answers, 11); assert.equal(w.to, "2026-12-20");
+});
+test("볼 수 없는 영상은 목록에서 빼고, 같은 영상은 한 줄로 묶는다", () => {
+  const v: Videos = { titles: { aaaaaaaaaaa: "본 것" }, log: { "s|2026-12-13": [[], [], ["aaaaaaaaaaa"], [], [], []], "s|2026-12-20": [[], [], [], ["s:aaaaaaaaaaa", "bbbbbbbbbbb"], [], []] } };
+  assert.equal(cited(v, "s").length, 3); assert.deepEqual(shelf(v, "s").map((x) => [x.title, x.times, x.ais.length]), [["본 것", 2, 2]]);
+});
+test("화면에 적은 인용 수가 자료와 같다", () => { const w = tally(videos), n = w.by.reduce((s, x) => s + x.cited, 0), h = watchers(videos); assert.ok(h.includes(`근거로 든 답 ${n}개`)); for (const x of w.by) assert.ok(h.includes(`답 ${x.answers}개 중 ${x.cited}개`), x.ai); });
+test("빈 결과를 화면에서 알린다: 영상이 없는 주제, 만들 주제가 없는 주", () => {
+  const t = usable(all)[0]; assert.ok(shown({ titles: {}, log: { [`${t.slug}|2026-12-20`]: [[], [], [], [], [], []] } }, t).includes("영상을 근거로 든 AI가 없었습니다"));
+  assert.ok(render([], null, "/", videos).includes(notice.noTopic));
+});
+test("늦은 답, 느린 연결, 오류 안내가 있고 화면 코드가 쓴다", () => { assert.match(notice.stale("2026-12-20", 2), /아직 받지 못했습니다\(2일 늦음\).*12월 20일/); const m = readFileSync("src/main.ts", "utf8"); for (const k of ["stale", "slow", "broken", "offline", "notUrl"]) assert.ok(m.includes(`notice.${k}`), k); });

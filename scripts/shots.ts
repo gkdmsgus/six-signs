@@ -29,5 +29,8 @@ const shot = async (n: string) => file(`docs/${n}.png`, (await send("Page.captur
 const size = (width: number, height: number) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1.5, mobile: width < 600 });
 await size(375, 812); await send("Page.navigate", { url: URL0 }); await wait(6000); await shot("mobile-1-first");
 await run(`const m=document.getElementById("mine"); m.value="우리 동네"; m.dispatchEvent(new Event("input"))`); await wait(1600); await run(`scrollTo(0,520)`); await wait(300); await shot("mobile-2-make");
+await run(`document.getElementById("who").scrollIntoView()`); await wait(400); await shot("mobile-3-who"); await run(`document.getElementById("shown").scrollIntoView()`); await wait(300); await shot("mobile-4-films");
+const wide: string[] = []; for (const w of [320, 360, 375, 390, 412, 430, 768, 1024, 1280]) { await size(w, 812); await wait(250); const s = await run(`return document.documentElement.scrollWidth`); if (s > w) wide.push(`${w}→${s}`); }
+if (wide.length) throw new Error(`옆으로 넘침: ${wide}`); console.log("폭 320~1280 아홉 가지에서 옆으로 넘치지 않음");
 await size(1280, 860); await send("Page.navigate", { url: `${URL0}t/${list[0].slug}/` }); await wait(9500); await shot("desktop");
-console.log(`주제 ${list.length}개의 표지와 공유 그림, 설명서 사진 3장`); await send("Browser.close"); chrome.kill();
+console.log(`주제 ${list.length}개의 표지와 공유 그림, 설명서 사진 5장`); await send("Browser.close"); chrome.kill();

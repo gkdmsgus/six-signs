@@ -261,5 +261,10 @@ export function frame(t) {
   const order = [0, 1, 2, 3, 4, 5].sort((a, b) => P.ais[a].seat - P.ais[b].seat);
   return backdrop(t) + order.map((i) => character(i, t)).join("") + confetti(t) + spotlight(t) + title(t) + question(t) + tally(t) + twist(t) + flying(t) + ending(t) + caption(t);
 }
+/** 화면에 쓰는 캐릭터 한 명. look은 시선, shut이면 눈을 감는다 */
+export function portrait(i, look = [0, 0], mood = "smile", shut = false) {
+  const c = { shade: tint(BODY[i], INK, 0.38), light: tint(BODY[i], "#ffffff", 0.55) };
+  return `<svg viewBox="-4 -10 72 74" aria-hidden="true">${blob(i, c)}${face(i, c, look, shut ? 0 : 1, mood, 0)}</svg>`;
+}
 /** 칸에 다 들어가지 못한 글자. 비어 있어야 한다 */
 export const overflowed = () => [...memo.values()].filter((x) => x.over).map((x) => x.lines.join(" "));

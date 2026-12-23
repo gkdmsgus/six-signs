@@ -1,8 +1,10 @@
 // 빌드가 끝난 뒤 첫 화면과 주제마다의 페이지를 HTML로 미리 만든다. 검색엔진과 공유 미리보기가 읽는다.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { facts, hook, type Topic } from "../src/story.ts";
+import type { Videos } from "../src/videos.ts";
 import { render, usable } from "../src/view.ts";
 
+const videos = JSON.parse(readFileSync("src/videos.json", "utf8")) as Videos;
 const BASE = "/six-signs/", SITE = `https://gkdmsgus.github.io${BASE}`, all = JSON.parse(readFileSync("src/topics.json", "utf8")) as Topic[], shell = readFileSync("dist/index.html", "utf8");
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"), urls: string[] = [];
 function write(path: string, slug: string | null, title: string, about: string, image: string) {
@@ -12,7 +14,7 @@ function write(path: string, slug: string | null, title: string, about: string, 
     <meta property="og:type" content="website" /><meta property="og:site_name" content="팻말 들어" /><meta property="og:locale" content="ko_KR" />
     <meta property="og:url" content="${url}" /><meta property="og:title" content="${esc(title)}" /><meta property="og:description" content="${esc(about)}" />
     <meta property="og:image" content="${SITE}og/${image}.png" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" />`;
-  const html = shell.replace(/<!--head-->[\s\S]*<!--\/head-->/, () => head).replace('<div id="app"></div>', () => `<div id="app">${render(all, slug, BASE)}</div>`);
+  const html = shell.replace(/<!--head-->[\s\S]*<!--\/head-->/, () => head).replace('<div id="app"></div>', () => `<div id="app">${render(all, slug, BASE, videos)}</div>`);
   if (!html.includes(url) || !html.includes('id="save"')) throw new Error(`페이지를 만들지 못했습니다: ${path}`);
   mkdirSync(`dist/${path}`, { recursive: true }); writeFileSync(`dist/${path}index.html`, html); urls.push(url);
 }

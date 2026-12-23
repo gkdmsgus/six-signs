@@ -31,10 +31,10 @@ jobs:
         env:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
         run: |
-          npm run data
+          npm run data || echo "::warning::새 답을 받지 못했습니다. 지난 자료로 배포하고, 화면에 어느 주의 답인지 알립니다."
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/topics.json
+          git add src/topics.json src/videos.json
           git diff --cached --quiet || (git commit -m "새 주의 기록" && git push)
       - run: npm run check
       - uses: actions/upload-pages-artifact@v3
