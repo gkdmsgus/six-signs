@@ -10,6 +10,10 @@ const TOPICS: [string, string][] = [
   ["restaurant-brands-best-general-5", "족발 보쌈"], ["music-streaming-apps-ko", "음악 앱"], ["video-streaming-apps-ko", "영상 앱"], ["tv-kdramas-best-general-2", "로코 드라마"],
   ["tv-reality-best-general-2", "서바이벌 예능"], ["beauty-skincare-best-general-4", "기초 화장품"], ["telecom-best-general-4", "알뜰폰"], ["houseplants-easiest-care-ko", "쉬운 화분"],
   ["sports-fishing-best-general-5", "낚시 입문 장비"], ["sports-fishing-best-general-2", "붕어 낚싯대"],
+  ["action-cameras-vlogging-sports-ko", "액션캠"], ["electronics-peripherals-best-general-3", "버티컬 마우스"], ["electronics-cameras-best-general", "미러리스 카메라"], ["electronics-drones-best-general", "입문용 드론"],
+  ["sports-camping-best-general", "캠핑 텐트"], ["sports-camping-best-general-2", "캠핑 의자"], ["sports-camping-best-general-3", "캠핑 난로"], ["sports-cycling-best-general", "로드자전거"],
+  ["running-shoes-beginners-ko", "입문 러닝화"], ["sports-running-best-general-3", "쿠션 러닝화"], ["sports-fitness-best-general", "접이식 러닝머신"], ["home-appliances-small-best-food-disposer", "음식물처리기"],
+  ["home-vacuums-best-cordless-stick", "무선청소기"], ["beauty-suncare-best-tone-up", "톤업 선크림"],
 ];
 const sunday = (back: number) => { const d = new Date(); d.setUTCDate(d.getUTCDate() - d.getUTCDay() - back * 7); return d.toISOString().slice(0, 10); };
 type Raw = { question?: { text: string }; responses?: { model_id: string; response_text: string | null; entities: { name: string; rank: number }[]; citations?: { url: string; title?: string }[] }[] };
@@ -44,13 +48,16 @@ if (out.length < 12) throw new Error("받은 주제가 모자라 저장하지 �
 writeFileSync("src/topics.json", JSON.stringify(out, null, 1) + "\n");
 
 // 근거로 든 유튜브 영상: 여섯 주를 모으고, 이미 적어 둔 주는 다시 받지 않는다
-const book: Videos = existsSync("src/videos.json") ? JSON.parse(readFileSync("src/videos.json", "utf8")) : { log: {}, titles: {} };
+const book: Videos = existsSync("src/videos.json") ? JSON.parse(readFileSync("src/videos.json", "utf8")) : { log: {}, titles: {} }, known = new Set(Object.keys(book.log));
 for (const { slug } of out) for (let back = 5; back >= 0; back--) {
   const w = sunday(back), key = `${slug}|${w}`; if (book.log[key]) continue;
   const all = (await get(slug, w)).responses ?? []; if (!all.length) continue;
   book.log[key] = AIS.map(([re]) => { const r = all.find((x) => re.test(x.model_id) && x.response_text); if (!r) return null;
     return [...new Set((r.citations ?? []).flatMap((c) => { const v = videoId(c.url); if (!v) return []; if (c.title && !/^(www\.)?youtube\.com$|^- YouTube$/.test(c.title)) book.titles[v.id] ??= c.title.replace(/ - YouTube$/, ""); return [(v.shorts ? "s:" : "") + v.id]; }))]; });
 }
+// 숏츠인데 일반 주소로 인용되기도 한다. 새로 적은 영상은 /shorts/ 주소가 그대로 열리는지로 가린다
+const fresh = new Set(Object.entries(book.log).filter(([k]) => !known.has(k)).flatMap(([, r]) => r.flat()).filter((x): x is string => !!x && !x.startsWith("s:")));
+for (const id of fresh) if ((await fetch(`https://www.youtube.com/shorts/${id}`, { method: "HEAD", redirect: "manual" }).catch(() => null))?.status === 200) for (const r of Object.values(book.log)) r.forEach((ids, i) => { if (ids) r[i] = ids.map((x) => (x === id ? `s:${id}` : x)); });
 // 답에 제목이 없는 영상은 유튜브에 묻고, 지금 볼 수 없는 영상은 제목을 비워 화면에서 뺀다
 for (const id of new Set(Object.values(book.log).flat(2).filter((x) => x !== null).map((x) => x.replace(/^s:/, "")))) {
   if (book.titles[id]) continue;

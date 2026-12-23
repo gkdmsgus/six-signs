@@ -27,3 +27,15 @@ export function shelf(v: Videos, slug: string): (Cited & { ais: string[]; times:
   for (const c of cited(v, slug)) { if (!c.title) continue; const had = out.get(c.id); if (had) { had.times++; if (!had.ais.includes(c.ai)) had.ais.push(c.ai); } else out.set(c.id, { ...c, ais: [c.ai], times: 1 }); }
   return [...out.values()].sort((a, b) => b.week.localeCompare(a.week) || b.times - a.times);
 }
+
+const EYES = AIS.map(([, ai], i) => (/Gemini|구글/.test(ai) ? i : -1)).filter((i) => i >= 0);
+export type Gap = { slug: string; answers: boolean[]; asked: number; cited: number; films: number; shorts: number; old: number; empty: boolean };
+/** 구글 AI 둘이 이 질문에 답하며 영상을 몇 번 근거로 들었고, 그중 숏츠는 몇 편인가. 영상은 세 번 넘게 찾았는데 숏츠가 없으면 빈자리다 */
+export function gap(v: Videos, slug: string): Gap {
+  const rows = Object.entries(v.log).filter(([k]) => k.startsWith(`${slug}|`)).sort(([a], [b]) => a.localeCompare(b)), answers = rows.flatMap(([, r]) => EYES.flatMap((i) => (r[i] ? [r[i]!.length > 0] : [])));
+  const ids = new Set(rows.flatMap(([, r]) => EYES.flatMap((i) => r[i] ?? []))), year = Number(rows.at(-1)?.[0].split("|")[1].slice(0, 4) ?? 0), shorts = [...ids].filter((x) => x.startsWith("s:")).length, cited = answers.filter(Boolean).length;
+  const old = [...ids].filter((x) => { const s = v.titles[x.replace(/^s:/, "")] ?? ""; return s.includes(String(year - 1)) && !s.includes(String(year)); }).length;
+  return { slug, answers, asked: answers.length, cited, films: ids.size, shorts, old, empty: cited >= 3 && !shorts };
+}
+/** 빈자리부터, 영상을 자주 찾는 순서로 */
+export const gaps = (v: Videos, slugs: string[]): Gap[] => slugs.map((s) => gap(v, s)).sort((a, b) => Number(b.empty) - Number(a.empty) || b.cited / b.asked - a.cited / a.asked || b.films - a.films);

@@ -483,7 +483,7 @@
     "뉴발란스 574"
    ],
    "serpapi/google-ai-overview": [
-    "Hoka Clifton 10"
+    "호카 클리프톤"
    ],
    "serpapi/naver-ai-mode": [
     "나이키 코르테즈"
@@ -966,6 +966,654 @@
     "태양레포츠 여운 20칸"
    ],
    "serpapi/naver-ai-overview": []
+  }
+ },
+ {
+  "slug": "action-cameras-vlogging-sports-ko",
+  "label": "액션캠",
+  "question": "브이로그와 스포츠 촬영에 좋은 액션캠은?",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "DJI 오즈모 액션"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "DJI 오즈모 액션"
+   ],
+   "openai/gpt-6-luna": [
+    "DJI 오즈모 액션"
+   ],
+   "serpapi/google-ai-overview": [
+    "DJI 오즈모 액션"
+   ],
+   "serpapi/naver-ai-mode": [
+    "Insta360 Ace Pro 2"
+   ],
+   "serpapi/naver-ai-overview": [
+    "DJI 오즈모 액션"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "DJI 오즈모 액션"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "DJI 오즈모 액션"
+   ],
+   "openai/gpt-6-luna": [
+    "DJI 오즈모 액션"
+   ],
+   "serpapi/google-ai-overview": [
+    "DJI 오즈모 액션"
+   ],
+   "serpapi/naver-ai-mode": [
+    "DJI 오즈모 액션"
+   ],
+   "serpapi/naver-ai-overview": [
+    "DJI 오즈모 액션"
+   ]
+  }
+ },
+ {
+  "slug": "electronics-peripherals-best-general-3",
+  "label": "버티컬 마우스",
+  "question": "손목 편한 버티컬 마우스 추천해 줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "로지텍 Lift"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "로지텍 Lift"
+   ],
+   "openai/gpt-6-luna": [
+    "로지텍 Lift"
+   ],
+   "serpapi/google-ai-overview": [
+    "로지텍 Lift"
+   ],
+   "serpapi/naver-ai-mode": [
+    "로지텍 Lift"
+   ],
+   "serpapi/naver-ai-overview": [
+    "로지텍 Lift"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "로지텍 Lift"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "로지텍 Lift"
+   ],
+   "openai/gpt-6-luna": [
+    "로지텍 Lift"
+   ],
+   "serpapi/google-ai-overview": [
+    "로지텍 Lift"
+   ],
+   "serpapi/naver-ai-mode": [
+    "로지텍 Lift"
+   ],
+   "serpapi/naver-ai-overview": [
+    "로지텍 Lift"
+   ]
+  }
+ },
+ {
+  "slug": "electronics-cameras-best-general",
+  "label": "미러리스 카메라",
+  "question": "취미로 찍기 좋은 미러리스 카메라 추천해 줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "캐논 EOS R50"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "캐논 EOS R50"
+   ],
+   "openai/gpt-6-luna": [
+    "캐논 EOS R50"
+   ],
+   "serpapi/google-ai-overview": [
+    "캐논 EOS R50"
+   ],
+   "serpapi/naver-ai-mode": [
+    "캐논 EOS R50"
+   ],
+   "serpapi/naver-ai-overview": [
+    "캐논 EOS R50"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "캐논 EOS R50"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "캐논 EOS R50"
+   ],
+   "openai/gpt-6-luna": [
+    "캐논 EOS R50"
+   ],
+   "serpapi/google-ai-overview": [
+    "캐논 EOS R50"
+   ],
+   "serpapi/naver-ai-mode": [
+    "캐논 EOS R50"
+   ],
+   "serpapi/naver-ai-overview": [
+    "Sony ZV-E10 II"
+   ]
+  }
+ },
+ {
+  "slug": "electronics-drones-best-general",
+  "label": "입문용 드론",
+  "question": "입문용 드론 추천해 줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "DJI Neo 2"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "HHSL 시리즈"
+   ],
+   "openai/gpt-6-luna": [
+    "DJI Lito 1"
+   ],
+   "serpapi/google-ai-overview": [
+    "DJI Neo"
+   ],
+   "serpapi/naver-ai-mode": [
+    "DJI Neo 2"
+   ],
+   "serpapi/naver-ai-overview": [
+    "DJI Mini 5 Pro"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "DJI Mini 4K"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "DJI Neo"
+   ],
+   "openai/gpt-6-luna": [
+    "DJI Lito 1"
+   ],
+   "serpapi/google-ai-overview": [
+    "DJI Mini 4K"
+   ],
+   "serpapi/naver-ai-mode": [
+    "DJI Mini 5 Pro"
+   ],
+   "serpapi/naver-ai-overview": [
+    "DJI Mini 4K"
+   ]
+  }
+ },
+ {
+  "slug": "sports-camping-best-general",
+  "label": "캠핑 텐트",
+  "question": "캠핑 텐트 브랜드 추천해 줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "코베아"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "스노우피크"
+   ],
+   "openai/gpt-6-luna": [
+    "코베아"
+   ],
+   "serpapi/google-ai-overview": [
+    "네이처하이크"
+   ],
+   "serpapi/naver-ai-mode": [
+    "오투라이프"
+   ],
+   "serpapi/naver-ai-overview": [
+    "스노우피크"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "Hilleberg"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "코베아"
+   ],
+   "openai/gpt-6-luna": [
+    "코베아"
+   ],
+   "serpapi/google-ai-overview": [
+    "네이처하이크"
+   ],
+   "serpapi/naver-ai-mode": [
+    "코베아"
+   ],
+   "serpapi/naver-ai-overview": [
+    "코베아"
+   ]
+  }
+ },
+ {
+  "slug": "sports-camping-best-general-2",
+  "label": "캠핑 의자",
+  "question": "가볍고 튼튼한 캠핑 의자 추천해 줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "헬리녹스 체어제로"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "헬리녹스 체어원"
+   ],
+   "openai/gpt-6-luna": [
+    "헬리녹스 체어원"
+   ],
+   "serpapi/google-ai-overview": [
+    "헬리녹스 체어원"
+   ],
+   "serpapi/naver-ai-mode": [
+    "헬리녹스 체어제로"
+   ],
+   "serpapi/naver-ai-overview": [
+    "블랙스미스 와이드 국민체어"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "헬리녹스 체어제로"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "헬리녹스 체어원"
+   ],
+   "openai/gpt-6-luna": [
+    "헬리녹스 체어원"
+   ],
+   "serpapi/google-ai-overview": [
+    "헬리녹스 체어원"
+   ],
+   "serpapi/naver-ai-mode": [
+    "헬리녹스 체어원"
+   ],
+   "serpapi/naver-ai-overview": [
+    "레토 롱 캠핑의자 LCP-CA05"
+   ]
+  }
+ },
+ {
+  "slug": "sports-camping-best-general-3",
+  "label": "캠핑 난로",
+  "question": "동계 캠핑용 난로 추천해 줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "파세코 CAMP-27"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "파세코 CAMP-25S"
+   ],
+   "openai/gpt-6-luna": [
+    "신일 SFH-1200"
+   ],
+   "serpapi/google-ai-overview": [
+    "파세코 CAMP-25S"
+   ],
+   "serpapi/naver-ai-mode": [
+    "토요토미 옴니230"
+   ],
+   "serpapi/naver-ai-overview": []
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [],
+   "google/gemini-3.5-flash-lite": [
+    "신일 SFH-1200"
+   ],
+   "openai/gpt-6-luna": [
+    "신일 SFH-1200"
+   ],
+   "serpapi/google-ai-overview": [],
+   "serpapi/naver-ai-mode": [
+    "토요토미 기어미션 세트"
+   ],
+   "serpapi/naver-ai-overview": []
+  }
+ },
+ {
+  "slug": "sports-cycling-best-general",
+  "label": "로드자전거",
+  "question": "입문용 로드자전거 추천해 줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "메리다 스컬트라"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "메리다 스컬트라"
+   ],
+   "openai/gpt-6-luna": [
+    "자이언트 컨텐드"
+   ],
+   "serpapi/google-ai-overview": [
+    "사바 샌프란시스코 EX-7"
+   ],
+   "serpapi/naver-ai-mode": [
+    "블랙스미스 말리"
+   ],
+   "serpapi/naver-ai-overview": [
+    "블랙스미스 말리"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "메리다 스컬트라"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "자이언트 SCR2"
+   ],
+   "openai/gpt-6-luna": [
+    "자이언트 컨텐드"
+   ],
+   "serpapi/google-ai-overview": [
+    "메리다 스컬트라"
+   ],
+   "serpapi/naver-ai-mode": [
+    "엘파마 로드너 Gen2"
+   ],
+   "serpapi/naver-ai-overview": [
+    "엘파마 에포카 시리즈"
+   ]
+  }
+ },
+ {
+  "slug": "running-shoes-beginners-ko",
+  "label": "입문 러닝화",
+  "question": "러닝 입문자에게 좋은 러닝화는?",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "나이키 페가수스"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "아식스 노바블라스트"
+   ],
+   "openai/gpt-6-luna": [
+    "아식스 GEL-CUMULUS 28"
+   ],
+   "serpapi/google-ai-overview": [
+    "아식스 노바블라스트"
+   ],
+   "serpapi/naver-ai-mode": [
+    "미즈노 네오 코스모 2"
+   ],
+   "serpapi/naver-ai-overview": [
+    "아식스 노바블라스트"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "나이키 페가수스"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "아식스 노바블라스트"
+   ],
+   "openai/gpt-6-luna": [
+    "아식스 GEL-CUMULUS 28"
+   ],
+   "serpapi/google-ai-overview": [
+    "아식스 노바블라스트"
+   ],
+   "serpapi/naver-ai-mode": [
+    "Brooks"
+   ],
+   "serpapi/naver-ai-overview": [
+    "아디다스 듀라모 SL 2"
+   ]
+  }
+ },
+ {
+  "slug": "sports-running-best-general-3",
+  "label": "쿠션 러닝화",
+  "question": "무릎 부담 적은 쿠션 러닝화 추천해 줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "호카 본디"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "아식스 젤 님버스"
+   ],
+   "openai/gpt-6-luna": [
+    "아식스 젤 님버스"
+   ],
+   "serpapi/google-ai-overview": [
+    "나이키 보메로 플러스"
+   ],
+   "serpapi/naver-ai-mode": [
+    "뉴발란스 880 v15"
+   ],
+   "serpapi/naver-ai-overview": [
+    "호카 본디"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "호카 본디"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "호카 본디"
+   ],
+   "openai/gpt-6-luna": [
+    "아식스 젤 님버스"
+   ],
+   "serpapi/google-ai-overview": [
+    "호카 본디"
+   ],
+   "serpapi/naver-ai-mode": [
+    "361도 MEGA3 프로"
+   ],
+   "serpapi/naver-ai-overview": [
+    "아식스 노바블라스트"
+   ]
+  }
+ },
+ {
+  "slug": "sports-fitness-best-general",
+  "label": "접이식 러닝머신",
+  "question": "집에서 쓰기 좋은 접이식 러닝머신 추천해 줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "두스룬 접이식 워킹머신"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "샤오미 킹스미스 G1"
+   ],
+   "openai/gpt-6-luna": [
+    "이고진 WT1 런닝머신"
+   ],
+   "serpapi/google-ai-overview": [
+    "멜킨 마실로"
+   ],
+   "serpapi/naver-ai-mode": [
+    "샤오미 킹스미스 Z1F"
+   ],
+   "serpapi/naver-ai-overview": [
+    "샤오미 킹스미스 G1"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "킹스미스 워킹패드 C2"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "두스룬 접이식 워킹머신"
+   ],
+   "openai/gpt-6-luna": [
+    "샤오미 킹스미스 G1"
+   ],
+   "serpapi/google-ai-overview": [
+    "멜킨스포츠 젠틀레이스 런닝머신"
+   ],
+   "serpapi/naver-ai-mode": [
+    "킹스미스 X21"
+   ],
+   "serpapi/naver-ai-overview": [
+    "킹스미스 워킹패드 C2"
+   ]
+  }
+ },
+ {
+  "slug": "home-appliances-small-best-food-disposer",
+  "label": "음식물처리기",
+  "question": "1인 가구용 음식물처리기 추천해 줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "미닉스 더플렌더"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "미닉스 더플렌더"
+   ],
+   "openai/gpt-6-luna": [
+    "스마트카라 스톤 2L"
+   ],
+   "serpapi/google-ai-overview": [
+    "코웨이 제로"
+   ],
+   "serpapi/naver-ai-mode": [
+    "린클 이지"
+   ],
+   "serpapi/naver-ai-overview": [
+    "미닉스 더플렌더"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "미닉스 더플렌더"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "미닉스 더플렌더"
+   ],
+   "openai/gpt-6-luna": [
+    "미닉스 더플렌더"
+   ],
+   "serpapi/google-ai-overview": [
+    "코웨이 제로"
+   ],
+   "serpapi/naver-ai-mode": [
+    "미닉스 더플렌더"
+   ],
+   "serpapi/naver-ai-overview": [
+    "미닉스 더플렌더"
+   ]
+  }
+ },
+ {
+  "slug": "home-vacuums-best-cordless-stick",
+  "label": "무선청소기",
+  "question": "흡입력 좋은 무선청소기 추천해 줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "삼성 비스포크 제트"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "삼성 비스포크 제트"
+   ],
+   "openai/gpt-6-luna": [
+    "삼성 비스포크 제트"
+   ],
+   "serpapi/google-ai-overview": [
+    "삼성 비스포크 제트"
+   ],
+   "serpapi/naver-ai-mode": [
+    "그로브텍 V-SCAN500"
+   ],
+   "serpapi/naver-ai-overview": [
+    "아이닉 맥스제로 i90"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "다이슨 V15 Detect"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "LG전자 코드제로 오브제컬렉션 A9 무선청소기"
+   ],
+   "openai/gpt-6-luna": [
+    "삼성 비스포크 제트"
+   ],
+   "serpapi/google-ai-overview": [
+    "LG전자 코드제로 오브제컬렉션 A9S AX958B"
+   ],
+   "serpapi/naver-ai-mode": [
+    "캐치웰 CX PRO 매직타워 N"
+   ],
+   "serpapi/naver-ai-overview": []
+  }
+ },
+ {
+  "slug": "beauty-suncare-best-tone-up",
+  "label": "톤업 선크림",
+  "question": "백탁 없이 자연스럽게 톤업되는 선크림 추천해 줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "달바 워터풀 톤업 선크림"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "달바 워터풀 톤업 선크림"
+   ],
+   "openai/gpt-6-luna": [
+    "헤라 UV프로텍터 톤업 피치"
+   ],
+   "serpapi/google-ai-overview": [
+    "달바 워터풀 톤업 선크림"
+   ],
+   "serpapi/naver-ai-mode": [
+    "벤튼 스킨핏 미네랄 선크림"
+   ],
+   "serpapi/naver-ai-overview": [
+    "이니스프리 톤업 노세범 선스크린"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "달바 워터풀 톤업 선크림"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "라운드랩 자작나무 수분 톤업 선크림"
+   ],
+   "openai/gpt-6-luna": [
+    "에스트라 더마UV365 레드진정 톤업 선크림"
+   ],
+   "serpapi/google-ai-overview": [
+    "달바 워터풀 톤업 선크림"
+   ],
+   "serpapi/naver-ai-mode": [
+    "달바 비건 워터풀 핑크"
+   ],
+   "serpapi/naver-ai-overview": [
+    "셀퓨전씨 잡티 토닝 썬스크린"
+   ]
   }
  }
 ]

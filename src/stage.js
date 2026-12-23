@@ -34,6 +34,8 @@ function fit(text, maxW, max, min, maxLines = 1, f = "J") {
   out ??= { lines: wrap(text, maxW, min, f).slice(0, maxLines), size: min, over: true };
   memo.set(key, out); return out;
 }
+/** 들어가면 그 크기를, 안 들어가면 null을 준다. 다음 줄 수로 다시 해 볼 때 쓴다 */
+const tryFit = (text, maxW, max, min, n) => { const lines = wrap(text, maxW, min, "J"); return lines.length <= n && lines.every((l) => wid(l, min) <= maxW) ? fit(text, maxW, max, min, n) : null; };
 const T = (x, y, s, o) => `<text x="${n1(x)}" y="${n1(y)}" font-family="${o.f === "N" ? "'Noto Sans KR'" : "Jua"}" font-weight="${o.f === "N" ? 800 : 400}" font-size="${o.size}" fill="${o.fill ?? INK}" text-anchor="${o.anchor ?? "middle"}" dominant-baseline="central"${o.stroke ? ` stroke="${o.stroke}" stroke-width="${o.sw}" stroke-linejoin="round" paint-order="stroke"` : ""}${o.op != null ? ` opacity="${n1(o.op)}"` : ""}>${esc(s)}</text>`;
 const lines = (x, y, ft, o, lh = 1.16) => ft.lines.map((l, i) => T(x, y + (i - (ft.lines.length - 1) / 2) * ft.size * lh, l, { ...o, size: ft.size })).join("");
 const G = (inner, x, y, sx = 1, sy = sx, rot = 0, op = 1) => `<g transform="translate(${n1(x)} ${n1(y)}) rotate(${n1(rot)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)})"${op < 1 ? ` opacity="${op.toFixed(2)}"` : ""}>${inner}</g>`;
@@ -115,16 +117,26 @@ const blob = (i, c) => `${EXTRA[i](c, i)}<path d="${SHAPE[i]}" fill="${BODY[i]}"
 /** 표로 쓰는 작은 얼굴 */
 const mini = (i, x, y, size) => G(`${blob(i, K.chars[i])}<circle cx="23" cy="30" r="3.600" fill="${INK}"/><circle cx="42" cy="30" r="3.600" fill="${INK}"/><path d="M28 41q4.500 4 9 0" stroke="${INK}" stroke-width="2.600" fill="none" stroke-linecap="round"/>`, x - size / 2, y - size / 2, size / 64);
 
-function board(a, t, old) {
-  const names = old ? a.was : a.sign, more = old ? a.wasMore : a.more, tone = a.tone < 0 || old ? "#c9ccd6" : P.tones[a.tone];
+const board = (a, old) => plate(old ? a.was : a.sign, old ? a.wasMore : a.more, a.tone < 0 || old ? "#c9ccd6" : P.tones[a.tone], old);
+function plate(names, more, tone, old) {
   if (!names.length) return `<rect x="-134" y="-52" width="268" height="104" rx="20" fill="none" stroke="${INK}" stroke-width="4" stroke-dasharray="14 12" opacity=".35"/>`;
   let s = `<rect x="-140" y="-49" width="280" height="116" rx="22" fill="${INK}" opacity=".13"/><rect x="-140" y="-58" width="280" height="116" rx="22" fill="${old ? "#f1efe9" : "#fff"}" stroke="${INK}" stroke-width="5"/><rect x="-118" y="-46" width="236" height="10" rx="5" fill="${tone}"/>`;
   const ink = old ? "#737b90" : INK;
-  if (names.length === 1) { const one = fit(names[0], 240, 56, 24, 1), two = fit(names[0], 214, 40, 22, 2), ft = one.size >= 38 || !names[0].includes(" ") ? one : two; s += lines(0, ft.lines.length > 1 ? 9 : 8, ft, { fill: ink }, 1.06); }
+  if (names.length === 1) { const long = names[0].includes(" "), one = long ? tryFit(names[0], 240, 56, 38, 1) : fit(names[0], 240, 56, 24, 1), ft = one ?? tryFit(names[0], 220, 40, 26, 2) ?? fit(names[0], 232, 28, 20, 3); s += lines(0, ft.lines.length > 2 ? 11 : ft.lines.length > 1 ? 9 : 8, ft, { fill: ink }, 1.06); }
   else { const size = Math.min(...names.map((n) => fit(n, 214, 38, 20, 1).size)); s += T(0, -11, names[0], { size, fill: ink }) + T(0, 28, names[1], { size, fill: ink }); }
   if (more) s += pill(96, -60, `외 ${more}`, { size: 22, bg: INK });
   if (old) s += pill(-92, -56, "지난주", { size: 22, bg: "#737b90" });
   return s;
+}
+/** 몸 한 벌: 그림자, 발, 몸, 팻말, 팔. 팻말은 up(0~1)만큼 들고 shrug(0~1)만큼 어깨를 으쓱한다 */
+function figure(i, c, o) {
+  const { x, y, cy, hop, sx, sy, g, open, m, t, up, shrug, wave, sign } = o;
+  const hands = [-1, 1].map((d) => { const hx = d * lerp(lerp(76, 128, up), 106, shrug), hy = lerp(lerp(36, -92, up), -28 - 5 * Math.sin(t * 5), shrug) - (wave && d > 0 ? 40 + 16 * Math.sin(t * 9) : 0); return [hx + (wave && d > 0 ? 8 * Math.cos(t * 9) : 0), hy, d]; });
+  const shadow = `<ellipse cx="${n1(x)}" cy="${cy + 84}" rx="${n1(70 - hop * 0.5)}" ry="10" fill="${INK}" opacity=".1"/>`;
+  const feet = `<ellipse cx="${n1(x - 26)}" cy="${n1(y + 74)}" rx="16" ry="9" fill="${c.shade}"/><ellipse cx="${n1(x + 26)}" cy="${n1(y + 74)}" rx="16" ry="9" fill="${c.shade}"/>`;
+  const body = `<g transform="translate(${n1(x)} ${n1(y + 73)}) scale(${(S * sx).toFixed(3)} ${(S * sy).toFixed(3)}) translate(-32 -58)">${blob(i, c)}${face(i, c, g, open, m, t)}</g>`;
+  const arms = hands.map(([hx, hy, d]) => `<path d="M${n1(x + d * 54)} ${n1(y + 8)}Q${n1(x + d * 54 + (hx - d * 54) * 0.5 + d * 20)} ${n1(y + 8 + (hy - 8) * 0.5 + 16)} ${n1(x + hx)} ${n1(y + hy)}" stroke="${c.shade}" stroke-width="15" stroke-linecap="round" fill="none"/><circle cx="${n1(x + hx)}" cy="${n1(y + hy)}" r="13.500" fill="${BODY[i]}" stroke="${c.shade}" stroke-width="3.500"/>`).join("");
+  return shadow + feet + body + sign + arms;
 }
 function character(i, t) {
   const a = P.ais[i], c = K.chars[i], [cx, cy] = pos(a), sc = K.cur(t);
@@ -144,15 +156,11 @@ function character(i, t) {
   const p = t < c.pop ? 0 : back((t - c.pop) / 0.32); let old = false, fx = 1;
   if (K.flips[i] && t > K.tw.t0 + 0.3) { const a1 = (t - K.tw.t0 - 0.3) / 0.3, a2 = (t - P.back) / 0.3; if (a2 >= 0.5) { fx = Math.abs(1 - 2 * cl(a2)); } else if (a2 > 0) { fx = Math.abs(1 - 2 * a2); old = true; } else { fx = Math.abs(1 - 2 * cl(a1)); old = a1 >= 0.5; } }
   const shrug = a.empty ? eo((t - c.pop) / 0.25) * (t < c.pop ? 0 : 1) : 0, up = a.empty ? 0 : cl(p), wave = a.empty && t > K.end.t0 ? 1 : 0;
-  const hands = [-1, 1].map((d) => { const hx = d * lerp(lerp(76, 128, up), 106, shrug), hy = lerp(lerp(36, -92, up), -28 - 5 * Math.sin(t * 5), shrug) - (wave && d > 0 ? 40 + 16 * Math.sin(t * 9) : 0); return [hx + (wave && d > 0 ? 8 * Math.cos(t * 9) : 0), hy, d]; });
-  const shadow = `<ellipse cx="${n1(x)}" cy="${cy + 84}" rx="${n1(70 - hop * 0.5)}" ry="10" fill="${INK}" opacity=".1"/>`;
-  const feet = `<ellipse cx="${n1(x - 26)}" cy="${n1(y + 74)}" rx="16" ry="9" fill="${c.shade}"/><ellipse cx="${n1(x + 26)}" cy="${n1(y + 74)}" rx="16" ry="9" fill="${c.shade}"/>`;
-  const sign = p > 0 ? G(G(board(a, t, old), 0, -58), x, y - 84, p * fx, p, (1 - cl(p)) * -12 + Math.sin(t * 2.6 + i) * 1.2) : "";
-  const body = `<g transform="translate(${n1(x)} ${n1(y + 73)}) scale(${(S * sx).toFixed(3)} ${(S * sy).toFixed(3)}) translate(-32 -58)">${blob(i, c)}${face(i, c, g, open, m, t)}</g>`;
-  const arms = hands.map(([hx, hy, d]) => `<path d="M${n1(x + d * 54)} ${n1(y + 8)}Q${n1(x + d * 54 + (hx - d * 54) * 0.5 + d * 20)} ${n1(y + 8 + (hy - 8) * 0.5 + 16)} ${n1(x + hx)} ${n1(y + hy)}" stroke="${c.shade}" stroke-width="15" stroke-linecap="round" fill="none"/><circle cx="${n1(x + hx)}" cy="${n1(y + hy)}" r="13.500" fill="${BODY[i]}" stroke="${c.shade}" stroke-width="3.500"/>`).join("");
+  const sign = p > 0 ? G(G(board(a, old), 0, -58), x, y - 84, p * fx, p, (1 - cl(p)) * -12 + Math.sin(t * 2.6 + i) * 1.2) : "";
+  const all = figure(i, c, { x, y, cy, hop, sx, sy, g, open, m, t, up, shrug, wave, sign });
   const on = sc.kind === "reveal" && sc.ai === i && t >= c.pop;
   const tag = k > 0.8 ? pill(cx, cy + 121, a.name, { size: 24, bg: on ? c.shade : "#fff", fill: on ? "#fff" : INK, line: on ? null : tint("#ffffff", INK, 0.16) }) : "";
-  return shadow + feet + body + sign + arms + tag;
+  return all + tag;
 }
 
 // ── 바탕 ──
@@ -266,5 +274,25 @@ export function portrait(i, look = [0, 0], mood = "smile", shut = false) {
   const c = { shade: tint(BODY[i], INK, 0.38), light: tint(BODY[i], "#ffffff", 0.55) };
   return `<svg viewBox="-4 -10 72 74" aria-hidden="true">${blob(i, c)}${face(i, c, look, shut ? 0 : 1, mood, 0)}</svg>`;
 }
+const skin = (i) => ({ shade: tint(BODY[i], INK, 0.38), light: tint(BODY[i], "#ffffff", 0.55) });
+/** 카메라 화면 위에 세우는 한 명. (x, y)는 몸 가운데, s는 크기, pop은 팻말이 나온 정도 */
+export function actor(i, { x, y, s, look, mood, pop, names, more, tone, old, empty, hop, name, lit, t }) {
+  const c = skin(i), breath = Math.sin(t * 2.2 + i * 1.7) * 0.012, sway = mood === "wobble" ? Math.sin(t * 30 + i) * 1.4 : 0;
+  let open = 1; if (mood !== "o") for (let n = Math.floor(t / 2.7), b = n * 2.7 + 0.6 + rnd(i, n) * 1.7; t >= b && t < b + 0.15;) { open = 1 - 0.95 * bump((t - b) / 0.15); break; }
+  const p = empty ? 0 : pop, sign = p > 0 ? G(G(plate(names, more, old ? "#c9ccd6" : tone, old), 0, -58), sway, -84 - hop, p, p, (1 - cl(p)) * -12 + Math.sin(t * 2.6 + i) * 1.2) : "";
+  const body = figure(i, c, { x: sway, y: -hop, cy: 0, hop, sx: 1 - breath, sy: 1 + breath, g: look, open, m: mood, t, up: cl(p), shrug: empty ? cl(pop) : 0, wave: 0, sign });
+  return G(body + pill(0, 121, name, { size: 27, bg: lit ? c.shade : "#fff", fill: lit ? "#fff" : INK, line: lit ? null : tint("#ffffff", INK, 0.16) }), x, y, s);
+}
+/** 카메라 화면 위의 자막. y는 맨 아랫줄 자리이고 위로 쌓인다 */
+export function words(s, y, { size = 74, fill = INK, edge = "#fff", max = 2, tag = "", bg = INK, k = 1 } = {}) {
+  const ft = fit(s, 850, size, 40, max), up = ((ft.lines.length - 1) * ft.size * 1.16) / 2;
+  return G((tag ? pill(0, -up - ft.size * 0.5 - 40, tag, { size: 34, bg }) : "") + lines(0, 0, ft, { stroke: edge, sw: 18, fill }), CX, y - up, 0.9 + 0.1 * k);
+}
+/** 내가 드는 팻말 */
+export function myBoard(name, y, k, t) {
+  return G(`<rect x="-300" y="-66" width="600" height="150" rx="30" fill="${INK}" opacity=".16"/><rect x="-300" y="-75" width="600" height="150" rx="30" fill="#fff" stroke="${INK}" stroke-width="7"/><rect x="-262" y="-60" width="524" height="13" rx="6.5" fill="#c4482f"/>` + lines(0, 13, fit(name, 530, 92, 44, 1), {}) + pill(0, -84, "내 1등", { size: 32, bg: "#c4482f" }), CX, y, k, k, (1 - cl(k)) * -10 + Math.sin(t * 2.4) * 1.3);
+}
+export const ease = { back, out: eo, bump };
+export const credit = (s, y) => T(CX, y, s, { f: "N", size: 26, stroke: "#fff", sw: 7 });
 /** 칸에 다 들어가지 못한 글자. 비어 있어야 한다 */
 export const overflowed = () => [...memo.values()].filter((x) => x.over).map((x) => x.lines.join(" "));

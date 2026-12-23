@@ -6,7 +6,9 @@ export const AIS: [RegExp, string][] = [[/gpt/, "ChatGPT"], [/claude/, "Claude"]
 const N = ["영", "한", "두", "세", "네", "다섯", "여섯"], DAY = (w: string) => `${+w.slice(5, 7)}월 ${+w.slice(8)}일`;
 // 같은 곳인데 이름이 둘로 갈라진 것. 새로 보이면 여기에 더한다
 const SAME: Record<string, string> = { "메가엠지씨커피": "메가커피", "메가MGC커피": "메가커피", "제너시스BBQ": "BBQ", "롯데월드 어드벤처": "롯데월드", "동대문 엽기떡볶이": "엽기떡볶이" };
-export const clean = (s: string) => { const n = s.replace(/\s*[(（][^)）]*[)）]/g, "").replace(/\s+/g, " ").trim(); return SAME[n] ?? n; };
+// 제품은 같은 계열을 한글과 영문, 세대 번호로 다르게 적는다. 계열 이름 하나로 센다
+const LINE: [RegExp, string][] = [[/^(DJI )?(오즈모|osmo) ?(액션|action)/i, "DJI 오즈모 액션"], [/^(호카|hoka)( 오네오네)? ?(본디|bondi)/i, "호카 본디"], [/^(호카|hoka)( 오네오네)? ?(클리프톤|clifton)/i, "호카 클리프톤"], [/^(아식스|asics) ?(젤[- ]?|gel[- ]?)(님버스|nimbus)/i, "아식스 젤 님버스"], [/^(아식스|asics) ?(노바블라스트|novablast)/i, "아식스 노바블라스트"], [/^(나이키|nike) ?(페가수스|pegasus)/i, "나이키 페가수스"], [/^(삼성|samsung)(전자)? ?(비스포크|bespoke) ?(ai )?(제트|jet)/i, "삼성 비스포크 제트"], [/^(로지텍|logitech)? ?(lift|리프트)\b/i, "로지텍 Lift"], [/^(캐논|canon) (eos )?r50$/i, "캐논 EOS R50"], [/^헬리녹스 체어 ?원/, "헬리녹스 체어원"], [/^헬리녹스 체어 ?제로/, "헬리녹스 체어제로"], [/^미닉스 더 ?플렌더/, "미닉스 더플렌더"], [/^코웨이 제로/, "코웨이 제로"], [/^메리다 스컬트라/, "메리다 스컬트라"], [/^자이언트 컨텐드/, "자이언트 컨텐드"], [/^블랙스미스 말리/, "블랙스미스 말리"], [/^(신일 SFH-1200|shinil fan heater 1200)/i, "신일 SFH-1200"]];
+export const clean = (s: string) => { const n = s.replace(/\s*[(（][^)）]*[)）]/g, "").replace(/\s+/g, " ").trim(); return SAME[n] ?? LINE.find(([re]) => re.test(n))?.[1] ?? n; };
 export function josa(word: string, pair: "은는" | "이가" | "을를" | "이었였") {
   const c = word.replace(/[^가-힣]/g, "").at(-1), last = word.at(-1)!;
   const has = c && last === c ? (c.charCodeAt(0) - 0xac00) % 28 > 0 : /[LMNRlmnr013678]$/.test(last);

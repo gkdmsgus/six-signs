@@ -4,11 +4,11 @@ import { Cancelled, draw, Mic, Player, save, shoot, type Film } from "./film.ts"
 import { ics, late, upcoming } from "./calendar.ts";
 import { notice } from "./notice.ts";
 import { cited, tally, videoId, type Videos } from "./videos.ts";
-import { answers, render, shown, usable } from "./view.ts";
+import { answers, lineup, render, shown, spot } from "./view.ts";
 import { ask, day, facts, hook, post, type Topic } from "./story.ts";
 import "./style.css";
 
-const BASE = import.meta.env.BASE_URL, all = raw as Topic[], videos = book as Videos, list = usable(all);
+const BASE = import.meta.env.BASE_URL, all = raw as Topic[], videos = book as Videos, list = lineup(all, videos);
 const root = document.getElementById("app")!, slugOf = () => location.pathname.match(/\/t\/([^/]+)/)?.[1] ?? null;
 if (!root.firstElementChild) root.innerHTML = render(all, slugOf(), BASE, videos);
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -35,12 +35,12 @@ $("play").onclick = () => { if (player.playing && !player.muted) { player.stop()
 function pick(t: Topic, push = true) {
   if (busy || t === topic) return; topic = t; voices = null; voice(); mine.value = ""; say("");
   for (const a of $("topics").querySelectorAll("a")) if (a.dataset.slug === t.slug) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
-  mine.placeholder = `예: ${facts(t).groups[0][0]}`; $("hook").textContent = hook(facts(t), t.label); $("answers").innerHTML = answers(t); $("shown").innerHTML = shown(videos, t); $("from").querySelector("a")!.href = ask(t); $("play").textContent = "소리 켜고 보기";
+  mine.placeholder = `예: ${facts(t).groups[0][0]}`; $("hook").textContent = hook(facts(t), t.label); $("answers").innerHTML = answers(t); $("shown").innerHTML = shown(videos, t); $("spot").innerHTML = spot(videos, t); $("from").querySelector("a")!.href = ask(t); $("play").textContent = "소리 켜고 보기";
   if (push) history.pushState(null, "", `${BASE}t/${t.slug}/`); document.title = `${t.label} 숏츠 만들기 | 팻말 들어`; void build();
 }
 document.addEventListener("click", (e) => {
   const a = (e.target as Element).closest<HTMLAnchorElement>(`a[href^="${BASE}t/"]`); if (!a || e.metaKey || e.ctrlKey) return;
-  const t = list.find((x) => a.pathname.includes(`/t/${x.slug}/`)); if (!t) return; e.preventDefault(); pick(t); if (a.closest(".stories")) scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+  const t = list.find((x) => a.pathname.includes(`/t/${x.slug}/`)); if (!t) return; e.preventDefault(); pick(t); if (a.closest(".stories,.gaps")) scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
 });
 addEventListener("popstate", () => pick(list.find((t) => t.slug === slugOf()) ?? list[0], false));
 $("more").onclick = () => { $("topics").classList.add("open"); $("more").hidden = true; };
@@ -62,6 +62,13 @@ $("speak").onclick = async () => {
   show(); booth.showModal();
 };
 
+// ── 카메라로 같이 찍기 ──
+$("shoot").onclick = async () => {
+  if (busy) return; player.stop(); const b = $<HTMLButtonElement>("shoot"), box = $<HTMLDialogElement>("duet"); b.disabled = true;
+  try { const { open } = await import("./duet.ts"); await open(box, topic, mine.value.trim(), give, copy); box.addEventListener("close", loop, { once: true }); } catch { say(navigator.onLine ? notice.broken : notice.offline); loop(); }
+  b.disabled = false;
+};
+
 // ── 저장 ──
 const stop = { now: false }; $("cancel").onclick = () => (stop.now = true);
 $("save").onclick = async () => {
@@ -74,18 +81,19 @@ $("save").onclick = async () => {
   } catch (e) { say(e instanceof Cancelled ? "그만두었습니다." : `저장하지 못했습니다. ${(e as Error).message}`); }
   busy = false; for (const x of [mine, $<HTMLButtonElement>("speak"), $<HTMLButtonElement>("quiet")]) x.disabled = false; $("bar").hidden = true; $("save").hidden = false; $("play").hidden = false; loop();
 };
-async function hand(file: File) {
-  const how = file.name.endsWith("webm") ? " 이 브라우저는 webm으로만 저장합니다. 인스타그램에는 mp4가 필요할 수 있어요." : "";
-  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
-    // 공유 창은 누른 직후에만 열 수 있어서, 다 만든 뒤 단추를 한 번 더 누르게 한다
-    const b = Object.assign(document.createElement("button"), { textContent: "사진첩에 넣거나 바로 올리기" }); note.replaceChildren("영상이 완성됐습니다. ", b);
-    b.onclick = () => navigator.share({ files: [file] }).catch(() => {}); return;
-  }
+/** 휴대폰은 공유 창으로, PC는 내려받기로 건넨다. 공유 창은 누른 직후에만 열린다 */
+async function give(file: File): Promise<string> {
+  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) try { await navigator.share({ files: [file] }); return "건넸습니다. 사진첩이나 고른 앱에서 확인하세요."; } catch (e) { if ((e as Error).name === "AbortError") return "공유를 그만두었습니다. 다시 누르면 됩니다."; }
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: file.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
-  say(`저장했습니다. 내려받기 폴더의 ${file.name}.${how}`);
+  return `저장했습니다. 내려받기 폴더의 ${file.name}.${file.name.endsWith("webm") ? " 이 브라우저는 webm으로만 저장합니다. 인스타그램에는 mp4가 필요할 수 있어요." : ""}`;
+}
+async function hand(file: File) {
+  if (!matchMedia("(pointer: coarse)").matches || !navigator.canShare?.({ files: [file] })) { say(await give(file)); return; }
+  const b = Object.assign(document.createElement("button"), { textContent: "사진첩에 넣거나 바로 올리기" }); note.replaceChildren("영상이 완성됐습니다. ", b); b.onclick = () => void give(file); // 다 만든 뒤 단추를 한 번 더 누르게 한다
 }
 const mark = () => { const done = new Set<string>(JSON.parse(localStorage.getItem("done") ?? "[]")); for (const a of $("topics").querySelectorAll("a")) a.classList.toggle("done", done.has(a.dataset.slug! + topic.week)); };
-$("copy").onclick = async () => { const p = post(topic, mine.value.trim()); try { await navigator.clipboard.writeText(`${p.title}\n\n${p.body}\n\n${p.tags.map((x) => `#${x}`).join(" ")}`); say("제목과 설명을 복사했습니다. 출처도 들어 있어요."); } catch { say("복사가 막혔습니다. 브라우저 설정을 확인해 주세요."); } };
+async function copy(): Promise<string> { const p = post(topic, mine.value.trim()); try { await navigator.clipboard.writeText(`${p.title}\n\n${p.body}\n\n${p.tags.map((x) => `#${x}`).join(" ")}`); return "제목과 설명을 복사했습니다. 출처도 들어 있어요."; } catch { return "복사가 막혔습니다. 브라우저 설정을 확인해 주세요."; } }
+$("copy").onclick = async () => say(await copy());
 $("remind").onclick = () => { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([ics(topic.week, location.origin + BASE, upcoming(topic.week, new Date()))], { type: "text/calendar" })), download: "next-story.ics" }); a.click(); $("remind").textContent = "파일을 열면 달력에 들어갑니다"; };
 // ── 알림: 늦어진 답, 지켜보는 영상 ──
 type Track = { id: string; url: string; seen: string };

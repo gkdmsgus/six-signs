@@ -1,36 +1,49 @@
-// 주제마다 표지와 공유 그림을, 그리고 설명서 사진을 만든다. npm run dev를 켠 채 BROWSER=<Chrome 실행 파일> npm run shots
+// 주제마다 표지와 공유 그림을, 그리고 설명서 사진을 만든다. npm run dev를 켠 채 BROWSER=<Chrome 실행 파일> npm run shots. 뒤에 cover1/3이나 docs를 붙이면 나눠서 돌린다
 import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { usable } from "../src/view.ts";
+import { spice, type Topic } from "../src/story.ts";
+import { gaps } from "../src/videos.ts";
 
-const URL0 = process.env.URL ?? "http://localhost:5215/", port = 9341, wait = (ms: number) => new Promise((r) => setTimeout(r, ms)), list = usable(JSON.parse(readFileSync("src/topics.json", "utf8")));
+const URL0 = process.env.URL ?? "http://localhost:5215/", port = 9341 + (process.pid % 400), only = process.argv[2], wait = (ms: number) => new Promise((r) => setTimeout(r, ms)), all = JSON.parse(readFileSync("src/topics.json", "utf8")) as Topic[], rank = gaps(JSON.parse(readFileSync("src/videos.json", "utf8")), all.map((t) => t.slug)).map((g) => g.slug);
+// 이번 주에 못 쓰는 주제도 만들어 둔다. 다음 주에 자동으로 배포될 때 그림이 비지 않게
+const list = [...all].sort((a, b) => rank.indexOf(a.slug) - rank.indexOf(b.slug));
 const chrome = spawn(process.env.BROWSER!, ["--headless=new", "--hide-scrollbars", `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), "shot-"))}`, "about:blank"], { stdio: "ignore" });
 let page: { webSocketDebuggerUrl: string } | undefined;
 for (let i = 0; i < 50 && !page; i++) { await wait(200); page = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json()).then((l) => l.find((x: { type: string }) => x.type === "page")).catch(() => undefined); }
 const ws = new WebSocket(page!.webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r)); let id = 0; const box = new Map<number, (v: any) => void>();
 ws.onmessage = (e) => { const m = JSON.parse(String(e.data)); box.get(m.id)?.(m.result); };
 const send = (method: string, params = {}) => new Promise<any>((r) => { box.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
-const run = async (x: string) => { const r = await send("Runtime.evaluate", { expression: `(async()=>{${x}})()`, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r.result?.value; };
+const run = async (x: string) => { const r = await send("Runtime.evaluate", { expression: `(async()=>{${x}})()`, awaitPromise: true, returnByValue: true, userGesture: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r.result?.value; };
 const file = (path: string, data: string) => writeFileSync(path, Buffer.from(data.slice(data.indexOf(",") + 1), "base64"));
 for (const d of ["public/og", "public/cover", "docs"]) mkdirSync(d, { recursive: true });
 await send("Page.enable"); await send("Page.navigate", { url: URL0 }); await wait(3500);
-for (const t of [null, ...list]) {
+const [part, of] = (only?.startsWith("cover") ? only.slice(5) || "1/1" : "1/1").split("/").map(Number);
+if (only !== "docs") for (const t of [null, ...list].filter((_, i) => i % of === part - 1)) {
   const got = await run(`const F=await import("/src/film.ts"), t=${JSON.stringify(t ?? list[0])};
     const {plan}=await F.shoot(t); const c=document.createElement("canvas"); c.width=540; c.height=960; const g=c.getContext("2d",{alpha:false}); const at=plan.scenes.find(s=>s.kind==="twist").t0-0.25; F.draw(g,at); const cover=c.toDataURL("image/webp",0.82);
     const o=document.createElement("canvas"); o.width=1200; o.height=630; const p=o.getContext("2d"); p.fillStyle=plan.look.bg; p.fillRect(0,0,1200,630); const big=document.createElement("canvas"); big.width=1080; big.height=1920; F.draw(big.getContext("2d",{alpha:false}),at);
-    p.drawImage(big,0,560,960,760,632,96,552,437); p.fillStyle="#2b3350"; p.font="400 74px Jua"; p.textBaseline="top"; const words=${JSON.stringify(t ? `${t.label} 숏츠 한 편 만들기` : "숏츠 올릴 게 없는 날, 팻말 들어")}.split(" "); let line="",y=110; for(const w of words){const n=line?line+" "+w:w; if(p.measureText(n).width>560&&line){p.fillText(line,56,y);y+=90;line=w}else line=n} p.fillText(line,56,y); p.font="800 27px 'Noto Sans KR'"; p.fillStyle="#59617a"; p.fillText("AI 여섯의 답으로 만드는 세로 영상",58,y+112); p.fillText("출처: GenRank.com",58,548);
+    p.drawImage(big,0,560,960,760,632,96,552,437); p.fillStyle="#2b3350"; p.font="400 74px Jua"; p.textBaseline="top"; const words=${JSON.stringify(t ? `${t.label} 숏츠 한 편 만들기` : "숏츠 빈자리, AI 여섯과 같이 찍기")}.split(" "); let line="",y=110; for(const w of words){const n=line?line+" "+w:w; if(p.measureText(n).width>560&&line){p.fillText(line,56,y);y+=90;line=w}else line=n} p.fillText(line,56,y); p.font="800 27px 'Noto Sans KR'"; p.fillStyle="#59617a"; p.fillText("팻말 들어",58,y+112); p.fillText("출처: GenRank.com",58,548);
     return {cover, og:o.toDataURL("image/png"), over:F.overflowed()}`);
-  if (got.over.length) throw new Error(`글자가 넘침: ${got.over}`);
+  if (got.over.length && (!t || spice(t) > 0)) throw new Error(`글자가 넘침: ${got.over}`);
   if (t) file(`public/cover/${t.slug}.webp`, got.cover); file(`public/og/${t?.slug ?? "home"}.png`, got.og);
 }
+if (!only?.startsWith("cover")) {
 const shot = async (n: string) => file(`docs/${n}.png`, (await send("Page.captureScreenshot", { format: "png" })).data);
 const size = (width: number, height: number) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1.5, mobile: width < 600 });
+// 카메라 대신 코드로 그린 사람을 비춘다
+const stand = `const c=document.createElement("canvas");c.width=720;c.height=1280;const g=c.getContext("2d");const oval=(x,y,a,b,f)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()};
+setInterval(()=>{const d=10*Math.sin(performance.now()/500);g.fillStyle="#d8cdbb";g.fillRect(0,0,720,1280);g.fillStyle="#a9c4d6";g.fillRect(40,90,210,330);g.fillStyle="#9b7d5f";g.fillRect(0,860,720,420);oval(360+d,1180,300,430,"#5a7391");g.fillStyle="#d9a784";g.fillRect(310+d,560,100,210);oval(360+d,412,150,182,"#40302a");oval(360+d,446,124,154,"#ecbf9d");for(const x of[305,415]){oval(x+d,436,11,14,"#2b1f1b")}g.strokeStyle="#9c4a42";g.lineWidth=8;g.lineCap="round";g.beginPath();g.arc(360+d,494,40,0.35,2.8);g.stroke()},33);
+navigator.mediaDevices.getUserMedia=async()=>c.captureStream(30);HTMLCanvasElement.prototype.setPointerCapture=()=>{};`;
+const tap = `{const c=document.querySelector(".frame canvas");for(const k of["pointerdown","pointerup"])c.dispatchEvent(new PointerEvent(k,{pointerId:1,clientY:300,bubbles:true}))}`;
 await size(375, 812); await send("Page.navigate", { url: URL0 }); await wait(6000); await shot("mobile-1-first");
-await run(`const m=document.getElementById("mine"); m.value="우리 동네"; m.dispatchEvent(new Event("input"))`); await wait(1600); await run(`scrollTo(0,520)`); await wait(300); await shot("mobile-2-make");
-await run(`document.getElementById("who").scrollIntoView()`); await wait(400); await shot("mobile-3-who"); await run(`document.getElementById("shown").scrollIntoView()`); await wait(300); await shot("mobile-4-films");
+await run(`document.getElementById("gaps").scrollIntoView()`); await wait(400); await shot("mobile-2-gaps");
+await run(stand + `document.getElementById("shoot").click()`); await wait(2000); await run(`document.querySelector(".rec").click()`); await wait(3400); await run(tap + tap); await wait(7600); await shot("mobile-3-together");
+await run(`document.querySelector(".ctl button").click(); document.getElementById("track").scrollIntoView({block:"center"})`); await wait(400); await shot("mobile-4-watch");
 const wide: string[] = []; for (const w of [320, 360, 375, 390, 412, 430, 768, 1024, 1280]) { await size(w, 812); await wait(250); const s = await run(`return document.documentElement.scrollWidth`); if (s > w) wide.push(`${w}→${s}`); }
 if (wide.length) throw new Error(`옆으로 넘침: ${wide}`); console.log("폭 320~1280 아홉 가지에서 옆으로 넘치지 않음");
-await size(1280, 860); await send("Page.navigate", { url: `${URL0}t/${list[0].slug}/` }); await wait(9500); await shot("desktop");
-console.log(`주제 ${list.length}개의 표지와 공유 그림, 설명서 사진 5장`); await send("Browser.close"); chrome.kill();
+await size(1280, 860); await send("Page.navigate", { url: `${URL0}t/${rank[0]}/` }); await wait(9500); await shot("desktop");
+console.log("설명서 사진 5장");
+}
+ await send("Browser.close"); chrome.kill();

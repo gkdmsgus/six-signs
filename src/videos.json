@@ -1,5 +1,17 @@
 {
  "log": {
+  "action-cameras-vlogging-sports-ko|2026-11-15": [ [], [], [ "cda7fZ_Rj2I", "EQ5ZG76KoRo"], [ "s:2LVp_RUA_gM"], [], []
+ ],
+  "action-cameras-vlogging-sports-ko|2026-11-22": [ [], [], [ "cda7fZ_Rj2I"], [ "RmREeZmuv9s", "FcGmX_t_MP4", "gUwJNtr6RDI", "vQwOsLcDY1M", "dMrdsCFlo-4"], [], []
+ ],
+  "action-cameras-vlogging-sports-ko|2026-11-29": [ [], [], [ "cda7fZ_Rj2I"], [ "huqiWmua-Fo"], [], []
+ ],
+  "action-cameras-vlogging-sports-ko|2026-12-06": [ [], [], [ "cda7fZ_Rj2I", "jPf0CtMRWg0"], [ "F1OwhtjaPVI", "IvILnOtDqnM", "AWF0hcDTx80", "OCmf3ImK6b4"], [], []
+ ],
+  "action-cameras-vlogging-sports-ko|2026-12-13": [ [], [], [ "z-P2H_TiiyY", "cda7fZ_Rj2I"], [ "FcGmX_t_MP4", "vQwOsLcDY1M", "jPf0CtMRWg0", "cS_Lka7ktmk"], [], []
+ ],
+  "action-cameras-vlogging-sports-ko|2026-12-20": [ [], [], [ "QsgOTCxH-yU", "ElBj2B7_gRg", "cda7fZ_Rj2I"], [ "vQwOsLcDY1M", "RmREeZmuv9s", "z-P2H_TiiyY", "FcGmX_t_MP4", "jPf0CtMRWg0"], [], []
+ ],
   "beauty-skincare-best-general-4|2026-11-15": [ [], [], [ "J78cMCS2Mng"], [], [], []
  ],
   "beauty-skincare-best-general-4|2026-11-22": [ [], [], [ "J78cMCS2Mng"], [], [], []
@@ -11,6 +23,18 @@
   "beauty-skincare-best-general-4|2026-12-13": [ [], [], [], [ "S3FZdwmqrQc"], [], []
  ],
   "beauty-skincare-best-general-4|2026-12-20": [ [], [], [ "XffhqpCYmv0"], [], [], []
+ ],
+  "beauty-suncare-best-tone-up|2026-11-15": [ [], [], [], [], [], []
+ ],
+  "beauty-suncare-best-tone-up|2026-11-22": [ [], [ "s:iTgVvu7RKmg"], [ "xxK_AX2yN0A"], [], [], []
+ ],
+  "beauty-suncare-best-tone-up|2026-11-29": [ [], [], [ "xxK_AX2yN0A", "tGazrRtFuss"], [ "SA2uZ98OX8U", "mIjvbAgyYt4"], [], []
+ ],
+  "beauty-suncare-best-tone-up|2026-12-06": [ [], [], [], [ "q0IlVaH9jzg"], [], []
+ ],
+  "beauty-suncare-best-tone-up|2026-12-13": [ [], [], [ "xxK_AX2yN0A", "tGazrRtFuss"], [ "tGazrRtFuss", "ItUQ4bqNTEQ", "h3vCDyC8MUw", "SA2uZ98OX8U"], [], []
+ ],
+  "beauty-suncare-best-tone-up|2026-12-20": [ [], [], [], [], [], []
  ],
   "cafes-best-general-5|2026-11-15": [ [], [], [ "UbAGaPKOPmE"], [], [], []
  ],
@@ -36,6 +60,42 @@
  ],
   "cafes-best-general|2026-12-20": [ [], [], [ "s:EDqaV6CvNNA", "ZTFa4L81Zoo"], [], [], []
  ],
+  "electronics-cameras-best-general|2026-11-15": [ [], [], [ "lnVByawxHBA"], [ "nVDeTDnZWCQ"], [], []
+ ],
+  "electronics-cameras-best-general|2026-11-22": [ [], [], [], [ "7_rae5no0vI", "nDCTfdLSVJ0"], [], []
+ ],
+  "electronics-cameras-best-general|2026-11-29": [ [], [], [], [], [], []
+ ],
+  "electronics-cameras-best-general|2026-12-06": [ [], [], [], [], [], []
+ ],
+  "electronics-cameras-best-general|2026-12-13": [ [], [], [ "b_T_QqxltBY"], [ "7_rae5no0vI", "RSM8O6njkVs", "HugExhiLOnM"], [], []
+ ],
+  "electronics-cameras-best-general|2026-12-20": [ [], [], [ "jxMOKIZ7i5Y"], [], [], []
+ ],
+  "electronics-drones-best-general|2026-11-15": [ [], [], [ "K2VWMPQD2Lc"], [ "gzCm01dJ34o"], [], []
+ ],
+  "electronics-drones-best-general|2026-11-22": [ [], [], [ "K2VWMPQD2Lc"], [], [], []
+ ],
+  "electronics-drones-best-general|2026-11-29": [ [], [], [ "Y5ExXXl3svc", "K2VWMPQD2Lc"], [ "trHz2JQRE5A", "APzUkqrp1w4", "0gPTkw6RFAc"], [], []
+ ],
+  "electronics-drones-best-general|2026-12-06": [ [], [], [ "K2VWMPQD2Lc"], [], [], []
+ ],
+  "electronics-drones-best-general|2026-12-13": [ [], [], [ "SE_1P_v6ArQ", "K2VWMPQD2Lc"], [ "gzCm01dJ34o", "yl2j8sz7xB0", "FHog_FDpN4o"], [], []
+ ],
+  "electronics-drones-best-general|2026-12-20": [ [], [], [ "K2VWMPQD2Lc", "q4alChYoyQQ"], [], [], []
+ ],
+  "electronics-peripherals-best-general-3|2026-11-15": [ [], [], [ "kPgM1BLQj0I", "lnGo4Lw6_ec"], [ "8AosiOaCx3I"], [], []
+ ],
+  "electronics-peripherals-best-general-3|2026-11-22": [ [], [], [ "kPgM1BLQj0I"], [], [], []
+ ],
+  "electronics-peripherals-best-general-3|2026-11-29": [ [], [], [ "rIhlIJ551qI", "kPgM1BLQj0I"], [], [], []
+ ],
+  "electronics-peripherals-best-general-3|2026-12-06": [ [], [], [ "TD9VxrRYacE", "kPgM1BLQj0I", "dARoT8gojv4"], [], [], []
+ ],
+  "electronics-peripherals-best-general-3|2026-12-13": [ [], [], [ "rIhlIJ551qI", "kPgM1BLQj0I"], [ "FpQroE5OB9s"], [], []
+ ],
+  "electronics-peripherals-best-general-3|2026-12-20": [ [], [], [ "kPgM1BLQj0I", "rIhlIJ551qI"], [ "lnGo4Lw6_ec"], [], []
+ ],
   "entertainment-best-general-10|2026-11-15": [ [], [], [], [ "s:jofUxAgjhK0"], [], []
  ],
   "entertainment-best-general-10|2026-11-22": [ [], [], [], [ "s:eTFlY0qdcTg"], [], []
@@ -47,6 +107,30 @@
   "entertainment-best-general-10|2026-12-13": [ [], [], [], [ "2Q3WUDWZF88", "aueyZr9lklk"], [], []
  ],
   "entertainment-best-general-10|2026-12-20": [ [], [], [], [ "s:eTFlY0qdcTg"], [], []
+ ],
+  "home-appliances-small-best-food-disposer|2026-11-15": [ [], [], [ "XIaq6x6_D4I"], [ "hHNkrn0A9LA"], [], []
+ ],
+  "home-appliances-small-best-food-disposer|2026-11-22": [ [], [], [ "XIaq6x6_D4I", "UI-QpdTZ_uU"], [ "hHNkrn0A9LA"], [], []
+ ],
+  "home-appliances-small-best-food-disposer|2026-11-29": [ [], [], [ "DCy81psCYAI"], [ "hHNkrn0A9LA"], [], []
+ ],
+  "home-appliances-small-best-food-disposer|2026-12-06": [ [], [], [ "8aj8cETZc7o", "DCy81psCYAI"], [ "4N41IXkw6fM"], [], []
+ ],
+  "home-appliances-small-best-food-disposer|2026-12-13": [ [], [], [ "8aj8cETZc7o", "ifNYelxy9j8"], [], [], []
+ ],
+  "home-appliances-small-best-food-disposer|2026-12-20": [ [], [], [ "Arhf9GbXXTU", "F7TOPrmp3N8", "XIaq6x6_D4I"], [ "UI-QpdTZ_uU", "Arhf9GbXXTU"], [], []
+ ],
+  "home-vacuums-best-cordless-stick|2026-11-15": [ [], [], [ "Y_kijwDJp7I"], [], [], []
+ ],
+  "home-vacuums-best-cordless-stick|2026-11-22": [ [], [], [ "GeDyRDzmwzI", "Y_kijwDJp7I"], [], [], []
+ ],
+  "home-vacuums-best-cordless-stick|2026-11-29": [ [], [], [ "GeDyRDzmwzI", "WJwVa1yLyaQ"], [ "J5WlCSACKb4"], [], []
+ ],
+  "home-vacuums-best-cordless-stick|2026-12-06": [ [], [], [ "Y_kijwDJp7I"], [ "Z_5OM-tMuWw"], [], []
+ ],
+  "home-vacuums-best-cordless-stick|2026-12-13": [ [], [], [ "GeDyRDzmwzI"], [], [], []
+ ],
+  "home-vacuums-best-cordless-stick|2026-12-20": [ [], [], [ "Y_kijwDJp7I"], [], [], []
  ],
   "houseplants-easiest-care-ko|2026-11-15": [ [], [], [ "hMMtagrZBj0"], [], [], []
  ],
@@ -156,6 +240,18 @@
  ],
   "restaurant-brands-best-general|2026-12-20": [ [], [], [], [], [], []
  ],
+  "running-shoes-beginners-ko|2026-11-15": [ [], [], [ "-mTeA65brWk"], [ "OXUNuAroDR8"], [], []
+ ],
+  "running-shoes-beginners-ko|2026-11-22": [ [], [], [ "hRRnqqrAAEw"], [ "s:_GvK-WQ7Q7g"], [], []
+ ],
+  "running-shoes-beginners-ko|2026-11-29": [ [], [], [], [ "0zl9rNZwES0", "s:k7OHuS24_lY"], [], []
+ ],
+  "running-shoes-beginners-ko|2026-12-06": [ [], [], [], [ "ZvcUqIn8Xy4", "0zl9rNZwES0"], [], []
+ ],
+  "running-shoes-beginners-ko|2026-12-13": [ [], [], [], [ "JykcIC88wIQ", "0zl9rNZwES0", "jVpveKN8sLQ", "ZvcUqIn8Xy4"], [], []
+ ],
+  "running-shoes-beginners-ko|2026-12-20": [ [], [], [ "JIsl0Nxbifc"], [ "0zl9rNZwES0", "D4IJ4osuHG4", "hRRnqqrAAEw", "jVpveKN8sLQ"], [], []
+ ],
   "sneakers-everyday-wear-ko|2026-11-15": [ [], [], [ "mSswqtSgQuQ"], [ "3hcrKLjFeuE"], [], []
  ],
   "sneakers-everyday-wear-ko|2026-11-22": [ [], [], [ "wc1e8sMsDkI"], [ "jTqRIHe8g-0"], [], []
@@ -167,6 +263,54 @@
   "sneakers-everyday-wear-ko|2026-12-13": [ [], [], [], [ "WetJSjgw9bs"], [], []
  ],
   "sneakers-everyday-wear-ko|2026-12-20": [ [], [], [ "y4gGE_3WUYY"], [ "ejgppOXHtBI", "oPSNYezjD10", "M6jBjPILq_k"], [], []
+ ],
+  "sports-camping-best-general-2|2026-11-15": [ [], [], [], [], [], []
+ ],
+  "sports-camping-best-general-2|2026-11-22": [ [], [], [], [], [], []
+ ],
+  "sports-camping-best-general-2|2026-11-29": [ [], [], [ "s:CIfhMnuRs-w"], [ "OBzfcifojtM", "J75UovBkHkI"], [], []
+ ],
+  "sports-camping-best-general-2|2026-12-06": [ [], [], [ "SrgpyGS3IKI"], [ "tzFOxZbFBiA"], [], []
+ ],
+  "sports-camping-best-general-2|2026-12-13": [ [], [], [], [ "aYjyxSP52Ds", "OBzfcifojtM", "wFwX7Z2wNs0"], [], []
+ ],
+  "sports-camping-best-general-2|2026-12-20": [ [], [], [ "OBzfcifojtM", "dNUN7p4N4e4", "s:zQ1edM-PxfA"], [], [], []
+ ],
+  "sports-camping-best-general-3|2026-11-15": [ [], [], [ "A-fmcfibsks"], [], [], []
+ ],
+  "sports-camping-best-general-3|2026-11-22": [ [], [], [ "A-fmcfibsks"], [ "BLkGsyk4XY4", "5ZoHijXiO40", "k5NEudgyG6U", "CVZgE1E3E5s"], [], []
+ ],
+  "sports-camping-best-general-3|2026-11-29": [ [], [], [], [ "V1G2Nq5TN0I", "84Tjkpg2UDo"], [], []
+ ],
+  "sports-camping-best-general-3|2026-12-06": [ [], [], [ "A-fmcfibsks"], [ "RCyClpTAoO8"], [], []
+ ],
+  "sports-camping-best-general-3|2026-12-13": [ [], [], [ "wPjT_10u1wc"], [ "V1G2Nq5TN0I", "84Tjkpg2UDo", "X_EPmnCjBcw"], [], []
+ ],
+  "sports-camping-best-general-3|2026-12-20": [ [], [], [ "wPjT_10u1wc", "Ymz5SENhMd0", "DeijSDa0-pg", "MoEUfJ2EajQ"], [ "b7GfwXfbLjg", "BLkGsyk4XY4"], [], []
+ ],
+  "sports-camping-best-general|2026-11-15": [ [], [], [], [ "iOkKbvHZjeU", "SEe2acC_9D4"], [], []
+ ],
+  "sports-camping-best-general|2026-11-22": [ [], [], [], [ "JIUhxT5ogPA", "23KsKcamSBc"], [], []
+ ],
+  "sports-camping-best-general|2026-11-29": [ [], [], [], [ "hT0Q7TU-Gqc"], [], []
+ ],
+  "sports-camping-best-general|2026-12-06": [ [], [], [], [], [], []
+ ],
+  "sports-camping-best-general|2026-12-13": [ [], [], [], [ "hT0Q7TU-Gqc"], [], []
+ ],
+  "sports-camping-best-general|2026-12-20": [ [], [], [ "UrOVPLX6VMs"], [ "hT0Q7TU-Gqc"], [], []
+ ],
+  "sports-cycling-best-general|2026-11-15": [ [], [], [ "1SqZRrPVRnE"], [], [], []
+ ],
+  "sports-cycling-best-general|2026-11-22": [ [], [], [ "ga7f3FJG7rw", "xgCDocyKxBw"], [ "4BMPOLuJ4jc"], [], []
+ ],
+  "sports-cycling-best-general|2026-11-29": [ [], [], [], [ "cHSA8RwvGVA", "s:JoVEy5yS_TI", "ECVmuF87E1c", "jwgUSyFCYuw"], [], []
+ ],
+  "sports-cycling-best-general|2026-12-06": [ [], [], [ "G4sc734WLmc"], [], [], []
+ ],
+  "sports-cycling-best-general|2026-12-13": [ [], [], [ "G4sc734WLmc"], [ "1SqZRrPVRnE", "s:JoVEy5yS_TI", "s:dhEBVnLxT4c", "s:XP_EJXc2IQA"], [], []
+ ],
+  "sports-cycling-best-general|2026-12-20": [ [], [], [ "xgCDocyKxBw", "1SqZRrPVRnE"], [ "1SqZRrPVRnE", "oz4QR5I3tLE", "Qu8BLOY12SU"], [], []
  ],
   "sports-fishing-best-general-2|2026-11-15": [ [], [], [ "ojuqjLQZBqU", "8QRBTtvfY5M", "tSK0EM1ihDc", "7kFO0RdQkKc"], [ "O42R5xqLBbw", "OW6N23HBVc8", "U47tisBGVQI"], [], []
  ],
@@ -191,6 +335,30 @@
   "sports-fishing-best-general-5|2026-12-13": [ [], [], [], [], [], []
  ],
   "sports-fishing-best-general-5|2026-12-20": [ [], [], [ "xGNPrvbz8qw", "-ZC8HR7_NHI", "zp7psjwvS-g", "bEh9wKnegR8", "3nCI5tvAI_0", "SwEkHbG2YwQ", "4e9eAOMIPSY", "ntR1uZTkFHo"], [ "cTUAuCYapP8"], [], []
+ ],
+  "sports-fitness-best-general|2026-11-15": [ [], [], [ "q6DV0KFWSHw", "PyVYoLBTm7g"], [ "kGenP3JhCoE", "s:dPAMg861ks8"], [], []
+ ],
+  "sports-fitness-best-general|2026-11-22": [ [], [], [ "Sheqsk7j-_E"], [ "m-1skxS6BRs"], [], []
+ ],
+  "sports-fitness-best-general|2026-11-29": [ [], [], [ "OQ93Yr2z0lo", "q6DV0KFWSHw"], [], [], []
+ ],
+  "sports-fitness-best-general|2026-12-06": [ [], [], [ "Sheqsk7j-_E", "q6DV0KFWSHw"], [ "8U1kri6FcR4"], [], []
+ ],
+  "sports-fitness-best-general|2026-12-13": [ [], [], [ "q6DV0KFWSHw"], [ "m-1skxS6BRs", "_OdJftLSd8o", "yiYcISR2iFg", "aTKUSi0kJTE"], [], []
+ ],
+  "sports-fitness-best-general|2026-12-20": [ [], [], [ "PxuvdIcshO8", "Sheqsk7j-_E"], [], [], []
+ ],
+  "sports-running-best-general-3|2026-11-15": [ [], [], [ "uEV-fDazOYM", "s:XYiqS3J2r5c", "Kpt3KzRZgVI"], [], [], []
+ ],
+  "sports-running-best-general-3|2026-11-22": [ [], [], [ "s:QjJ8WrIyQII", "s:XYiqS3J2r5c"], [], [], []
+ ],
+  "sports-running-best-general-3|2026-11-29": [ [], [], [ "JKIb9lTdWhs"], [], [], []
+ ],
+  "sports-running-best-general-3|2026-12-06": [ [], [], [ "Kpt3KzRZgVI", "s:QjJ8WrIyQII"], [ "o3Qekvb6ovo"], [], []
+ ],
+  "sports-running-best-general-3|2026-12-13": [ [], [], [ "qdAo9_k_mUQ"], [ "TI-kdYD6Pz0", "NKLMDMp8wPk"], [], []
+ ],
+  "sports-running-best-general-3|2026-12-20": [ [], [], [ "jymoHywt0XQ", "Kpt3KzRZgVI"], [ "AqI6lnqPeD0"], [], []
  ],
   "telecom-best-general-4|2026-11-15": [ [], [], [], [], [], []
  ],
@@ -371,6 +539,146 @@
   "t6hOGw7AdQo": "인기좋고 잘팔리는 붕어 낚시대 추천 TOP7  (가격,후기,비교)",
   "EFQszpOdnyY": "가성비 좋은 붕어낚시대 추천 Best7!! (가격 비교 가성비 순위)",
   "FDnvutPSZPg": "민물낚싯대 추천! 2025년 제발 아무거나 사지마세요! 역대급 가성비 최신 인기제품Best10",
-  "ph9Iwg7gbJQ": "인기많은 꿀템! 붕어 낚시대 추천 TOP5 (가격,평점,비교)"
+  "ph9Iwg7gbJQ": "인기많은 꿀템! 붕어 낚시대 추천 TOP5 (가격,평점,비교)",
+  "2LVp_RUA_gM": "DJI 오즈모 액션 5 프로 여러 기능 살펴보기! 스포츠액션캠",
+  "RmREeZmuv9s": "2026 카메라 대전 시작… 액션캠 vs 짐벌캠, DJI와 인스타360 끝장 비교 (오즈모 포켓 ...",
+  "FcGmX_t_MP4": "\"액션캠“ DJI vs 인스타360, 지금은 이렇게 고르세요 (액션캠/짐벌캠/360)",
+  "gUwJNtr6RDI": "Insta360 Ace Pro 2 vs DJI Action 5 Pro vs GoPro Hero 13 The BEST Action Camera ...",
+  "vQwOsLcDY1M": "2025 최고의 액션캠은?! (액션캠 구매가이드, 액션캠 추천 BEST5)",
+  "dMrdsCFlo-4": "DJI Action 5 Pro vs GoPro Hero 13 vs Insta360 Ace Pro 2: Which is the best Action Camera?",
+  "huqiWmua-Fo": "Action 5 Pro vs. Osmo Action 6 | Real-world field test, not just specs",
+  "F1OwhtjaPVI": "GoPro HERO13 vs DJI Osmo Action 5 vs Insta360 Ace Pro2",
+  "IvILnOtDqnM": "Insta360 Ace Pro 2 vs GoPro Hero 13 vs DJI Action 5 Pro",
+  "AWF0hcDTx80": "GoPro 13 vs DJI Action 5 Pro vs Insta360 Ace Pro 2",
+  "OCmf3ImK6b4": "최신 펌웨어로 비교한 액션캠 3종 비교! 일상 사용으로는 무엇이 좋을까 ...",
+  "jPf0CtMRWg0": "2026 액션캠, 브이로그캠 뭐사지?",
+  "cS_Lka7ktmk": "Top 4 Vlog Camera Recommendations",
+  "z-P2H_TiiyY": "2026 Action Cam & Gimbal Cam Top 4! Everything You Need to Know (Osmo Action 6/Pocket 3/Ace Pro 2...",
+  "8AosiOaCx3I": "❤️버티컬마우스 추천, 손목 통증 안녕! 인체공학 끝판왕 ...",
+  "FpQroE5OB9s": "Must-Have Vertical Mouse Recommendations for Wrist Pain! My Honest Review of 3 Mice I Bought Myse...",
+  "lnGo4Lw6_ec": "버티컬 마우스, 이거 하나로 끝냅니다. 인기 제품 16개 압축리뷰",
+  "nVDeTDnZWCQ": "입문용 미러리스 카메라 3종 추천",
+  "7_rae5no0vI": "Hybrid Mirrorless Camera Recommendations",
+  "nDCTfdLSVJ0": "Best Cameras for Photography by Price Range (Ver.2026)",
+  "RSM8O6njkVs": "용산디지털카메라 #미러리스추천 #캠코더추천#무대영상촬영 #브이로그카메라 #카메라리뷰 #캐논 #소니 #니콘 #후지필름 #파나소닉",
+  "HugExhiLOnM": "Top 5 Entry-Level Cameras for 2026",
+  "gzCm01dJ34o": "So, which entry-level drone should you buy? Answering every beginner's \"desperate\" questions! | D...",
+  "trHz2JQRE5A": "입문용 드론 초보 추천! DJI Neo(네오) 💨 | 4개월 사용 장점단점 후기",
+  "APzUkqrp1w4": "DJI 네오 Neo 드론 장단점 리뷰! 초기세팅부터 활용법! 꼭보세요!",
+  "0gPTkw6RFAc": "입문용 드론 선택 고민해결!! Potensic ATOM2!! 구성알차고, 꿀기능 까지!!",
+  "yl2j8sz7xB0": "2026 Drone Buying Guide! Don't Waste Your Money on the Wrong One!",
+  "FHog_FDpN4o": "[DJI] 2025 드론 입문 가이드 / 입문형 드론은 이걸 구매하세요!!",
+  "iOkKbvHZjeU": "Here are some great tents for camping: Nordisk/Naturehike/Kolon, etc.",
+  "SEe2acC_9D4": "가장 인기있는 패스트캠프원터치텐트 추천 판매순위 TOP10 가성비 평점 후기 비교",
+  "JIUhxT5ogPA": "1인용텐트 추천 판매순위 Top10 || 가격 평점 후기 비교",
+  "23KsKcamSBc": "6인용텐트 추천 판매순위 Top10 || 가격 평점 후기 비교",
+  "hT0Q7TU-Gqc": "3 Tents That Survived My 100+ Field Tests! , Tent Encyclopedia",
+  "OBzfcifojtM": "한번 앉으면 다른 경량체어 못씁니다!｜작고 가볍고 편한 마운트리버 엑스체어 라운지 ...",
+  "J75UovBkHkI": "Comparing 20 Camping Chairs: The Top 5 for Men vs. Women, Based on Firsthand ...",
+  "tzFOxZbFBiA": "A Huge New Camping Chair Hit!?! | Weighs 500g | Lighter than Helinox?!",
+  "aYjyxSP52Ds": "A Camping Chair That Reclines 20 Degrees Hands-Free—Is It Actually Comfortable? | Salvan Luna Lig...",
+  "wFwX7Z2wNs0": "캠핑의자 종류가 정말 많은데 평생 딱 하나만 쓸 수 있다면 ? 이 의자로 하겠습니다. 많은 캠퍼들이 사용하는 이유가 있다 ! 마운트리버 투스텝 와이드 체어 트래블체어",
+  "BLkGsyk4XY4": "내돈내산 실사용 후기! 이거 꼭 보고 사세요! 동계캠핑 필수품!! 팬히터와 심지난로 장점, 단점 다 말해드릴게요",
+  "5ZoHijXiO40": "토요토미 ”반사식 난로“ 총정리 해드립니다! 이동링, 유리관보호대 꿀팁~이건 몰랐쥬?",
+  "k5NEudgyG6U": "캠핑난로! 접었다 폈다! 파세코난로 캠프25s 정비하다 사용방법과 리뷰, 심지 교체주기 ...",
+  "CVZgE1E3E5s": "파세코캠프25S/PASECO/캠핑난로/동계캠핑/난로추천/심지식등유난로/등유난로/간절기난로 극동계캠핑/거실형텐트난로/겨울캠핑난로 최강난로/파세코",
+  "V1G2Nq5TN0I": "I'll tell you all about choosing a winter stove at once, the end of camping stoves!",
+  "84Tjkpg2UDo": "The Ultimate Guide to Choosing a Winter Camping Heater",
+  "RCyClpTAoO8": "신일 \"팬히터\" 사용법 & 후기",
+  "X_EPmnCjBcw": "동계 캠핑 가기 전 난로는 이렇게 준비하세요 | 파세코 CAMP 25S, 신일 팬히터, 토요토미 ...",
+  "b7GfwXfbLjg": "파세코 대신 알파카 등유난로★태서전기 TS-77A★알파카 난로 사용법 ...",
+  "4BMPOLuJ4jc": "긴급 입고! 자이언트 입문용 로드자전거 컨텐드 3 - 유니콘 화이트로 더욱 멋진 색상",
+  "cHSA8RwvGVA": "Triban RC 120 | Review | 2022",
+  "JoVEy5yS_TI": "입문용 로드자전거 추천! / 메리다 스컬트라 100",
+  "ECVmuF87E1c": "34만원짜리 입문용 로드? 데카트론 '갓성비' 꿀템들 리뷰",
+  "jwgUSyFCYuw": "자이언트자전거 입문용 로드싸이클 컨텐드 3 2025년",
+  "1SqZRrPVRnE": "나는 쪼금더 쓰겠다! 100~250만원 입문급 로드 추천 top7 2026",
+  "dhEBVnLxT4c": "가성비 입문로드 자전거 추천",
+  "XP_EJXc2IQA": "Best Beginner Road Bike Recommendations!",
+  "oz4QR5I3tLE": "입문급 로드자전거 시작할때 이게 “ 핵심”입니다. 이걸 모르면 돈 날립니다 / ...",
+  "Qu8BLOY12SU": "Top 5 Recommended Entry-Level Road Bikes in the 500000 to 1000000 Won Price Range. These are r...",
+  "OXUNuAroDR8": "초보러너, 러닝 입문자들 신발, 러닝화 뭐가 좋을까?",
+  "_GvK-WQ7Q7g": "전세계 러너들이 선택한 입문용 러닝화 베스트 3 #러닝초보 ...",
+  "0zl9rNZwES0": "(No Ads) I Tried on and Compared Entry-Level Running Shoes from Each Brand to ...",
+  "k7OHuS24_lY": "초보자들이 꼭 신어야 하는 러닝화는? #shorts",
+  "ZvcUqIn8Xy4": "2026 Beginner Running Shoe Recommendations!",
+  "JykcIC88wIQ": "24년 입문자가 꼭 사야되는 러닝화? 딱 하나 정해드림 (광고아님)",
+  "jVpveKN8sLQ": "2026년 최고의 조깅화. 사실 천천히 뛰는 모든 분들을 위한 러닝화 추천입니다.",
+  "D4IJ4osuHG4": "Top 8 Best-Value Running Shoes You Can't Go Wrong With",
+  "hRRnqqrAAEw": "2026 초보러너 러닝화 TOP5 추천(광고x) #안정화 #러닝화추천 #러닝화고르는법",
+  "o3Qekvb6ovo": "[Sneaker Review] New Balance 1080 v15 Premium Review: Comfortable daily running shoes?! This is it!!",
+  "TI-kdYD6Pz0": "The Best All-Round Running Shoe of 2025 - HOKA Clifton 10 Review",
+  "NKLMDMp8wPk": "정형외과 전문의가 러닝화 고를 때 가장 먼저 확인하는 것 (박은수 원장 1부)",
+  "AqI6lnqPeD0": "Highly Recommended Cushioned Running Shoes for Beginners and Overweight Runners: Watch Until the ...",
+  "kGenP3JhCoE": "❤️추천 런닝머신 🏃‍♀️집에서도 건강하게! 접이식 런닝머신으로 언제든지 활기찬 하루를 ...",
+  "dPAMg861ks8": "❤️추천 런닝머신 🏃‍♀️집에서도 건강하게! 접이식 런닝머신으로 쉽고 편하게 운동하세요! 💪",
+  "m-1skxS6BRs": "집에서 편하게 TV 보면서 운동가능한 킹스미스 워킹패드 Z1F",
+  "8U1kri6FcR4": "I've ditched my treadmill... A recommended home treadmill you can store upright #treadmillrecomme...",
+  "_OdJftLSd8o": "Kingsmith X21: A Realistic Review of the Foldable Home Treadmill vs. the Gym",
+  "yiYcISR2iFg": "Home Treadmill Recommendation! The Near-Perfect Melkin RX8 (200% Effective for Hill Walking Diet)...",
+  "aTKUSi0kJTE": "\"Is the noise between floors okay?\" Review of the Kingsmith X21, a foldable treadmill",
+  "hHNkrn0A9LA": "1인가구 자취방 음식물처리기추천 🍙 아이닉 음식물처리기, 자취생 브이로그, 자취꿀템 ...",
+  "4N41IXkw6fM": "\"그냥 이거 사세요!\" 2025 가성비 음식물 처리기 추천 Best3🔥 건조분쇄｜미생물",
+  "UI-QpdTZ_uU": "음식물처리기 서열 딱 정리해 드립니다.(스마트카라, 쿠쿠, 퓨리얼, 미닉스, 오쿠)",
+  "Arhf9GbXXTU": "2027 음식물처리기 추천 5종｜우리 집에 맞는 방식 찾기",
+  "J5WlCSACKb4": "손목 안 아픈 가벼운 청소기 그냥 이거 사라!(25년ver.) l 내돈내산",
+  "Z_5OM-tMuWw": "무선청소기, 흡입력만 보고 사면 무조건 후회합니다ㅣ가격대별 추천 TOP 5",
+  "iTgVvu7RKmg": "여성 선크림1위 TOP10! 백탁없이 톤업까지 챙기는 인생템 공개 (2026년)",
+  "SA2uZ98OX8U": "광고 톤업선크림 7종 비교 파데프리 가능템? 화잘먹 1등은?",
+  "mIjvbAgyYt4": "톤업 선크림? 그냥 이거 사세요... 겁나 현실적인😲톤업 선크림 8개 날것의 리뷰..🔥",
+  "q0IlVaH9jzg": "Perfect for Foundation-Free Makeup! 4 Best Tone-Up Sunscreens 🔆 (ft. Recommendations for Dry to O...",
+  "tGazrRtFuss": "Tone-Up Sunscreen Recommendation | 10% Glacier Water, 1% Panthenol, and 10 Types of Hyaluronic Ac...",
+  "ItUQ4bqNTEQ": "A Hydrating Formula with a Bright Cool Tone-up and Refreshing .. ...",
+  "h3vCDyC8MUw": "Correcting Yellow Undertones vs. Natural Tone-Up? Comparing d' ...",
+  "cda7fZ_Rj2I": "2026 액션캠 BEST5 제발 여러분께 맞는 걸로 사세요! | 여행용, 브이로그, 스포츠, 야간, 올라운드",
+  "EQ5ZG76KoRo": "2026 액션캠 추천 TOP 3 | 호구 안 당하는 구매가이드 & 가성비 끝판왕 총정리",
+  "QsgOTCxH-yU": "Best Action Cameras 2026: Pick Your Angle Now or Later?",
+  "ElBj2B7_gRg": "Best Action Cameras for Vlogging 2026: Need Slow Motion?",
+  "kPgM1BLQj0I": "2026 버티컬 마우스 추천 TOP 3 | 호구 안 당하는 구매가이드 & 가성비 끝판왕 총정리",
+  "rIhlIJ551qI": "2026 버티컬 마우스 추천 5 | 손목보다 손 크기가 먼저입니다 | 지클릭커·아이리버·로지텍",
+  "TD9VxrRYacE": "버티컬 마우스 추천 손목 아픈 분 이 영상 하나로 끝 | 1만 원대부터 로지텍 리프트 · MX 버티컬까지 인기 6종 압축 정리",
+  "dARoT8gojv4": "돈 아끼는 무선 버티컬 마우스 종결 리스트! 가성비 끝판왕부터 무선 인기템까지",
+  "lnVByawxHBA": "100만원대 입문용 미러리스 카메라 추천!",
+  "b_T_QqxltBY": "2026 가격대별 카메라 미러리스 추천",
+  "jxMOKIZ7i5Y": "입문용 미러리스 추천 2026 | 디자인부터 영상, 풀프레임까지",
+  "K2VWMPQD2Lc": "2026 입문용 드론 추천 TOP 3 | 호구 안 당하는 구매가이드 & 가성비 끝판왕 총정리",
+  "Y5ExXXl3svc": "\"이걸 아직도 고민하세요?\" 가성비 3대장 vs 끝판왕 3대장 계급도 정리",
+  "SE_1P_v6ArQ": "가성비 입문용 드론 추천 TOP 5 (Potensic, SYMA, DJI 등)",
+  "q4alChYoyQQ": "입문용드론 추천 Best10 2025년 지금 당장 구매하세요! 초특가 가성비 최신 인기상품",
+  "UrOVPLX6VMs": "캠핑 브랜드 BEST 12 총정리｜브랜드 특징·대표 제품·초보자 선택 가이드",
+  "SrgpyGS3IKI": "초경량 캠핑의자 2개 TOP10! 가성비 끝판왕 랭킹 대공개 (2026년)",
+  "dNUN7p4N4e4": "쿨맨 초경량 캠핑의자 TOP10! 백패킹 필수템 완벽 정리 (2026년)",
+  "zQ1edM-PxfA": "헬리녹스 그라운드 체어 LT 그레이｜백패킹 의자 추천  #캠핑샵 #helinox #헬리녹스그라운드체어LT #그라운드체어LT #백패킹의자",
+  "A-fmcfibsks": "캠핑 난로 추천 TOP10! 겨울 캠핑 전 이 순위 안 보면 후회해요 (2026년)",
+  "wPjT_10u1wc": "2026 등유난로 추천 TOP3｜텐트엔 큰 난로가 더 따뜻할까?",
+  "Ymz5SENhMd0": "최신 캠핑 심지난로 비교&추천! 무슨난로를 사야할지 8분만에 정리해 드릴께요! 파세코 캠프10,25S,27,29 /알파카 ts-77,ts-460/토요토미 레인보우토요토미옴니230",
+  "DeijSDa0-pg": "[캠핑탐구생활] 계절별 캠핑난로 추천 이걸로 종결! /동계캠핑/팬히터/등유난로/반사식난로",
+  "MoEUfJ2EajQ": "알파카 vs 젠텍 vs 신일 vs 토요토미 vs 파세코! 반사식 난로 비교",
+  "ga7f3FJG7rw": "입문용으로 가장 적당한 70만원이하 로드자전거 총정리 - 2026년 버전",
+  "xgCDocyKxBw": "로드바이크 가격대별 종결 추천: 100만 원 입문부터 2000만 원 기함까지",
+  "G4sc734WLmc": "예산이 100만원 이하인데 뭘 사야할지 모르겠다면/2026 입문 로드자전거 100만원이하  TOP5 |",
+  "-mTeA65brWk": "안정화vs쿠션화 나에게 맞는 러닝화 추천!",
+  "JIsl0Nxbifc": "2026년 러닝화 추천 초보러너 입문용 러닝화 구매 가이드",
+  "uEV-fDazOYM": "2026 런닝화 추천 TOP 3 | 호구 안 당하는 구매가이드 & 가성비 끝판왕 총정리",
+  "XYiqS3J2r5c": "무릎 아플 때 아무거나 신지마세요 #러닝화 #러닝화추천 #쿠셔닝화 #가성비러닝화 #러닝입문 #러닝",
+  "Kpt3KzRZgVI": "나에게 맞는 맥스쿠션화 top5",
+  "QjJ8WrIyQII": "러닝 하고 싶어지는 인생 러닝화 추천 #쿠션러닝화 #안정화 #무릎통증완화 #입문용러닝화",
+  "JKIb9lTdWhs": "(2부) 좋은 러닝화? 솔직하게 말할게요 (윈윈정형외과 박은수 원장)",
+  "qdAo9_k_mUQ": "2026 실패없는 러닝화 TOP10(안정화, 쿠션화, 데일리러닝)",
+  "jymoHywt0XQ": "맥스쿠션화 3대장 비교 (45mm이상)",
+  "q6DV0KFWSHw": "집에서 10kg 감량! 층간소음 없는 최고의 가정용 런닝머신 TOP 5",
+  "PyVYoLBTm7g": "가정용 런닝머신 추천 순위 TOP5 +구매가이드 [2023년]",
+  "Sheqsk7j-_E": "2026 가정용 런닝머신 추천 TOP3｜워킹패드로 충분할까? 조깅·경사까지 비교",
+  "OQ93Yr2z0lo": "러닝머신 추천! 2026년 리뷰좋고 인기많은 역대급 가성비 최신 인기제품TOP10",
+  "PxuvdIcshO8": "2026 런닝머신 추천 TOP5｜\"접이식 5대, 진짜 틈새에 들어갈까?\" 25만~84만 수납·소음·벨트 비교｜가정용 런닝머신 추천｜스포틀러｜엑사이더｜멜킨｜킹스미스",
+  "XIaq6x6_D4I": "2026 음식물처리기 추천 BEST5, 건조분쇄부터 미생물까지 이거 모르고 사면 후회합니다",
+  "DCy81psCYAI": "20만원대 1인용 미니 음식물처리기?! 작다고 봐주지 않겠습니다. 미닉스 더플렌더 미니 리뷰.",
+  "8aj8cETZc7o": "2026 음식물처리기 추천 5 | 본체값보다 유지비 | 리쿡·미닉스 플렌더·쿠쿠 에코웨일",
+  "ifNYelxy9j8": "2026 음식물처리기 추천 5종 | 음식물처리기 뭘 사야 할까? | 니코·미닉스·스마트카라·쿠쿠 비교",
+  "F7TOPrmp3N8": "2026 음식물처리기 추천 TOP3｜우리 집 음식물 양엔 몇 리터가 맞을까?",
+  "Y_kijwDJp7I": "2026 무선청소기 추천 TOP6 🔥 가성비부터 삼성·LG 끝판왕까지 총정리",
+  "GeDyRDzmwzI": "2026 무선청소기 추천 TOP5｜삼성·LG·다이슨, 흡입력만 보고 사면 후회합니다",
+  "WJwVa1yLyaQ": "2026 무선청소기 추천 TOP5｜흡입력만 보고 사면 후회하는 이유, 무게부터 먼지 비움까지",
+  "xxK_AX2yN0A": "올리브영에서 톤업 선크림 이거 사면 됩니다. 백탁 없고 내 피부 같은 톤업 선크림 1등 뽑기 | 오늘도 찬스 EP056"
  }
 }
