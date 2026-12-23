@@ -1,6 +1,6 @@
 // 카메라 화면 위에 AI 여섯을 세우고 같이 찍는다. 찍은 것은 이 기기 밖으로 나가지 않는다.
 // 순서: 카메라를 켜기 전 안내 → 연습(녹화 전) → 셋 둘 하나 → 녹화 → 다듬기 → 결과.
-import type { Side } from "./beats.ts";
+import { POP, type Side } from "./beats.ts";
 import { notice } from "./notice.ts";
 import { paint } from "./paint.ts";
 import { mix, SR } from "./sound.ts";
@@ -29,7 +29,8 @@ async function tidyUp(raw: Blob, step: (k: number) => void): Promise<Blob> {
 
 /** 촬영 창을 연다. 창이 준비되면 돌아온다. alone은 카메라를 못 쓸 때 영상만 받겠다고 고르면 부른다 */
 export async function open(box: HTMLDialogElement, file: string, make: (side: Side) => Show, hand: (f: File) => Promise<string>, copy: () => Promise<string>, watch: (url: string) => string | null, alone: () => void = () => {}): Promise<void> {
-  let side: Side = "me", at = 0, began = performance.now(), lift = 0, live = true, rec: MediaRecorder | null = null, start = 0, cam: MediaStream | null = null, cost = 0, tick = 0, swapping = false, tapped = false;
+  let side: Side = "me", at = 0, began = performance.now(), lift = 0, live = true, rec: MediaRecorder | null = null, start = 0, cam: MediaStream | null = null, cost = 0, tick = 0, swapping = false, tapped = false, early = false, popped = -1;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let S = make(side), list = S.list;
   const video = el("video", { muted: true, playsInline: true }), cv = el("canvas", { width: W, height: H }), g = cv.getContext("2d", { alpha: false })!, over = el("canvas", { width: W, height: H }), og = over.getContext("2d")!;
   const time = el("span", { className: "time", textContent: "연습 중, 아직 녹화 전" }), dots = el("ol", { className: "dots" }), guide = el("div", { className: "guide", hidden: true }, el("span", { textContent: "얼굴은 여기" }));
@@ -37,7 +38,7 @@ export async function open(box: HTMLDialogElement, file: string, make: (side: Si
   const out = el("button", { type: "button", className: "side", textContent: "나가기" }), shot = el("button", { type: "button", className: "rec", disabled: true }), flip = el("button", { type: "button", className: "side", textContent: "뒤 카메라" });
   shot.setAttribute("aria-label", "녹화 시작"); cv.setAttribute("aria-label", "누르면 다음 줄로 넘어갑니다"); cv.tabIndex = 0; dots.setAttribute("aria-hidden", "true"); msg.setAttribute("role", "alert");
   const begin = el("button", { type: "button", className: "go", textContent: "카메라 켜기" });
-  const intro = el("div", { className: "intro" }, el("h2", { textContent: "카메라를 켤게요" }), el("ul", {}, el("li", { textContent: "여섯이 내 얼굴 아래에 서서 팻말을 듭니다" }), el("li", { textContent: "화면을 누를 때마다 대본이 한 줄씩 넘어가요" }), el("li", { textContent: "찍은 영상은 이 기기를 떠나지 않아요" })), begin);
+  const intro = el("div", { className: "intro" }, el("h2", { textContent: "카메라를 켤게요" }), el("ul", {}, el("li", { textContent: "여섯이 내 얼굴 아래에 서서 팻말을 듭니다" }), el("li", { textContent: "화면을 누를 때마다 대본이 한 줄씩 넘어가요" }), el("li", { textContent: "찍은 영상은 이 기기를 떠나지 않아요" })), begin, el("button", { type: "button", className: "plain", textContent: "개인정보: 이 기기에 남는 것", onclick: () => (document.getElementById("privacy") as HTMLDialogElement | null)?.showModal() }));
   const frame = el("div", { className: "frame pre" }, cv, el("div", { className: "hud" }, time, dots), guide, msg, el("div", { className: "tele" }, hint, cue, next), intro);
   box.onclose = null; box.replaceChildren(frame, el("div", { className: "ctl" }, out, shot, flip)); box.className = "duet"; box.showModal();
 
@@ -50,12 +51,15 @@ export async function open(box: HTMLDialogElement, file: string, make: (side: Si
     if (dots.children.length !== list.length) dots.replaceChildren(...list.map(() => el("li")));
     [...dots.children].forEach((d, i) => (d.className = i < at ? "done" : i === at ? "on" : ""));
   };
-  const go = (n: number) => { at = n; began = performance.now(); show(); sound(); };
+  const go = (n: number) => { at = n; began = performance.now(); early = false; popped = -1; show(); sound(); };
+  const advance = () => { if (at < list.length - 1) go(at + 1); else if (rec) stop(); else go(0); };
   const tap = () => {
-    const u = (performance.now() - began) / 1000;
-    if (u < S.hold(at)) return; // 팻말이 다 나올 때까지 기다린다
+    const left = S.hold(at) - (performance.now() - began) / 1000;
     if (!tapped) { tapped = true; hint.hidden = true; }
-    if (at < list.length - 1) go(at + 1); else if (rec) stop(); else go(0);
+    if (left > 0) { // 팻말이 다 나오기 전이다. 눌린 것은 알리고, 거의 다 나왔으면 기억했다가 바로 넘긴다
+      if (left <= 0.6) early = true; next.textContent = "팻말이 다 올라오면 넘어갑니다"; if (!still) dots.animate([{ scale: "1" }, { scale: "1.18" }, { scale: "1" }], { duration: 220 }); return;
+    }
+    advance();
   };
   // 누르면 다음 줄, 위아래로 끌면 여섯을 옮긴다
   let from: { y: number; lift: number; far: boolean } | null = null;
@@ -70,7 +74,11 @@ export async function open(box: HTMLDialogElement, file: string, make: (side: Si
     // 캐릭터는 느린 휴대폰에서 두세 번에 한 번만 새로 그린다. 카메라 화면은 늘 제 빠르기로 간다
     if (tick++ % (cost > 30 ? 4 : cost > 18 ? 3 : cost > 10 ? 2 : 1) === 0) { if (cost > 22 && over.width === W) { over.width = 540; over.height = 960; } og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, over.width, over.height); paint(og, S.frame(at, (now - began) / 1000, now / 1000, side, lift)); cost += (performance.now() - now - cost) * 0.1; }
     g.drawImage(over, 0, 0, W, H);
-    if (rec && start) { const s = Math.floor((now - start) / 1000); time.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; if (s >= LONGEST) stop(); }
+    const u = (now - began) / 1000;
+    if (early && u >= S.hold(at)) advance(); // 조금 이르게 누른 것을 지금 넘긴다
+    // 팻말이 하나 올라올 때마다 화면이 살짝 끄덕인다. 화면에만 보이고 녹화되는 그림은 그대로다
+    if (list[at].kind === "reveal" && !still) { const k = Math.min(5, Math.floor((u - POP(0)) / (POP(1) - POP(0)))); if (u >= POP(0) && k > popped) { popped = k; cv.animate([{ translate: "0 0" }, { translate: "0 4px" }, { translate: "0 0" }], { duration: 160, easing: "ease-out" }); } }
+    if (rec && start) { const s = Math.floor((now - start) / 1000); time.textContent = `${s >= LONGEST - 10 ? "곧 끝나요 " : ""}${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; if (s >= LONGEST) stop(); }
   };
   const timer = setInterval(draw, 1000 / 30);
   const off = () => cam?.getTracks().forEach((x) => x.stop());

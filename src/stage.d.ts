@@ -3,7 +3,7 @@ export function init(plan: Plan): Promise<void>;
 export function frame(t: number): string;
 export function overflowed(): string[];
 export function portrait(i: number, look?: [number, number], mood?: string, shut?: boolean): string;
-export type Actor = { x: number; y: number; s: number; look: [number, number]; mood: string; pop: number; names: string[]; more: number; tone: string; old: boolean | string; empty: boolean; hop: number; name: string; lit: boolean; t: number };
+export type Actor = { x: number; y: number; s: number; look: [number, number]; mood: string; pop: number; names: string[]; more: number; tone: string; old: boolean | string; empty: boolean; hop: number; name: string; lit: boolean; t: number; squash?: number };
 export function actor(i: number, a: Actor): string;
 export function words(s: string, y: number, o?: { size?: number; fill?: string; edge?: string; max?: number; tag?: string; bg?: string; k?: number }): string;
 export function myBoard(name: string, y: number, k: number, t: number): string;

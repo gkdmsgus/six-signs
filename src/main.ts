@@ -7,7 +7,7 @@ import { notice } from "./notice.ts";
 import { judge, lapsed, type History, type Judged, type Vow } from "./oracle.ts";
 import { first, second } from "./scene.ts";
 import { cited, lead, tally, videoId, type Videos } from "./videos.ts";
-import { answers, bets, headline, lineup, render, shown, spot, trial, type Room } from "./view.ts";
+import { answers, bets, brief, headline, lineup, render, shown, spot, trial, type Room } from "./view.ts";
 import { AIS, ask, day, facts, hook, josa, post, vow, type Topic } from "./story.ts";
 import "./style.css";
 
@@ -73,7 +73,7 @@ function pick(t: Topic, push = true) {
   for (const a of document.querySelectorAll<HTMLElement>("#topics a, #sheet .go")) if (a.dataset.slug === t.slug) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
   $("topics").querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
   $("studio").querySelector("h1")!.innerHTML = headline(t.label); stage.setAttribute("aria-label", `${t.label} 영상 미리 보기`);
-  mine.placeholder = `예: ${facts(t).groups[0][0]}`; $("hook").textContent = hook(facts(t), t.label); $("said").innerHTML = answers(t); $("shown").innerHTML = shown(videos, t); $("spot").innerHTML = spot(videos, t); $("betting").innerHTML = bets(past, t); $("try").innerHTML = trial(t); drawVow(); drawPart(); $("from").querySelector("a")!.href = ask(t);
+  mine.placeholder = `예: ${facts(t).groups[0][0]}`; $("hook").textContent = hook(facts(t), t.label); $("said").innerHTML = answers(t); $("shown").innerHTML = shown(videos, t); $("spot").innerHTML = spot(videos, t); $("find").innerHTML = brief(videos, t); $("betting").innerHTML = bets(past, t); $("try").innerHTML = trial(t); drawVow(); drawPart(); $("from").querySelector("a")!.href = ask(t);
   Object.assign($<HTMLAnchorElement>("to-vow"), { href: `${BASE}t/${t.slug}/`, textContent: `${t.label} 예언 걸러 가기` });
   if (push) history.pushState(null, "", `${BASE}t/${t.slug}/`); if (room === "studio") document.title = TITLE.studio(); void build();
 }
@@ -92,6 +92,10 @@ addEventListener("popstate", () => { const r = roomOf(); if (r === "studio") { c
   $("more").onclick = () => { sheet.showModal(); sheet.querySelector("[aria-current]")?.scrollIntoView({ block: "center" }); };
   $("sheet-x").onclick = () => sheet.close(); sheet.onclick = (e) => { if (e.target === sheet) sheet.close(); }; // 바깥을 누르면 닫는다
   sheet.querySelector(`[data-slug="${topic.slug}"]`)?.setAttribute("aria-current", "true");
+}
+{ // 개인정보: 이 기기에 남는 것을 보여 주고, 한 번에 지운다
+  const box = $<HTMLDialogElement>("privacy"); $("privacy-open").onclick = () => { $("wipe-note").textContent = ""; box.showModal(); }; $("privacy-x").onclick = () => box.close(); box.onclick = (e) => { if (e.target === box) box.close(); };
+  $("wipe").onclick = () => { for (const k of ["vows", "tracks", "done"]) localStorage.removeItem(k); part = null; drawPart(); drawVow(); drawRecord(); drawTracks(); mark(); $("banner").hidden = true; $("wipe-note").textContent = "예언, 지켜보던 영상, 저장 표시를 모두 지웠습니다."; if (!busy) void build(); };
 }
 let wait = 0; mine.oninput = () => { voices = null; voice(); clearTimeout(wait); wait = window.setTimeout(() => void build("end"), 350); };
 
@@ -124,7 +128,7 @@ const button = (text: string, go: () => void, cls = "") => Object.assign(documen
 function drawVow() {
   const pick = mineFor(topic), n = $("vow-note"); press($("betting"), pick);
   if (pick === null) { n.textContent = "고르면 마지막 장면에 들어가요."; return; }
-  n.replaceChildren(`적어 뒀습니다. ${vow(pick)} `, button("확인하는 날 달력에 넣기", () => { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([ics(topic.week, `${location.origin}${BASE}`, upcoming(topic.week, new Date()), `예언 확인: ${topic.label}`)], { type: "text/calendar" })), download: "oracle.ics" }); a.click(); }, "plain"));
+  n.replaceChildren(`적어 뒀습니다. ${vow(pick)} `, button("예언 지우기", () => $("betting").querySelector<HTMLElement>("[aria-pressed=true]")?.click(), "plain"), button("확인하는 날 달력에 넣기", () => { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([ics(topic.week, `${location.origin}${BASE}`, upcoming(topic.week, new Date()), `예언 확인: ${topic.label}`)], { type: "text/calendar" })), download: "oracle.ics" }); a.click(); }, "plain"));
 }
 $("betting").onclick = (e) => {
   const b = (e.target as Element).closest<HTMLElement>("[data-pick]"); if (!b || busy) return; const pick = Number(b.dataset.pick), rest = vows().filter((v) => v.slug !== topic.slug || v.week !== topic.week);

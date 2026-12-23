@@ -31,9 +31,9 @@ export function first(t: Topic, mine: string, side: Side, pick: number | null, l
       const b = list[at], turn = at > rv ? 9 : at < rv ? -1 : Math.min(5, Math.floor((u - POP(0)) / (POP(1) - POP(0)))), who = at === rv && u < POP(5) + 1 ? d.order[turn] ?? -1 : -1;
       const one = (i: number) => {
         const a = d.ais[i], [x, y] = seat[i], nth = d.order.indexOf(i), since = at > rv ? 9 : at === rv ? u - POP(nth) : -1, on = who === i;
-        let look: Look = side === "me" ? [(494 - x) / 420, -0.95] : [0, -0.2], mood = "smile", hop = 0, old = false;
+        let look: Look = side === "me" ? [(494 - x) / 420, -0.95] : [0, -0.2], mood = "smile", hop = 0, old = false, squash = 0;
         const jump = (from: number, h: number) => { hop += h * ease.bump((u - from) / 0.36); };
-        if (who >= 0) { const [sx, sy] = seat[who]; look = on ? [0, -0.6] : [Math.sign(sx - x) * 0.9, sy === y ? 0 : Math.sign(sy - y) * 0.7]; if (on) { mood = a.empty ? "flat" : a.odd ? "wobble" : "talk"; jump(POP(nth), a.empty ? 0 : 36); } else if (since > 0) mood = a.empty ? "flat" : "smile"; else if (d.ais[who].odd) mood = "o"; }
+        if (who >= 0) { const [sx, sy] = seat[who]; look = on ? [0, -0.6] : [Math.sign(sx - x) * 0.9, sy === y ? 0 : Math.sign(sy - y) * 0.7]; if (on) { mood = a.empty ? "flat" : a.odd ? "wobble" : "talk"; jump(POP(nth), a.empty ? 0 : 36); if (!a.empty) squash = -0.14 * ease.bump((u - POP(nth)) / 0.3); } else if (since > 0) mood = a.empty ? "flat" : "smile"; else if (d.ais[who].odd) mood = "o"; }
         if (b.kind === "hook") { mood = "grin"; jump(0.1 + a.seat * 0.07, 30); }
         if (b.kind === "count") { const win = !!top && a.votes.includes(top); mood = win ? "joy" : top && !a.empty ? "wobble" : "flat"; if (win) jump(0.15 + a.seat * 0.06, 44); }
         if (b.kind === "twist") { if (a.changed) { old = u > 0.35 && u < 2.6; mood = "wobble"; look = fidget(x); jump(0.3, 18); } else mood = d.moved ? "o" : "grin"; }
@@ -42,8 +42,9 @@ export function first(t: Topic, mine: string, side: Side, pick: number | null, l
           if (pick === i) { mood = "wobble"; look = fidget(x); jump(0.3, 30); } else if (pick! >= 0) { const [px, py] = seat[pick!]; mood = "o"; look = [Math.sign(px - x) * 0.9, Math.sign(py - y) * 0.7]; } else { mood = "smile"; jump(0.2 + a.seat * 0.06, 20); }
         }
         if (b.kind === "end") { mood = "grin"; jump((u % 1.5) - a.seat * 0.09, 24); }
+        if (at === rv && !a.empty) squash += 0.13 * ease.bump((u - POP(nth) + 0.2) / 0.22); // 들기 직전에 한 번 움츠린다
         const names = old ? a.was : a.sign, big = on ? 1 + 0.16 * ease.out((u - POP(nth)) / 0.2) : 1;
-        return actor(i, { x, y: y + lift, s: G.s * big, look, mood, pop: since < 0 ? 0 : ease.back(since / 0.32), names, more: old ? a.wasMore : a.more, tone: a.tone < 0 ? GREY : d.tones[a.tone], old, empty: a.empty, hop, name: a.name, lit: on || (b.kind === "vow" && pick === i), t: now });
+        return actor(i, { x, y: y + lift, s: G.s * big, look, mood, pop: since < 0 ? 0 : ease.back(since / 0.32), names, more: old ? a.wasMore : a.more, tone: a.tone < 0 ? GREY : d.tones[a.tone], old, empty: a.empty, hop, squash, name: a.name, lit: on || (b.kind === "vow" && pick === i), t: now });
       };
       const order = [0, 1, 2, 3, 4, 5].sort((p, q) => (p === who ? 1 : q === who ? -1 : d.ais[p].seat - d.ais[q].seat)), y = G.words, k = ease.back(u / 0.16);
       let top2 = "";

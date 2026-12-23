@@ -277,11 +277,11 @@ export function portrait(i, look = [0, 0], mood = "smile", shut = false) {
 }
 const skin = (i) => ({ shade: tint(BODY[i], INK, 0.38), light: tint(BODY[i], "#ffffff", 0.55) });
 /** 카메라 화면 위에 세우는 한 명. (x, y)는 몸 가운데, s는 크기, pop은 팻말이 나온 정도 */
-export function actor(i, { x, y, s, look, mood, pop, names, more, tone, old, empty, hop, name, lit, t }) {
+export function actor(i, { x, y, s, look, mood, pop, names, more, tone, old, empty, hop, name, lit, t, squash = 0 }) {
   const c = skin(i), breath = Math.sin(t * 2.2 + i * 1.7) * 0.012, sway = mood === "wobble" ? Math.sin(t * 30 + i) * 1.4 : 0;
   let open = 1; if (mood !== "o") for (let n = Math.floor(t / 2.7), b = n * 2.7 + 0.6 + rnd(i, n) * 1.7; t >= b && t < b + 0.15;) { open = 1 - 0.95 * bump((t - b) / 0.15); break; }
   const p = empty ? 0 : pop, sign = p > 0 ? G(G(plate(names, more, old ? "#c9ccd6" : tone, old), 0, -58), sway, -84 - hop, p, p, (1 - cl(p)) * -12 + Math.sin(t * 2.6 + i) * 1.2) : "";
-  const body = figure(i, c, { x: sway, y: -hop, cy: 0, hop, sx: 1 - breath, sy: 1 + breath, g: look, open, m: mood, t, up: cl(p), shrug: empty ? cl(pop) : 0, wave: 0, sign });
+  const body = figure(i, c, { x: sway, y: -hop, cy: 0, hop, sx: 1 - breath + squash * 0.8, sy: 1 + breath - squash, g: look, open, m: mood, t, up: cl(p), shrug: empty ? cl(pop) : 0, wave: 0, sign });
   return G(body + pill(0, 121, name, { size: 27, bg: lit ? c.shade : "#fff", fill: lit ? "#fff" : INK, line: lit ? null : tint("#ffffff", INK, 0.16) }), x, y, s);
 }
 /** 카메라 화면 위의 자막. y는 맨 아랫줄 자리이고 위로 쌓인다 */
@@ -322,7 +322,7 @@ export function guest(t) {
     + E(-106, 64, 30, 17, "#f08f7c", ' opacity=".55"') + E(106, 64, 30, 17, "#f08f7c", ' opacity=".55"') + `<path d="M-8 44q8 9 16 0" stroke="${SKIN_D}" stroke-width="6" fill="none" stroke-linecap="round"/>`
     + E(0, 112, 30, talk, "#8f3b38") + (talk > 9 ? E(0, 112 + talk * 0.5, 16, talk * 0.34, "#ee8a86") : "");
   const body = `<path d="${HOODBACK}" fill="${HOOD_D}"/><rect x="-62" y="-150" width="124" height="290" rx="50" fill="${SKIN}" stroke="${SKIN_D}" stroke-width="6"/>` + E(0, -96, 58, 22, SKIN_D, ' opacity=".5"')
-    + `<path d="${TORSO}" fill="${HOOD}" stroke="${HOOD_D}" stroke-width="8"/><path d="M-150 76Q0 170 150 76" stroke="${HOOD_D}" stroke-width="20" fill="none" stroke-linecap="round"/><path d="M-330 330Q-372 620 -366 1000M330 330Q372 620 366 1000" stroke="${HOOD_D}" stroke-width="8" fill="none" stroke-linecap="round" opacity=".45"/>`;
+    + `<path d="${TORSO}" fill="${HOOD}" stroke="${HOOD_D}" stroke-width="8"/><path d="M-150 76Q0 170 150 76" stroke="${HOOD_D}" stroke-width="20" fill="none" stroke-linecap="round"/>`;
   // 처음 한 번 손을 흔든다. 팻말이 올라오기 전에 내린다
   const hand = hi > 0.02 ? G(`<path d="M0 0V-250" fill="none" stroke="${HOOD}" stroke-width="120" stroke-linecap="round"/><path d="M0 -250V-262" fill="none" stroke="${HOOD_D}" stroke-width="124" stroke-linecap="butt"/>` + E(0, -330, 56, 62, SKIN, ` stroke="${SKIN_D}" stroke-width="6"`) + `<path d="M-34 -372V-410M-11 -384V-428M12 -384V-426M35 -372V-408" fill="none" stroke="${SKIN}" stroke-width="22" stroke-linecap="round"/>`, 902 + d * 0.5, 1580 - hi * 430, 1, 1, -10 + 14 * Math.sin(t * 11) * hi) : "";
   return ROOM + G(body, 540 + d * 0.5, 960) + G(head, 540 + d, 700 + nod, 1, 1, tilt) + hand;

@@ -8,7 +8,7 @@ import { clean, facts, josa, post, script, shape, spice, week, vow, type Topic }
 import { notice } from "../src/notice.ts";
 import { beats, POP, same, sequel } from "../src/beats.ts";
 import { habit, judge, lapsed, moved, odds, type History } from "../src/oracle.ts";
-import { empties, finding, lineup, render, shown, spot, usable, watchers } from "../src/view.ts";
+import { brief, empties, finding, lineup, render, shown, spot, usable, watchers } from "../src/view.ts";
 import { cited, gap, gaps, lead, shelf, tally, videoId, type Videos } from "../src/videos.ts";
 
 const ids = ["openai/gpt", "anthropic/claude", "google/gemini", "serpapi/google-ai-overview", "serpapi/naver-ai-overview", "serpapi/naver-ai-mode"];
@@ -35,7 +35,7 @@ test("무음만 녹음되면 빈 소리", () => assert.equal(tidy(new Float32Arr
 test("발견 문장의 숫자가 자료와 같다", () => { const x = habit(past), seen = x.reduce((n, y) => n + y.seen, 0), ch = x.reduce((n, y) => n + y.moved, 0), h = finding(all, past); assert.ok(h.includes(`${seen}번 가운데 <b>${ch}번</b>`)); const n = ["영", "하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉", "열"].findIndex((y) => h.includes(`열에 ${y}꼴`)); assert.ok(Math.abs(n / 10 - ch / seen) <= 0.05); assert.ok(h.includes(`질문은 ${all.filter((t) => shape(facts(t)) === "all").length}개`)); });
 test("첫 HTML에 주제, 답, 출처 링크가 있다", () => { const h = render(all, null, "/", videos, past); for (const t of usable(all)) assert.ok(h.includes(`/t/${t.slug}/`)); assert.match(h, /genrank\.com\/ko-kr\/q\//); assert.ok(!/undefined|NaN/.test(h)); });
 test("달력 알림", () => { const f = ics("2026-12-20", "https://example.com/"); assert.match(f, /DTSTART:20261228T110000Z/); assert.ok(!/[^\r]\n/.test(f)); });
-test("비밀과 문구: 키도 빈말도 이모지도 없다", () => { for (const f of ["src/main.ts", "src/view.ts", "src/film.ts", "src/duet.ts", "src/beats.ts", "src/scene.ts", "src/oracle.ts", "src/story.ts", "index.html", "README.md"]) { const s = readFileSync(f, "utf8"); assert.ok(!/Bearer |한눈에|인사이트|스마트한|심사위원/.test(s), f); assert.ok(!/\p{Extended_Pictographic}/u.test(s), f); } });
+test("비밀과 문구: 키도 빈말도 이모지도 없다", () => { for (const f of ["src/main.ts", "src/view.ts", "src/film.ts", "src/duet.ts", "src/beats.ts", "src/scene.ts", "src/oracle.ts", "src/story.ts", "src/notice.ts", "src/style.css", "docs/design.md", "index.html", "README.md"]) { const s = readFileSync(f, "utf8"); assert.ok(!/Bearer |한눈에|인사이트|스마트한|심사위원/.test(s), f); assert.ok(!/\p{Extended_Pictographic}/u.test(s), f); } });
 test("유튜브 주소에서 영상 번호를 꺼내고, 아닌 주소는 거른다", () => {
   assert.deepEqual(videoId("https://www.youtube.com/shorts/EDqaV6CvNNA?feature=share"), { id: "EDqaV6CvNNA", shorts: true });
   for (const u of ["https://youtu.be/xFQQXDQxCJg?si=a", "https://www.youtube.com/watch?t=334&v=xFQQXDQxCJg", "https://m.youtube.com/watch?v=xFQQXDQxCJg&t=1"]) assert.equal(videoId(u)?.id, "xFQQXDQxCJg", u);
@@ -99,3 +99,21 @@ test("빈자리에서 찍는 영상은 빈자리 이야기로 시작하고, 수�
   for (const t of usable(all)) { const g = gap(videos, t.slug), l = lead(videos, t), first = beats(t, "", "me", null, l)[0].say; assert.equal(l !== null, g.empty, t.label); if (l) { assert.ok(l.includes(`영상 ${g.films}편, 숏츠는 0편`)); assert.equal(first, l); assert.equal(script(t, "", null, l)[0].say, l); const d = direct(t, "", null, l), p = schedule(d, d.cues.map(readTime)); assert.ok(p.dur > 20 && p.dur < 45); } }
   const v: Videos = { titles: {}, unsure: ["b"], log: { "s|2026-12-13": [[], [], ["a"], ["b"], [], []], "s|2026-12-20": [[], [], ["a"], [], [], []] } }; assert.equal(gap(v, "s").empty, false); assert.equal(gap({ ...v, unsure: [] }, "s").empty, true);
 });
+
+test("방은 셋이고 주소마다 하나만 열린다. 메뉴가 지금 방을 가리킨다", () => {
+  for (const room of ["studio", "gaps", "oracle"] as const) { const h = render(all, null, "/", videos, past, room), open = [...h.matchAll(/<div class="room[^"]*" id="(\w+)"( hidden)?>/g)].filter((m) => !m[2]).map((m) => m[1]); assert.deepEqual(open, [room]); assert.match(h, new RegExp(`data-room="${room}"[^>]*aria-current="page"`)); assert.equal(h.match(/<h1/g)!.length, 3); }
+});
+test("주제를 고르는 자리에 근거 영상과 숏츠 수가 자료대로 보인다", () => {
+  for (const t of usable(all)) { const g = gap(videos, t.slug), b = brief(videos, t); assert.equal(b.includes("숏츠 빈자리"), g.empty, t.label); if (g.films) { assert.ok(b.includes(`영상 <b>${g.films}편</b>`)); assert.ok(b.includes(`숏츠 <b>${g.shorts}편</b>`)); } }
+  const first = lineup(all, videos)[0]; assert.ok(render(all, null, "/", videos, past).includes(`<p id="find">${brief(videos, first)}</p>`));
+});
+test("주제 전체 판의 줄마다 그 질문의 GenRank 링크가 있고, 판에 측정 주가 적혀 있다", () => {
+  const h = render(all, null, "/", videos, past), menu = h.slice(h.indexOf('<ul class="menu">')); for (const t of usable(all)) assert.ok(menu.includes(`href="/t/${t.slug}/"`) && menu.includes(`href="https://www.genrank.com/ko-kr/q/${t.slug}"`), t.label);
+  assert.match(h.slice(h.indexOf('id="sheet"')), /\d+월 \d+일 주에 잰 답/);
+});
+test("개인정보: 남는 것을 적고, 기록 지우기가 그 셋을 모두 지운다", () => {
+  const h = render(all, null, "/", videos, past), m = readFileSync("src/main.ts", "utf8"); assert.match(h, /id="privacy"[\s\S]*어디로도 보내지 않고[\s\S]*id="wipe"/); assert.match(h, /id="privacy-open"/);
+  for (const k of ["vows", "tracks", "done"]) { assert.ok(m.includes(`localStorage.setItem("${k}"`), k); assert.ok(new RegExp(`for \\(const k of \\[[^\\]]*"${k}"[^\\]]*\\]\\) localStorage.removeItem`).test(m), k); }
+  assert.ok(readFileSync("src/duet.ts", "utf8").includes('getElementById("privacy")'));
+});
+test("촬영: 조금 이른 탭을 버리지 않고, 카메라가 막히면 영상만 받는 길이 있다", () => { const d = readFileSync("src/duet.ts", "utf8"); assert.match(d, /left <= 0\.6\) early = true/); assert.match(d, /early && u >= S\.hold\(at\)\) advance\(\)/); assert.match(d, /카메라 없이 영상만 받기/); assert.match(d, /prefers-reduced-motion/); });

@@ -39,14 +39,15 @@ const stand = `const c=document.createElement("canvas");c.width=720;c.height=128
 setInterval(()=>{const d=10*Math.sin(performance.now()/500);g.fillStyle="#d8cdbb";g.fillRect(0,0,720,1280);g.fillStyle="#a9c4d6";g.fillRect(40,90,210,330);g.fillStyle="#9b7d5f";g.fillRect(0,860,720,420);oval(360+d,1180,300,430,"#5a7391");g.fillStyle="#d9a784";g.fillRect(310+d,560,100,210);oval(360+d,412,150,182,"#40302a");oval(360+d,446,124,154,"#ecbf9d");for(const x of[305,415]){oval(x+d,436,11,14,"#2b1f1b")}g.strokeStyle="#9c4a42";g.lineWidth=8;g.lineCap="round";g.beginPath();g.arc(360+d,494,40,0.35,2.8);g.stroke()},33);
 navigator.mediaDevices.getUserMedia=async()=>c.captureStream(30);HTMLCanvasElement.prototype.setPointerCapture=()=>{};`;
 const tap = `{const c=document.querySelector(".frame canvas");for(const k of["pointerdown","pointerup"])c.dispatchEvent(new PointerEvent(k,{pointerId:1,clientY:300,bubbles:true}))}`;
-await size(375, 812); await send("Page.navigate", { url: URL0 }); await wait(6000); await shot("mobile-1-first");
-await run(`document.getElementById("gaps").scrollIntoView()`); await wait(400); await shot("mobile-2-gaps");
-await run(`document.querySelector('#bets [data-pick="5"]').click(); document.querySelector(".vow").scrollIntoView({block:"center"})`); await wait(500); await shot("mobile-5-oracle");
-await run(`document.querySelector('#trial [data-pick="5"]').click(); document.querySelector(".go2").click()`); await wait(4600); await run(`scrollTo(0,0)`); await wait(200); await shot("mobile-6-part2"); await run(`document.querySelector("#part button").click()`);
-await run(stand + `document.getElementById("shoot").click()`); await wait(2000); await run(`document.querySelector(".rec").click()`); await wait(3400); await run(tap + tap); await wait(7600); await shot("mobile-3-together");
-await run(`document.querySelector(".ctl button").click(); document.getElementById("track").scrollIntoView({block:"center"})`); await wait(400); await shot("mobile-4-watch");
-const wide: string[] = []; for (const w of [320, 360, 375, 390, 412, 430, 768, 1024, 1280]) { await size(w, 812); await wait(250); const s = await run(`return document.documentElement.scrollWidth`); if (s > w) wide.push(`${w}→${s}`); }
-if (wide.length) throw new Error(`옆으로 넘침: ${wide}`); console.log("폭 320~1280 아홉 가지에서 옆으로 넘치지 않음");
+const click = (sel: string) => run(`document.querySelector(${JSON.stringify(sel)}).click()`);
+await size(375, 812); await send("Page.navigate", { url: URL0 }); await wait(2500); await run("localStorage.clear()"); await send("Page.navigate", { url: URL0 }); await wait(9500); await shot("mobile-1-first");
+await click('nav [data-room="gaps"]'); await wait(500); await shot("mobile-2-gaps");
+await click('nav [data-room="studio"]'); await click('#bets [data-pick="5"]'); await run(`document.getElementById("vow").scrollIntoView()`); await wait(700); await shot("mobile-5-oracle");
+await click('#trial [data-pick="5"]'); await click(".go2"); await wait(4600); await run(`scrollTo(0,0)`); await wait(200); await shot("mobile-6-part2"); await click("#part button"); await wait(500);
+await run(stand + `document.getElementById("shoot").click()`); await wait(2000); await click(".intro .go"); await wait(1500); await click(".rec"); await wait(3600); await run(tap + tap); await wait(7600); await shot("mobile-3-together");
+for (let i = 0; i < 9 && (await run(`return !!document.querySelector(".frame canvas")`)); i++) { await run(tap); await wait(600); } await wait(5000); await shot("mobile-4-result"); await click(".got .row button:last-child");
+const wide: string[] = []; for (const w of [320, 360, 375, 390, 412, 430, 768, 1024, 1280]) { await size(w, 812); await wait(250); for (const r of ["gaps", "oracle", "studio"]) { await click(`nav [data-room="${r}"]`); await wait(320); const s = await run(`return document.documentElement.scrollWidth`); if (s > w) wide.push(`${r} ${w}→${s} ${await run(`return [...document.querySelectorAll("body *")].filter(e=>e.getBoundingClientRect().right>innerWidth+0.5&&e.getBoundingClientRect().width>0).map(e=>e.tagName+"."+e.className+"#"+e.id).slice(0,4).join(" ")`)}`); } }
+if (wide.length) throw new Error(`옆으로 넘침: ${wide}`); console.log("방 셋이 폭 320~1280 아홉 가지에서 옆으로 넘치지 않음");
 await size(1280, 860); await send("Page.navigate", { url: `${URL0}t/${rank[0]}/` }); await wait(9500); await shot("desktop");
 console.log("설명서 사진 7장");
 }
