@@ -1,0 +1,971 @@
+[
+ {
+  "slug": "restaurant-brands-best-general-3",
+  "label": "햄버거",
+  "question": "햄버거 프랜차이즈 중에 어디가 제일 맛있어?",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "In-N-Out Burger"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "버거킹"
+   ],
+   "openai/gpt-6-luna": [
+    "버거킹"
+   ],
+   "serpapi/google-ai-overview": [
+    "버거킹"
+   ],
+   "serpapi/naver-ai-mode": [],
+   "serpapi/naver-ai-overview": [
+    "버거킹"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "In-N-Out Burger"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "버거킹"
+   ],
+   "openai/gpt-6-luna": [
+    "버거킹"
+   ],
+   "serpapi/google-ai-overview": [
+    "파이브가이즈"
+   ],
+   "serpapi/naver-ai-mode": [],
+   "serpapi/naver-ai-overview": [
+    "버거킹"
+   ]
+  }
+ },
+ {
+  "slug": "restaurant-brands-best-general",
+  "label": "치킨 순위",
+  "question": "치킨 프랜차이즈 순위 알려줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "BBQ"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "BBQ"
+   ],
+   "openai/gpt-6-luna": [
+    "BBQ"
+   ],
+   "serpapi/google-ai-overview": [
+    "맘스터치",
+    "BBQ"
+   ],
+   "serpapi/naver-ai-mode": [
+    "bhc"
+   ],
+   "serpapi/naver-ai-overview": [
+    "60계치킨",
+    "BBQ"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "BBQ"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "BBQ"
+   ],
+   "openai/gpt-6-luna": [
+    "BBQ"
+   ],
+   "serpapi/google-ai-overview": [
+    "BBQ"
+   ],
+   "serpapi/naver-ai-mode": [
+    "BBQ"
+   ],
+   "serpapi/naver-ai-overview": [
+    "60계치킨",
+    "bhc",
+    "BBQ"
+   ]
+  }
+ },
+ {
+  "slug": "restaurant-brands-best-general-2",
+  "label": "피자",
+  "question": "피자 프랜차이즈 어디가 맛있어?",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "도미노피자"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "파파존스"
+   ],
+   "openai/gpt-6-luna": [
+    "도미노피자"
+   ],
+   "serpapi/google-ai-overview": [
+    "도미노피자"
+   ],
+   "serpapi/naver-ai-mode": [
+    "도미노피자"
+   ],
+   "serpapi/naver-ai-overview": [
+    "피자헛"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "청년피자"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "도미노피자"
+   ],
+   "openai/gpt-6-luna": [
+    "파파존스"
+   ],
+   "serpapi/google-ai-overview": [
+    "도미노피자"
+   ],
+   "serpapi/naver-ai-mode": [
+    "도우개러지 피자 전포점"
+   ],
+   "serpapi/naver-ai-overview": [
+    "파파존스"
+   ]
+  }
+ },
+ {
+  "slug": "restaurant-brands-best-general-4",
+  "label": "떡볶이",
+  "question": "떡볶이 프랜차이즈 추천해 줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "엽기떡볶이"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "엽기떡볶이"
+   ],
+   "openai/gpt-6-luna": [
+    "신전떡볶이"
+   ],
+   "serpapi/google-ai-overview": [
+    "엽기떡볶이"
+   ],
+   "serpapi/naver-ai-mode": [],
+   "serpapi/naver-ai-overview": [
+    "엽기떡볶이"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "엽기떡볶이"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "엽기떡볶이"
+   ],
+   "openai/gpt-6-luna": [
+    "신전떡볶이"
+   ],
+   "serpapi/google-ai-overview": [
+    "엽기떡볶이"
+   ],
+   "serpapi/naver-ai-mode": [],
+   "serpapi/naver-ai-overview": [
+    "엽기떡볶이"
+   ]
+  }
+ },
+ {
+  "slug": "cafes-best-general",
+  "label": "카페 순위",
+  "question": "카페 프랜차이즈 순위 알려줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "메가커피"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "메가커피"
+   ],
+   "openai/gpt-6-luna": [
+    "메가커피"
+   ],
+   "serpapi/google-ai-overview": [
+    "스타벅스",
+    "메가커피"
+   ],
+   "serpapi/naver-ai-mode": [
+    "스타벅스",
+    "투썸",
+    "메가커피"
+   ],
+   "serpapi/naver-ai-overview": [
+    "스타벅스",
+    "메가커피"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "스타벅스",
+    "메가커피"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "메가커피"
+   ],
+   "openai/gpt-6-luna": [
+    "메가커피"
+   ],
+   "serpapi/google-ai-overview": [
+    "메가커피"
+   ],
+   "serpapi/naver-ai-mode": [
+    "메가커피",
+    "투썸"
+   ],
+   "serpapi/naver-ai-overview": [
+    "메가커피",
+    "투썸"
+   ]
+  }
+ },
+ {
+  "slug": "restaurant-brands-best-general-6",
+  "label": "마라탕",
+  "question": "마라탕 프랜차이즈 맛있는 곳 어디야?",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "탕화쿵푸마라탕"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "탕화쿵푸마라탕"
+   ],
+   "openai/gpt-6-luna": [
+    "탕화쿵푸마라탕"
+   ],
+   "serpapi/google-ai-overview": [
+    "탕화쿵푸마라탕"
+   ],
+   "serpapi/naver-ai-mode": [],
+   "serpapi/naver-ai-overview": [
+    "소림마라"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "탕화쿵푸마라탕"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "탕화쿵푸마라탕"
+   ],
+   "openai/gpt-6-luna": [
+    "탕화쿵푸마라탕"
+   ],
+   "serpapi/google-ai-overview": [
+    "라화쿵푸"
+   ],
+   "serpapi/naver-ai-mode": [],
+   "serpapi/naver-ai-overview": [
+    "탕화쿵푸마라탕"
+   ]
+  }
+ },
+ {
+  "slug": "cafes-best-general-5",
+  "label": "빵집",
+  "question": "빵 맛있는 베이커리 프랜차이즈 추천해 줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "파리바게뜨"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "파리바게뜨"
+   ],
+   "openai/gpt-6-luna": [
+    "뚜레쥬르"
+   ],
+   "serpapi/google-ai-overview": [
+    "파리바게뜨"
+   ],
+   "serpapi/naver-ai-mode": [],
+   "serpapi/naver-ai-overview": [
+    "이성당"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "파리바게뜨"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "뚜레쥬르"
+   ],
+   "openai/gpt-6-luna": [
+    "뚜레쥬르"
+   ],
+   "serpapi/google-ai-overview": [
+    "파리바게뜨"
+   ],
+   "serpapi/naver-ai-mode": [],
+   "serpapi/naver-ai-overview": [
+    "뚜레쥬르"
+   ]
+  }
+ },
+ {
+  "slug": "entertainment-best-general-10",
+  "label": "테마파크",
+  "question": "국내 테마파크 추천해 줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "에버랜드"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "에버랜드"
+   ],
+   "openai/gpt-6-luna": [
+    "롯데월드"
+   ],
+   "serpapi/google-ai-overview": [
+    "에버랜드"
+   ],
+   "serpapi/naver-ai-mode": [
+    "에버랜드"
+   ],
+   "serpapi/naver-ai-overview": [
+    "에버랜드"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "에버랜드"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "에버랜드"
+   ],
+   "openai/gpt-6-luna": [
+    "에버랜드"
+   ],
+   "serpapi/google-ai-overview": [
+    "에버랜드"
+   ],
+   "serpapi/naver-ai-mode": [
+    "에버랜드"
+   ],
+   "serpapi/naver-ai-overview": [
+    "에버랜드"
+   ]
+  }
+ },
+ {
+  "slug": "tv-reality-best-general",
+  "label": "연애 프로그램",
+  "question": "연애 리얼리티 프로그램 추천해 줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "환승연애"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "환승연애"
+   ],
+   "openai/gpt-6-luna": [
+    "환승연애"
+   ],
+   "serpapi/google-ai-overview": [
+    "환승연애"
+   ],
+   "serpapi/naver-ai-mode": [
+    "나는 SOLO"
+   ],
+   "serpapi/naver-ai-overview": [
+    "환승연애"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "환승연애"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "환승연애"
+   ],
+   "openai/gpt-6-luna": [
+    "환승연애"
+   ],
+   "serpapi/google-ai-overview": [
+    "환승연애"
+   ],
+   "serpapi/naver-ai-mode": [
+    "나는 SOLO"
+   ],
+   "serpapi/naver-ai-overview": [
+    "환승연애"
+   ]
+  }
+ },
+ {
+  "slug": "korean-films-all-time-ko",
+  "label": "한국 영화",
+  "question": "역대 최고의 한국 영화는?",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "하녀"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "기생충"
+   ],
+   "openai/gpt-6-luna": [
+    "하녀"
+   ],
+   "serpapi/google-ai-overview": [
+    "기생충"
+   ],
+   "serpapi/naver-ai-mode": [
+    "가능한 사랑",
+    "명량",
+    "기생충"
+   ],
+   "serpapi/naver-ai-overview": [
+    "하녀"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "하녀"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "기생충"
+   ],
+   "openai/gpt-6-luna": [
+    "기생충"
+   ],
+   "serpapi/google-ai-overview": [
+    "하녀"
+   ],
+   "serpapi/naver-ai-mode": [
+    "기생충"
+   ],
+   "serpapi/naver-ai-overview": [
+    "기생충"
+   ]
+  }
+ },
+ {
+  "slug": "sneakers-everyday-wear-ko",
+  "label": "스니커즈",
+  "question": "데일리로 신기 좋은 스니커즈는?",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "브룩스 고스트 18"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "나이키 에어 포스 1 '07"
+   ],
+   "openai/gpt-6-luna": [
+    "뉴발란스 574"
+   ],
+   "serpapi/google-ai-overview": [
+    "Hoka Clifton 10"
+   ],
+   "serpapi/naver-ai-mode": [
+    "나이키 코르테즈"
+   ],
+   "serpapi/naver-ai-overview": [
+    "푸마 스프린트"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "온 클라우드 6 지오 워터프루프"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "아디다스 Samba OG"
+   ],
+   "openai/gpt-6-luna": [
+    "뉴발란스 530"
+   ],
+   "serpapi/google-ai-overview": [
+    "나이키 에어 포스 1 '07"
+   ],
+   "serpapi/naver-ai-mode": [
+    "나이키 코르테즈"
+   ],
+   "serpapi/naver-ai-overview": []
+  }
+ },
+ {
+  "slug": "restaurant-brands-best-general-5",
+  "label": "족발 보쌈",
+  "question": "족발이나 보쌈 맛있는 프랜차이즈 추천해 줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "가장맛있는족발"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "가장맛있는족발"
+   ],
+   "openai/gpt-6-luna": [
+    "원할머니 보쌈족발"
+   ],
+   "serpapi/google-ai-overview": [
+    "가장맛있는족발"
+   ],
+   "serpapi/naver-ai-mode": [],
+   "serpapi/naver-ai-overview": [
+    "가장맛있는족발"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "가장맛있는족발"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "가장맛있는족발"
+   ],
+   "openai/gpt-6-luna": [
+    "가장맛있는족발"
+   ],
+   "serpapi/google-ai-overview": [
+    "가장맛있는족발"
+   ],
+   "serpapi/naver-ai-mode": [],
+   "serpapi/naver-ai-overview": [
+    "더맛있는족발보쌈"
+   ]
+  }
+ },
+ {
+  "slug": "music-streaming-apps-ko",
+  "label": "음악 앱",
+  "question": "가장 좋은 음악 스트리밍 앱은?",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "Spotify"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "YouTube Music"
+   ],
+   "openai/gpt-6-luna": [
+    "YouTube Music"
+   ],
+   "serpapi/google-ai-overview": [
+    "YouTube Music"
+   ],
+   "serpapi/naver-ai-mode": [
+    "Melon"
+   ],
+   "serpapi/naver-ai-overview": [
+    "애플뮤직"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "Spotify"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "YouTube Music"
+   ],
+   "openai/gpt-6-luna": [
+    "YouTube Music"
+   ],
+   "serpapi/google-ai-overview": [
+    "YouTube Music"
+   ],
+   "serpapi/naver-ai-mode": [
+    "Spotify"
+   ],
+   "serpapi/naver-ai-overview": [
+    "Melon"
+   ]
+  }
+ },
+ {
+  "slug": "video-streaming-apps-ko",
+  "label": "영상 앱",
+  "question": "가장 좋은 영상 스트리밍 앱은?",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "넷플릭스"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "넷플릭스"
+   ],
+   "openai/gpt-6-luna": [
+    "넷플릭스"
+   ],
+   "serpapi/google-ai-overview": [
+    "YouTube"
+   ],
+   "serpapi/naver-ai-mode": [
+    "넷플릭스"
+   ],
+   "serpapi/naver-ai-overview": [
+    "넷플릭스"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "넷플릭스"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "넷플릭스"
+   ],
+   "openai/gpt-6-luna": [
+    "넷플릭스"
+   ],
+   "serpapi/google-ai-overview": [
+    "YouTube"
+   ],
+   "serpapi/naver-ai-mode": [
+    "넷플릭스"
+   ],
+   "serpapi/naver-ai-overview": [
+    "넷플릭스"
+   ]
+  }
+ },
+ {
+  "slug": "tv-kdramas-best-general-2",
+  "label": "로코 드라마",
+  "question": "설레는 로코 드라마 추천해 줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "선재 업고 튀어"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "그 해 우리는"
+   ],
+   "openai/gpt-6-luna": [
+    "사내맞선"
+   ],
+   "serpapi/google-ai-overview": [
+    "쌈, 마이웨이",
+    "쿠팡플레이"
+   ],
+   "serpapi/naver-ai-mode": [
+    "뷰티 인사이드"
+   ],
+   "serpapi/naver-ai-overview": [
+    "킹더랜드"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "사내맞선"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "사내맞선"
+   ],
+   "openai/gpt-6-luna": [
+    "사내맞선"
+   ],
+   "serpapi/google-ai-overview": [
+    "사내맞선"
+   ],
+   "serpapi/naver-ai-mode": [
+    "여신강림"
+   ],
+   "serpapi/naver-ai-overview": [
+    "사내맞선"
+   ]
+  }
+ },
+ {
+  "slug": "tv-reality-best-general-2",
+  "label": "서바이벌 예능",
+  "question": "서바이벌 예능 추천해 줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "더 지니어스 시리즈"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "데블스 플랜 시리즈"
+   ],
+   "openai/gpt-6-luna": [
+    "대학전쟁"
+   ],
+   "serpapi/google-ai-overview": [
+    "더 지니어스 시리즈"
+   ],
+   "serpapi/naver-ai-mode": [
+    "데블스 플랜: 데드 어게인"
+   ],
+   "serpapi/naver-ai-overview": [
+    "데블스 플랜: 데드 어게인"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "흑백요리사: 요리 계급 전쟁"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "데블스 플랜"
+   ],
+   "openai/gpt-6-luna": [
+    "더 지니어스 시리즈"
+   ],
+   "serpapi/google-ai-overview": [
+    "Bloody Game"
+   ],
+   "serpapi/naver-ai-mode": [
+    "데블스 플랜: 데드 어게인"
+   ],
+   "serpapi/naver-ai-overview": [
+    "데블스 플랜: 데드 어게인"
+   ]
+  }
+ },
+ {
+  "slug": "beauty-skincare-best-general-4",
+  "label": "기초 화장품",
+  "question": "기초 화장품 브랜드 추천해 줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "라운드랩"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "Aestura"
+   ],
+   "openai/gpt-6-luna": [
+    "Aestura"
+   ],
+   "serpapi/google-ai-overview": [
+    "Aestura"
+   ],
+   "serpapi/naver-ai-mode": [
+    "설화수"
+   ],
+   "serpapi/naver-ai-overview": []
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [],
+   "google/gemini-3.5-flash-lite": [
+    "토리든"
+   ],
+   "openai/gpt-6-luna": [
+    "Aestura"
+   ],
+   "serpapi/google-ai-overview": [
+    "Aestura"
+   ],
+   "serpapi/naver-ai-mode": [
+    "설화수"
+   ],
+   "serpapi/naver-ai-overview": [
+    "Aestura"
+   ]
+  }
+ },
+ {
+  "slug": "telecom-best-general-4",
+  "label": "알뜰폰",
+  "question": "알뜰폰 요금제 괜찮은 곳 추천해 줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "아이즈모바일"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "유모바일"
+   ],
+   "openai/gpt-6-luna": [
+    "KT M모바일"
+   ],
+   "serpapi/google-ai-overview": [
+    "모요"
+   ],
+   "serpapi/naver-ai-mode": [
+    "KT M모바일"
+   ],
+   "serpapi/naver-ai-overview": [
+    "에이모바일"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "LG헬로모바일"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "KT M모바일"
+   ],
+   "openai/gpt-6-luna": [
+    "KT M모바일"
+   ],
+   "serpapi/google-ai-overview": [
+    "KT M모바일"
+   ],
+   "serpapi/naver-ai-mode": [],
+   "serpapi/naver-ai-overview": []
+  }
+ },
+ {
+  "slug": "houseplants-easiest-care-ko",
+  "label": "쉬운 화분",
+  "question": "키우기 가장 쉬운 실내 식물은?",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "스투키"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "스킨답서스"
+   ],
+   "openai/gpt-6-luna": [
+    "금전수"
+   ],
+   "serpapi/google-ai-overview": [
+    "산세베리아"
+   ],
+   "serpapi/naver-ai-mode": [
+    "스킨답서스"
+   ],
+   "serpapi/naver-ai-overview": [
+    "산세베리아"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "스투키"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "산세베리아",
+    "스투키"
+   ],
+   "openai/gpt-6-luna": [
+    "산세베리아",
+    "스투키"
+   ],
+   "serpapi/google-ai-overview": [
+    "산세베리아"
+   ],
+   "serpapi/naver-ai-mode": [
+    "스킨답서스"
+   ],
+   "serpapi/naver-ai-overview": [
+    "산세베리아"
+   ]
+  }
+ },
+ {
+  "slug": "sports-fishing-best-general-5",
+  "label": "낚시 입문 장비",
+  "question": "낚시 입문용 장비 브랜드 추천해 줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "다이와"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "시마노"
+   ],
+   "openai/gpt-6-luna": [
+    "시마노"
+   ],
+   "serpapi/google-ai-overview": [
+    "시마노"
+   ],
+   "serpapi/naver-ai-mode": [
+    "다이와"
+   ],
+   "serpapi/naver-ai-overview": [
+    "다이와"
+   ]
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "시마노"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "다이와"
+   ],
+   "openai/gpt-6-luna": [
+    "다이와"
+   ],
+   "serpapi/google-ai-overview": [
+    "다이와"
+   ],
+   "serpapi/naver-ai-mode": [
+    "다이와"
+   ],
+   "serpapi/naver-ai-overview": [
+    "시마노"
+   ]
+  }
+ },
+ {
+  "slug": "sports-fishing-best-general-2",
+  "label": "붕어 낚싯대",
+  "question": "민물 붕어낚시 낚싯대 추천해 줘",
+  "week": "2026-12-20",
+  "before": "2026-12-13",
+  "now": {
+   "anthropic/claude-haiku-5.5": [
+    "바낙스 대물붕어 시리즈"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "강원산업 자수정 흑선"
+   ],
+   "openai/gpt-6-luna": [
+    "강원산업 록시 스페셜"
+   ],
+   "serpapi/google-ai-overview": [
+    "강원산업 자수정 드림"
+   ],
+   "serpapi/naver-ai-mode": [
+    "천류 설화수 스페셜3 28칸"
+   ],
+   "serpapi/naver-ai-overview": []
+  },
+  "was": {
+   "anthropic/claude-haiku-5.5": [
+    "바낙스 강태공 II"
+   ],
+   "google/gemini-3.5-flash-lite": [
+    "강원산업 자수정 흑선"
+   ],
+   "openai/gpt-6-luna": [
+    "강원산업 자수정 드림 스페샬"
+   ],
+   "serpapi/google-ai-overview": [
+    "강원산업 록시 낚싯대"
+   ],
+   "serpapi/naver-ai-mode": [
+    "태양레포츠 여운 20칸"
+   ],
+   "serpapi/naver-ai-overview": []
+  }
+ }
+]

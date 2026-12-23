@@ -1,0 +1,5 @@
+# Orca가 새 워크트리를 만들면 한 번 돌린다. 깔고, 바로 검사해서 시작할 때 깨진 데가 없는지 본다.
+scripts:
+  setup: |
+    npm ci
+    npm run check:fast

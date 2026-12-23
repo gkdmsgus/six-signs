@@ -1,0 +1,26 @@
+{
+  "name": "six-signs",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "prepare": "node scripts/hooks.ts",
+    "dev": "vite",
+    "check:fast": "tsc --noEmit && node --test test/*.test.ts",
+    "check": "npm run check:fast && npm run build && node scripts/audit.ts",
+    "build": "vite build && node scripts/pages.ts",
+    "data": "node --env-file-if-exists=.env scripts/fetch.ts",
+    "shots": "node scripts/shots.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  },
+  "dependencies": {
+    "mediabunny": "^1.66.8"
+  }
+}

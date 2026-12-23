@@ -1,0 +1,44 @@
+// 질문마다 가장 새 주와 그 전 주의 AI 답을 받아 1등으로 부른 이름(1등)만 남긴다. 원문은 data/에 두고 올리지 않는다.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { clean, type Topic } from "../src/story.ts";
+
+const TOPICS: [string, string][] = [
+  ["restaurant-brands-best-general-3", "햄버거"], ["restaurant-brands-best-general", "치킨 순위"], ["restaurant-brands-best-general-2", "피자"], ["restaurant-brands-best-general-4", "떡볶이"],
+  ["cafes-best-general", "카페 순위"], ["restaurant-brands-best-general-6", "마라탕"], ["cafes-best-general-5", "빵집"], ["entertainment-best-general-10", "테마파크"],
+  ["tv-reality-best-general", "연애 프로그램"], ["korean-films-all-time-ko", "한국 영화"], ["sneakers-everyday-wear-ko", "스니커즈"],
+  ["restaurant-brands-best-general-5", "족발 보쌈"], ["music-streaming-apps-ko", "음악 앱"], ["video-streaming-apps-ko", "영상 앱"], ["tv-kdramas-best-general-2", "로코 드라마"],
+  ["tv-reality-best-general-2", "서바이벌 예능"], ["beauty-skincare-best-general-4", "기초 화장품"], ["telecom-best-general-4", "알뜰폰"], ["houseplants-easiest-care-ko", "쉬운 화분"],
+  ["sports-fishing-best-general-5", "낚시 입문 장비"], ["sports-fishing-best-general-2", "붕어 낚싯대"],
+];
+const sunday = (back: number) => { const d = new Date(); d.setUTCDate(d.getUTCDate() - d.getUTCDay() - back * 7); return d.toISOString().slice(0, 10); };
+type Raw = { question?: { text: string }; responses?: { model_id: string; response_text: string | null; entities: { name: string; rank: number }[] }[] };
+
+async function get(slug: string, week: string): Promise<Raw> {
+  const f = `data/${slug}.${week}.json`;
+  if (existsSync(f)) return JSON.parse(readFileSync(f, "utf8"));
+  const key = process.env.GENRANK_API_KEY;
+  if (!key) throw new Error("GENRANK_API_KEY가 없습니다");
+  for (let i = 0; i < 4; i++) {
+    const r = await fetch(`https://www.genrank.com/api/v2/questions/${slug}/results?language=ko&week=${week}`, { headers: { Authorization: `Bearer ${key}` } });
+    await new Promise((k) => setTimeout(k, r.status === 429 ? 30_000 : 2_100)); // 1분에 30번까지
+    if (r.status === 429 || r.status >= 500) continue;
+    const t = await r.text(); writeFileSync(f, t); return JSON.parse(t);
+  }
+  throw new Error(`받지 못했습니다: ${slug} ${week}`);
+}
+// 물은 것과 종류가 다른 이름. 드라마를 물었는데 방송하는 앱이 1등으로 읽히는 식이다
+const DROP: Record<string, RegExp> = { "tv-kdramas-best-general-2": /넷플릭스|TVING|티빙|웨이브|Disney|디즈니/, "cafes-best-general": /Study|스터디/, "tv-reality-best-general-2": /넷플릭스|TVING|티빙|웨이브/ };
+const firsts = (j: Raw, slug: string) => Object.fromEntries((j.responses ?? []).filter((r) => r.response_text).map((r) => {
+  return [r.model_id, [...new Set(r.entities.filter((e) => e.rank === 1).map((e) => clean(e.name)).filter((n) => !DROP[slug]?.test(n)))]];
+}));
+
+mkdirSync("data", { recursive: true });
+const [week, before] = [sunday(0), sunday(1)], out: Topic[] = [];
+for (const [slug, label] of TOPICS) {
+  const now = await get(slug, week), was = await get(slug, before);
+  if (!now.responses?.length || !was.responses?.length) { console.log("재지 않은 주가 있어 뺌:", slug); continue; }
+  out.push({ slug, label, question: now.question!.text, week, before, now: firsts(now, slug), was: firsts(was, slug) });
+}
+if (out.length < 12) throw new Error("받은 주제가 모자라 저장하지 않았습니다");
+writeFileSync("src/topics.json", JSON.stringify(out, null, 1) + "\n");
+console.log(`주제 ${out.length}개, ${week}`);

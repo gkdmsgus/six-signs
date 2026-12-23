@@ -1,0 +1,87 @@
+import raw from "./topics.json";
+import { Cancelled, draw, Mic, Player, save, shoot, type Film } from "./film.ts";
+import { ics, late, upcoming } from "./calendar.ts";
+import { answers, render, usable } from "./view.ts";
+import { facts, hook, post, type Topic } from "./story.ts";
+import "./style.css";
+
+const BASE = import.meta.env.BASE_URL, all = raw as Topic[], list = usable(all);
+const root = document.getElementById("app")!, slugOf = () => location.pathname.match(/\/t\/([^/]+)/)?.[1] ?? null;
+if (!root.firstElementChild) root.innerHTML = render(all, slugOf(), BASE);
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const stage = $<HTMLCanvasElement>("stage"), player = new Player(stage.getContext("2d", { alpha: false })!), note = $("note"), mine = $<HTMLInputElement>("mine");
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let topic = list.find((t) => t.slug === slugOf()) ?? list[0], film: Film | null = null, voices: Float32Array[] | null = null, turn = 0, busy = false;
+const say = (s: string) => (note.textContent = s);
+
+async function build(show: "loop" | "end" = "loop") {
+  const my = ++turn; player.stop();
+  try { const f = await shoot(topic, mine.value.trim(), voices); if (my !== turn) return; film = player.film = f; }
+  catch (e) { if (my === turn) say(`미리 보기를 만들지 못했습니다. 인터넷 연결을 확인하고 새로 고쳐 주세요. (${(e as Error).message})`); return; }
+  $("poster").hidden = true; document.body.style.setProperty("--bg", film.plan.look.bg); document.body.style.setProperty("--soft", film.plan.look.soft);
+  const end = film.plan.scenes.at(-1)!;
+  if (show === "end") player.still(end.t0 + 1.2); else if (calm) player.still(film.plan.cover); else loop();
+  $("play").hidden = false;
+}
+// 소리 없이 되풀이해서 보여 주다가, 누르면 처음부터 소리와 함께
+const loop = () => { player.onend = loop; player.play(false); };
+$("play").onclick = () => { if (player.playing && !player.muted) { player.stop(); $("play").textContent = "소리 켜고 보기"; return; } player.onend = () => { $("play").textContent = "다시 보기"; }; player.play(true); $("play").textContent = "멈추기"; };
+
+function pick(t: Topic, push = true) {
+  if (busy || t === topic) return; topic = t; voices = null; voice(); mine.value = ""; say("");
+  for (const a of $("topics").querySelectorAll("a")) if (a.dataset.slug === t.slug) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+  mine.placeholder = `예: ${facts(t).groups[0][0]}`; $("hook").textContent = hook(facts(t), t.label); $("answers").innerHTML = answers(t); $("play").textContent = "소리 켜고 보기";
+  if (push) history.pushState(null, "", `${BASE}t/${t.slug}/`); document.title = `${t.label} 숏츠 만들기 | 팻말 들어`; void build();
+}
+document.addEventListener("click", (e) => {
+  const a = (e.target as Element).closest<HTMLAnchorElement>(`a[href^="${BASE}t/"]`); if (!a || e.metaKey || e.ctrlKey) return;
+  const t = list.find((x) => a.pathname.includes(`/t/${x.slug}/`)); if (!t) return; e.preventDefault(); pick(t); if (a.closest(".stories")) scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+});
+addEventListener("popstate", () => pick(list.find((t) => t.slug === slugOf()) ?? list[0], false));
+$("more").onclick = () => { $("topics").classList.add("open"); $("more").hidden = true; };
+let wait = 0; mine.oninput = () => { voices = null; voice(); clearTimeout(wait); wait = window.setTimeout(() => void build("end"), 350); };
+
+// ── 목소리 ──
+function voice() { $("quiet").setAttribute("aria-pressed", String(!voices)); $("speak").setAttribute("aria-pressed", String(!!voices)); $("speak").textContent = voices ? "다시 녹음하기" : "내 목소리 넣기"; $("voice-note").textContent = voices ? "내 목소리가 들어갔습니다. 내 1등이나 주제를 바꾸면 다시 녹음해야 해요." : "내 목소리를 넣으면 말하는 길이에 맞춰 장면이 바뀝니다."; }
+$("quiet").onclick = () => { if (voices && !busy) { voices = null; voice(); void build(); } };
+$("speak").onclick = async () => {
+  if (busy || !film) return; player.stop(); const booth = $<HTMLDialogElement>("booth"), cues = film.plan.cues, mic = new Mic(); let at = -1;
+  try { await mic.open(); } catch (e) { const n = (e as Error).name; say(n === "NotAllowedError" ? "마이크를 허용해야 녹음할 수 있어요. 주소창 옆 자물쇠에서 바꿀 수 있습니다." : n === "NotFoundError" ? "마이크를 찾지 못했습니다." : (e as Error).message); loop(); return; }
+  const show = () => { const c = cues[at]; $("count").textContent = c ? `${at + 1} / ${cues.length}` : `${cues.length}줄을 한 번에 녹음합니다`; $("line").textContent = c ? c.speak : "시작을 누르고 보이는 문장을 읽으세요"; $("after").textContent = c ? (cues[at + 1] ? `다음: ${cues[at + 1].speak}` : "마지막 줄") : "한 줄 읽고 다음을 누르면 됩니다. 말투는 바꿔도 좋아요."; $("next").textContent = !c ? "시작" : cues[at + 1] ? "다음" : "끝내기"; };
+  const quit = () => { mic.close(); booth.close(); loop(); }; $("stop").onclick = quit; booth.oncancel = (e) => { e.preventDefault(); quit(); };
+  $("next").onclick = async () => {
+    if (at < 0) { mic.start(); at = 0; show(); return; }
+    if (at < cues.length - 1) { mic.next(); at++; show(); return; }
+    $("next").textContent = "다듬는 중"; try { const got = await mic.finish(); if (got.filter((x) => x.length > 2000).length < cues.length / 2) throw new Error("목소리가 거의 들리지 않았습니다. 마이크를 확인해 주세요."); voices = got; voice(); booth.close(); await build(); } catch (e) { booth.close(); say((e as Error).message); loop(); }
+  };
+  show(); booth.showModal();
+};
+
+// ── 저장 ──
+const stop = { now: false }; $("cancel").onclick = () => (stop.now = true);
+$("save").onclick = async () => {
+  if (busy || !film) return; busy = true; stop.now = false; player.stop(); $("save").hidden = true; $("play").hidden = true; $("bar").hidden = false; const bar = $("bar").querySelector("progress")!, g = stage.getContext("2d")!;
+  for (const x of [mine, $<HTMLButtonElement>("speak"), $<HTMLButtonElement>("quiet")]) x.disabled = true;
+  try {
+    const made = await save(film, (k, slow) => { bar.value = k; draw(g, k * film!.plan.dur); say(slow ? `영상 길이만큼 걸립니다. 화면을 켜 두세요. ${Math.round(k * 100)}%` : `만드는 중 ${Math.round(k * 100)}%`); }, stop);
+    Object.assign(window, { made: made.blob }); await hand(new File([made.blob], `${topic.label.replace(/\s/g, "-")}-${topic.week}.${made.ext}`, { type: made.blob.type }));
+    const done = new Set<string>(JSON.parse(localStorage.getItem("done") ?? "[]")); done.add(topic.slug + topic.week); localStorage.setItem("done", JSON.stringify([...done])); mark();
+  } catch (e) { say(e instanceof Cancelled ? "그만두었습니다." : `저장하지 못했습니다. ${(e as Error).message}`); }
+  busy = false; for (const x of [mine, $<HTMLButtonElement>("speak"), $<HTMLButtonElement>("quiet")]) x.disabled = false; $("bar").hidden = true; $("save").hidden = false; $("play").hidden = false; loop();
+};
+async function hand(file: File) {
+  const how = file.name.endsWith("webm") ? " 이 브라우저는 webm으로만 저장합니다. 인스타그램에는 mp4가 필요할 수 있어요." : "";
+  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
+    // 공유 창은 누른 직후에만 열 수 있어서, 다 만든 뒤 단추를 한 번 더 누르게 한다
+    const b = Object.assign(document.createElement("button"), { textContent: "사진첩에 넣거나 바로 올리기" }); note.replaceChildren("영상이 완성됐습니다. ", b);
+    b.onclick = () => navigator.share({ files: [file] }).catch(() => {}); return;
+  }
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: file.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+  say(`저장했습니다. 내려받기 폴더의 ${file.name}.${how}`);
+}
+const mark = () => { const done = new Set<string>(JSON.parse(localStorage.getItem("done") ?? "[]")); for (const a of $("topics").querySelectorAll("a")) a.classList.toggle("done", done.has(a.dataset.slug! + topic.week)); };
+$("copy").onclick = async () => { const p = post(topic, mine.value.trim()); try { await navigator.clipboard.writeText(`${p.title}\n\n${p.body}\n\n${p.tags.map((x) => `#${x}`).join(" ")}`); say("제목과 설명을 복사했습니다. 출처도 들어 있어요."); } catch { say("복사가 막혔습니다. 브라우저 설정을 확인해 주세요."); } };
+$("remind").onclick = () => { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([ics(topic.week, location.origin + BASE, upcoming(topic.week, new Date()))], { type: "text/calendar" })), download: "next-story.ics" }); a.click(); $("remind").textContent = "파일을 열면 달력에 들어갑니다"; };
+if (late(topic.week, new Date())) say(`새 주의 답을 아직 받지 못했습니다. 지금 보이는 것은 ${topic.week.replaceAll("-", ".")}에 잰 답입니다.`);
+mark(); void build();
