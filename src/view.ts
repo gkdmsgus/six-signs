@@ -119,7 +119,7 @@ export function render(all: Topic[], slug: string | null, base: string, v: Video
 <form id="track"><h2><label for="mine-url">올린 영상을 지켜볼까요?</label></h2><p>주소를 넣어 두면, 새 답이 들어온 뒤 다시 왔을 때 AI가 근거로 들었는지 먼저 알려 드립니다. 다음 답은 ${day(next)} 월요일입니다.</p><div><input id="mine-url" inputmode="url" autocomplete="off" placeholder="유튜브 주소"><button>지켜보기</button></div><p id="track-note" role="status"></p><ul id="tracked"></ul></form>
 </div>
 <div class="room page" id="oracle"${on("oracle")}>
-<p class="kicker">다음 주에 다시 올 이유</p><h1>다음 주, 누가 답을 바꿀까요</h1>
+<p class="kicker">월요일마다 새 답이 들어옵니다</p><h1>다음 주, 누가 답을 바꿀까요</h1>
 <p class="lede"><b class="sign">${day(next)} 월요일</b> <span id="next-note">새 답이 들어오는 날입니다. 예언을 걸어 두면 이날 맞았는지 알려 드리고, 그 결과로 2편을 찍습니다.</span></p>
 <p><a class="cta2" id="to-vow" href="${href(t)}">${esc(t.label)} 예언 걸러 가기</a></p>
 <section id="record" hidden><h2>내 예언 기록</h2><p id="score"></p><ul id="vows"></ul></section>
