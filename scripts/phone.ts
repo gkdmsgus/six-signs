@@ -25,7 +25,7 @@ if(document.documentElement.scrollWidth>W) bad.push("옆으로 넘침 "+document
 return {bad:[...new Set(bad)],least,small,tap,n}`;
 let fails = 0; const table: string[] = []; await send("Page.enable");
 const miss = (why: string) => { fails++; console.log("  " + why); };
-const report = async (what: string) => { const r = await run(check); fails += r.bad.length; const s = await run(`const b=(document.querySelector("dialog[open] .frame")??document.querySelector("dialog[open] video")??document.querySelector(".screen")).getBoundingClientRect();return Math.round(b.width)+"×"+Math.round(b.height)`); table.push(`| ${what} | ${s} | ${r.small}px | ${r.least.toFixed(1)}:1 | ${Math.round(r.tap)}px | ${r.bad.some((x: string) => x.startsWith("옆")) ? "넘침" : "없음"} |`); console.log(`${what}: 글자 ${r.n}곳, 가장 낮은 대비 ${r.least.toFixed(1)}:1, 가장 작은 글자 ${r.small}px, 누르는 높이 ${Math.round(r.tap)}px 이상${r.bad.length ? `\n  ${r.bad.slice(0, 12).join("\n  ")}` : ""}`); };
+const report = async (what: string) => { const r = await run(check); fails += r.bad.length; const s = await run(`const b=(document.querySelector("dialog[open] .frame")??document.querySelector("dialog[open] video")??document.querySelector(".screen")).getBoundingClientRect();return b.width?Math.round(b.width)+"×"+Math.round(b.height):"영상 없음"`); table.push(`| ${what} | ${s} | ${r.small}px | ${r.least.toFixed(1)}:1 | ${Math.round(r.tap)}px | ${r.bad.some((x: string) => x.startsWith("옆")) ? "넘침" : "없음"} |`); console.log(`${what}: 글자 ${r.n}곳, 가장 낮은 대비 ${r.least.toFixed(1)}:1, 가장 작은 글자 ${r.small}px, 누르는 높이 ${Math.round(r.tap)}px 이상${r.bad.length ? `\n  ${r.bad.slice(0, 12).join("\n  ")}` : ""}`); };
 const tap = `{const c=document.querySelector(".frame canvas");for(const k of["pointerdown","pointerup"])c.dispatchEvent(new PointerEvent(k,{pointerId:1,clientY:300,bubbles:true}))}`;
 await send("Page.navigate", { url: URL0 }); await wait(3500); await run("localStorage.clear()"); await send("Page.navigate", { url: URL0 }); await wait(3500);
 for (const w of [320, 360, 375, 390, 412, 430]) {
@@ -39,9 +39,9 @@ for (const w of [320, 360, 375, 390, 412, 430]) {
 }
 await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 780, deviceScaleFactor: 1, mobile: true });
 await run(`document.querySelector('nav [data-room="gaps"]').click()`); await wait(500); if (!(await run("return location.pathname")).endsWith("/gaps/")) miss("빈자리 방의 주소가 다름"); await report("빈자리 방");
-await run(`document.querySelector('nav [data-room="oracle"]').click();document.querySelector('#trial [data-pick="5"]').click()`); await wait(500); await report("예언 방, 연습 결과를 연 화면");
-await run(`document.querySelector('nav [data-room="studio"]').click();document.getElementById("more").click()`); await wait(600); await report("주제 전체 판"); await run(`document.getElementById("sheet-x").click()`);
-await run(`document.querySelector('#bets [data-pick="1"]').click();document.querySelector(".go2").click()`); await wait(1500); if (!(await run(`return !document.getElementById("studio").hidden&&document.body.classList.contains("two")`))) miss("2편이 찍기 방에서 열리지 않음"); await report("예언을 걸고 2편을 연 화면");
+await run(`document.querySelector('nav [data-room="oracle"]').click();document.querySelector('#trial [data-pick="5"]').click()`); await wait(500); await report("예언 방");
+await run(`document.querySelector('nav [data-room="studio"]').click();document.getElementById("more").click()`); await wait(600); await report("주제 판"); await run(`document.getElementById("sheet-x").click()`);
+await run(`document.querySelector('#bets [data-pick="1"]').click();document.querySelector(".go2").click()`); await wait(1500); if (!(await run(`return !document.getElementById("studio").hidden&&document.body.classList.contains("two")`))) miss("2편이 찍기 방에서 열리지 않음"); await report("2편을 연 화면");
 await run(`document.querySelector("#part button").click()`); await wait(600);
 await run(`const c=document.createElement("canvas");c.width=720;c.height=1280;const g=c.getContext("2d");setInterval(()=>{g.fillStyle="#8a8f9c";g.fillRect(0,0,720,1280)},100);navigator.mediaDevices.getUserMedia=async()=>c.captureStream(10);HTMLCanvasElement.prototype.setPointerCapture=()=>{};document.getElementById("shoot").click()`); await wait(1800); await report("촬영 전 안내");
 await run(`document.querySelector(".intro .go").click()`); await wait(1500); await report("촬영 화면");

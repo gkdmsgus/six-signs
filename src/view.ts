@@ -60,11 +60,6 @@ export function spot(v: Videos, t: Topic): string {
   const g = gap(v, t.slug), seen = `구글 AI 답 ${g.asked}개 중 ${g.cited}개가 유튜브를 근거로 들었`;
   return g.empty ? `<b class="flag">숏츠 빈자리</b>${seen}는데, 영상 ${g.films}편 중 숏츠는 0편입니다.` : g.cited ? `${seen}고, 영상 ${g.films}편 중 숏츠는 ${g.shorts}편입니다.` : `구글 AI의 답 ${g.asked}개 중 영상을 근거로 든 답이 없습니다.`;
 }
-/** 주제를 고르는 자리 바로 아래에 두는 한 줄: 근거로 나온 영상과 그중 숏츠 */
-export function brief(v: Videos, t: Topic): string {
-  const g = gap(v, t.slug);
-  return g.films ? `${g.empty ? '<b class="flag">숏츠 빈자리</b>' : ""}구글 AI의 근거 영상 <b>${g.films}편</b>, 숏츠 <b>${g.shorts}편</b>` : "구글 AI가 근거로 든 영상이 없는 주제";
-}
 /** 구글 AI가 영상을 찾는데 숏츠는 없는 주제. 줄을 누르면 그 주제로 찍으러 간다. tag는 제목의 단계 */
 export function empties(v: Videos, list: Topic[], base: string, tag = "h2"): string {
   const all = gaps(v, list.map((t) => t.slug)), open = all.filter((g) => g.empty), w = tally(v), films = new Set(Object.values(v.log).flat(2).filter((x) => x !== null)), shorts = [...films].filter((x) => x.startsWith("s:")).length;
@@ -77,7 +72,7 @@ ${open.length ? `<ol class="gaps">${open.slice(0, 6).map(row).join("")}</ol>${op
 /** 여섯 얼굴 가운데 하나를 고르는 판. 아래에는 그 AI의 버릇이나 지난 팻말을 적는다 */
 const board = (id: string, note: (i: number) => string, mood = "smile") => `<div class="bets" id="${id}" role="group">${AIS.map(([, ai], i) => `<button type="button" data-pick="${i}" aria-pressed="false">${portrait(i, [0, 0.2], mood)}<b>${ai}</b><small>${note(i)}</small></button>`).join("")}<button type="button" class="none" data-pick="-1" aria-pressed="false"><b>아무도 안 바꾼다</b></button></div>`;
 /** 예언 걸기: AI마다 이 질문에서 몇 번 답을 바꿨는지 보고 고른다 */
-export function bets(h: History, t: Topic): string { const o = odds(h, t.slug); return board("bets", (i) => (o[i].seen ? `${o[i].seen}번 중 ${o[i].moved}번 바꿈` : "기록 없음")); }
+export function bets(h: History, t: Topic): string { const o = odds(h, t.slug); return board("bets", (i) => (o[i].seen ? `${o[i].seen}번 중 ${o[i].moved}번 바꿈` : "기록 없음")) + `<p class="small">이 질문에서 일주일 만에 1등 이름을 모두 바꾼 횟수입니다. ${link(t, `${day(t.week)} 주까지, GenRank.com 질문 보기`)}</p>`; }
 /** 지난주 팻말을 보고 지금 맞혀 보는 판. 답은 누른 뒤에 연다 */
 export function trial(t: Topic): string {
   const f = facts(t); return `<h2>지난주 답으로 먼저 맞혀 보세요</h2><p>${day(t.before)} 주에 여섯이 부른 ${esc(t.label)} 1등입니다. 일주일 뒤 <b>답을 바꾼 AI</b>를 한 명 고르세요. 연습이라 기록에는 넣지 않아요. ${link(t, `${day(t.before)} 주와 ${day(t.week)} 주 질문 보기`)}</p>${board("trial", (i) => esc(f.was[i].slice(0, 2).join(", ")) || "1등을 대지 않음")}<div id="opened" role="status"></div>`;
@@ -107,9 +102,9 @@ export function render(all: Topic[], slug: string | null, base: string, v: Video
 <p id="banner" role="status" hidden></p><noscript><p class="empty">${notice.noScript}</p></noscript>
 <div class="room studio" id="studio"${on("studio")}>
 <div class="hero"><p class="kicker">내일 올릴 숏츠가 없는 밤에</p><h1>${headline(slug ? t.label : null)}</h1><p class="sub">구글 AI가 영상을 거듭 찾는데 숏츠는 없는 <a href="${base}gaps/" data-room="gaps">빈자리</a>에서 주제를 고르면, 여섯이 이번 주에 부른 1등을 들고 내 앞에 섭니다.</p></div>
-<div class="pick"><h2 class="sr">주제 고르기</h2><div class="chips" id="topics">${list.map((x, i) => `<a href="${href(x)}" data-slug="${x.slug}"${x === t ? ' aria-current="true"' : ""}${i > 5 && x !== t ? " data-far" : ""}${empty.has(x.slug) ? ' class="open"' : ""}>${esc(x.label)}</a>`).join("")}<button type="button" id="more">전체 ${list.length}개</button></div><p id="find">${brief(v, t)}</p><p id="part" hidden></p></div>
 <div class="view"><div class="screen"><canvas id="stage" width="540" height="960" aria-label="${esc(t.label)} 영상 미리 보기"></canvas><img id="poster" src="${base}cover/${t.slug}.webp" alt="AI 여섯이 ${esc(t.label)} 1등 팻말을 든 장면" width="540" height="960"><div class="tabs" role="group" aria-label="미리 보기 고르기"><button type="button" id="with" aria-pressed="true"><span>같이 찍은 견본</span></button><button type="button" id="alone" aria-pressed="false"><span>영상만</span></button></div><button type="button" id="play" data-state="mute" aria-label="소리 켜고 보기">${ICON.mute}${ICON.stop}${ICON.again}</button></div></div>
-<div class="about"><p id="hook">${esc(hook(facts(t), t.label))}</p><p id="spot">${spot(v, t)}</p><p class="small" id="from">${link(t, `${day(t.week)} 주, GenRank.com 질문 보기`)}</p></div>
+<div class="pick"><h2 class="sr">주제 고르기</h2><div class="chips" id="topics">${list.map((x, i) => `<a href="${href(x)}" data-slug="${x.slug}"${x === t ? ' aria-current="true"' : ""}${i > 5 && x !== t ? " data-far" : ""}${empty.has(x.slug) ? ' class="open"' : ""}>${esc(x.label)}${empty.has(x.slug) ? "<i>숏츠 0편</i>" : ""}</a>`).join("")}<button type="button" id="more">전체 ${list.length}개</button></div><p class="find"><span id="spot">${spot(v, t)}</span> <span id="from">${link(t, `${day(t.week)} 주, GenRank.com 질문 보기`)}</span></p><p id="part" hidden></p></div>
+<div class="about"><p id="hook">${esc(hook(facts(t), t.label))}</p></div>
 <div class="make"><p id="note" role="status"></p><div id="bar" hidden><progress max="1" value="0"></progress><button type="button" id="cancel">그만두기</button></div><button type="button" id="shoot">${ICON.cam}<span>AI 여섯이랑 같이 찍기</span></button><button type="button" id="save">영상만 받기</button></div>
 <section class="vow" id="vow"><div class="head"><h2>다음 주 예언</h2><b class="sign">${day(next)} 월요일</b></div><p>다음 주에 답을 바꿀 AI를 한 명 고르세요. 영상 끝에 들어가고, 새 답이 들어오면 맞았는지 알려 드려요. 그 결과로 2편을 찍습니다.</p><div id="betting">${bets(h, t)}</div><p class="small" id="vow-note" role="status">고르면 마지막 장면에 들어가요.</p></section>
 <section class="extra"><h2>내 것 넣기</h2>

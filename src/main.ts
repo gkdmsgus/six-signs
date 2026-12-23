@@ -7,7 +7,7 @@ import { notice } from "./notice.ts";
 import { judge, lapsed, type History, type Judged, type Vow } from "./oracle.ts";
 import { first, second } from "./scene.ts";
 import { cited, lead, tally, videoId, type Videos } from "./videos.ts";
-import { answers, bets, brief, headline, lineup, render, shown, spot, trial, type Room } from "./view.ts";
+import { answers, bets, headline, lineup, render, shown, spot, trial, type Room } from "./view.ts";
 import { AIS, ask, day, facts, hook, josa, post, vow, type Topic } from "./story.ts";
 import "./style.css";
 
@@ -73,7 +73,7 @@ function pick(t: Topic, push = true) {
   for (const a of document.querySelectorAll<HTMLElement>("#topics a, #sheet .go")) if (a.dataset.slug === t.slug) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
   $("topics").querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
   $("studio").querySelector("h1")!.innerHTML = headline(t.label); stage.setAttribute("aria-label", `${t.label} 영상 미리 보기`);
-  mine.placeholder = `예: ${facts(t).groups[0][0]}`; $("hook").textContent = hook(facts(t), t.label); $("said").innerHTML = answers(t); $("shown").innerHTML = shown(videos, t); $("spot").innerHTML = spot(videos, t); $("find").innerHTML = brief(videos, t); $("betting").innerHTML = bets(past, t); $("try").innerHTML = trial(t); drawVow(); drawPart(); $("from").querySelector("a")!.href = ask(t);
+  mine.placeholder = `예: ${facts(t).groups[0][0]}`; $("hook").textContent = hook(facts(t), t.label); $("said").innerHTML = answers(t); $("shown").innerHTML = shown(videos, t); $("spot").innerHTML = spot(videos, t); $("betting").innerHTML = bets(past, t); $("try").innerHTML = trial(t); drawVow(); drawPart(); $("from").querySelector("a")!.href = ask(t);
   Object.assign($<HTMLAnchorElement>("to-vow"), { href: `${BASE}t/${t.slug}/`, textContent: `${t.label} 예언 걸러 가기` });
   if (push) history.pushState(null, "", `${BASE}t/${t.slug}/`); if (room === "studio") document.title = TITLE.studio(); void build();
 }

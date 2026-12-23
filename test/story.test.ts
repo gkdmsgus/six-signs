@@ -8,7 +8,7 @@ import { clean, facts, josa, post, script, shape, spice, week, vow, type Topic }
 import { notice } from "../src/notice.ts";
 import { beats, POP, same, sequel } from "../src/beats.ts";
 import { habit, judge, lapsed, moved, odds, type History } from "../src/oracle.ts";
-import { brief, empties, finding, lineup, render, shown, spot, usable, watchers } from "../src/view.ts";
+import { empties, finding, lineup, render, shown, spot, usable, watchers } from "../src/view.ts";
 import { cited, gap, gaps, lead, shelf, tally, videoId, type Videos } from "../src/videos.ts";
 
 const ids = ["openai/gpt", "anthropic/claude", "google/gemini", "serpapi/google-ai-overview", "serpapi/naver-ai-overview", "serpapi/naver-ai-mode"];
@@ -103,9 +103,8 @@ test("빈자리에서 찍는 영상은 빈자리 이야기로 시작하고, 수�
 test("방은 셋이고 주소마다 하나만 열린다. 메뉴가 지금 방을 가리킨다", () => {
   for (const room of ["studio", "gaps", "oracle"] as const) { const h = render(all, null, "/", videos, past, room), open = [...h.matchAll(/<div class="room[^"]*" id="(\w+)"( hidden)?>/g)].filter((m) => !m[2]).map((m) => m[1]); assert.deepEqual(open, [room]); assert.match(h, new RegExp(`data-room="${room}"[^>]*aria-current="page"`)); assert.equal(h.match(/<h1/g)!.length, 3); }
 });
-test("주제를 고르는 자리에 근거 영상과 숏츠 수가 자료대로 보인다", () => {
-  for (const t of usable(all)) { const g = gap(videos, t.slug), b = brief(videos, t); assert.equal(b.includes("숏츠 빈자리"), g.empty, t.label); if (g.films) { assert.ok(b.includes(`영상 <b>${g.films}편</b>`)); assert.ok(b.includes(`숏츠 <b>${g.shorts}편</b>`)); } }
-  const first = lineup(all, videos)[0]; assert.ok(render(all, null, "/", videos, past).includes(`<p id="find">${brief(videos, first)}</p>`));
+test("주제를 고르는 자리 바로 아래에 발견 한 문장과 그 질문의 링크, 측정 주가 있다", () => {
+  for (const t of usable(all).slice(0, 6)) { const h = render(all, t.slug, "/", videos, past), pick = h.slice(h.indexOf('<div class="pick">'), h.indexOf('<div class="about">')); assert.ok(pick.includes(`<span id="spot">${spot(videos, t)}</span>`), t.label); assert.ok(pick.includes(`href="https://www.genrank.com/ko-kr/q/${t.slug}"`)); assert.match(pick, /\d+월 \d+일 주, GenRank\.com 질문 보기/); assert.ok(h.indexOf('class="screen"') < h.indexOf('class="pick"')); }
 });
 test("주제 전체 판의 줄마다 그 질문의 GenRank 링크가 있고, 판에 측정 주가 적혀 있다", () => {
   const h = render(all, null, "/", videos, past), menu = h.slice(h.indexOf('<ul class="menu">')); for (const t of usable(all)) assert.ok(menu.includes(`href="/t/${t.slug}/"`) && menu.includes(`href="https://www.genrank.com/ko-kr/q/${t.slug}"`), t.label);
