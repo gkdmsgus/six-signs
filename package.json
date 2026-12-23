@@ -13,7 +13,8 @@
     "check": "npm run check:fast && npm run build && node scripts/audit.ts",
     "build": "vite build && node scripts/pages.ts",
     "data": "node --env-file-if-exists=.env scripts/fetch.ts",
-    "shots": "node scripts/shots.ts"
+    "shots": "node scripts/shots.ts",
+    "phone": "node scripts/phone.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

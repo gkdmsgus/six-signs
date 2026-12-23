@@ -2,6 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { AIS, clean, type Topic } from "../src/story.ts";
 import { videoId, type Videos } from "../src/videos.ts";
+import type { History } from "../src/oracle.ts";
 
 const TOPICS: [string, string][] = [
   ["restaurant-brands-best-general-3", "햄버거"], ["restaurant-brands-best-general", "치킨 순위"], ["restaurant-brands-best-general-2", "피자"], ["restaurant-brands-best-general-4", "떡볶이"],
@@ -46,6 +47,15 @@ for (const [slug, label] of TOPICS) {
 }
 if (out.length < 12) throw new Error("받은 주제가 모자라 저장하지 않았습니다");
 writeFileSync("src/topics.json", JSON.stringify(out, null, 1) + "\n");
+
+// 주마다 여섯이 부른 1등. 예언이 맞았는지 가리는 데 쓴다. 이미 적어 둔 주는 다시 받지 않는다
+const past: History = existsSync("src/history.json") ? JSON.parse(readFileSync("src/history.json", "utf8")) : {};
+for (const { slug } of out) for (let back = 5; back >= 0; back--) {
+  const w = sunday(back); if (past[slug]?.[w]) continue;
+  const j = await get(slug, w); if (!j.responses?.length) continue;
+  const f = firsts(j, slug); (past[slug] ??= {})[w] = AIS.map(([re]) => f[Object.keys(f).find((k) => re.test(k)) ?? ""] ?? []);
+}
+writeFileSync("src/history.json", "{\n" + Object.entries(past).map(([k, v]) => ` ${JSON.stringify(k)}: ${JSON.stringify(Object.fromEntries(Object.entries(v).sort()))}`).join(",\n") + "\n}\n");
 
 // 근거로 든 유튜브 영상: 여섯 주를 모으고, 이미 적어 둔 주는 다시 받지 않는다
 const book: Videos = existsSync("src/videos.json") ? JSON.parse(readFileSync("src/videos.json", "utf8")) : { log: {}, titles: {} }, known = new Set(Object.keys(book.log));

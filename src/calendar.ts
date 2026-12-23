@@ -22,9 +22,9 @@ export function upcoming(week: string, now: Date): Date {
 const stamp = (d: Date) => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
 const esc = (s: string) => s.replace(/([\\;,])/g, "\\$1").replace(/\n/g, "\\n");
 
-export function ics(week: string, url: string, at = nextLook(week)): string {
+export function ics(week: string, url: string, at = nextLook(week), title = "이번 주 숏츠 이야깃거리 보기"): string {
   const end = new Date(at.getTime() + 10 * 60_000);
   const memo = `AI들의 새 답으로 이야깃거리가 바뀌는 날입니다.\n${url}`;
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//six-signs//KO", "BEGIN:VEVENT", `UID:signs-${stamp(at).slice(0, 8)}@six-signs`, `DTSTAMP:${stamp(at)}`, `DTSTART:${stamp(at)}`, `DTEND:${stamp(end)}`,
-    `SUMMARY:${esc("이번 주 숏츠 이야깃거리 보기")}`, `DESCRIPTION:${esc(memo)}`, `URL:${url}`, "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0M", `DESCRIPTION:${esc("팻말 들어")}`, "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
+    `SUMMARY:${esc(title)}`, `DESCRIPTION:${esc(memo)}`, `URL:${url}`, "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0M", `DESCRIPTION:${esc("팻말 들어")}`, "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
 }

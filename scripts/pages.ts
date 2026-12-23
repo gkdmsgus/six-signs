@@ -2,11 +2,13 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { facts, hook, type Topic } from "../src/story.ts";
 import { gaps, type Videos } from "../src/videos.ts";
+import type { History } from "../src/oracle.ts";
 import { render, usable } from "../src/view.ts";
 
 const videos = JSON.parse(readFileSync("src/videos.json", "utf8")) as Videos;
 const BASE = "/six-signs/", SITE = `https://gkdmsgus.github.io${BASE}`, all = JSON.parse(readFileSync("src/topics.json", "utf8")) as Topic[], shell = readFileSync("dist/index.html", "utf8");
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"), urls: string[] = [];
+const past = JSON.parse(readFileSync("src/history.json", "utf8")) as History;
 const open = new Set(gaps(videos, usable(all).map((t) => t.slug)).filter((g) => g.empty).map((g) => g.slug));
 function write(path: string, slug: string | null, title: string, about: string, image: string) {
   const url = SITE + path, head = `<title>${esc(title)}</title>
@@ -15,7 +17,7 @@ function write(path: string, slug: string | null, title: string, about: string, 
     <meta property="og:type" content="website" /><meta property="og:site_name" content="팻말 들어" /><meta property="og:locale" content="ko_KR" />
     <meta property="og:url" content="${url}" /><meta property="og:title" content="${esc(title)}" /><meta property="og:description" content="${esc(about)}" />
     <meta property="og:image" content="${SITE}og/${image}.png" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" />`;
-  const html = shell.replace(/<!--head-->[\s\S]*<!--\/head-->/, () => head).replace('<div id="app"></div>', () => `<div id="app">${render(all, slug, BASE, videos)}</div>`);
+  const html = shell.replace(/<!--head-->[\s\S]*<!--\/head-->/, () => head).replace('<div id="app"></div>', () => `<div id="app">${render(all, slug, BASE, videos, past)}</div>`);
   if (!html.includes(url) || !html.includes('id="save"')) throw new Error(`페이지를 만들지 못했습니다: ${path}`);
   mkdirSync(`dist/${path}`, { recursive: true }); writeFileSync(`dist/${path}index.html`, html); urls.push(url);
 }

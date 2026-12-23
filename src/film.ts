@@ -2,20 +2,32 @@
 import { paint } from "./paint.ts";
 import { direct, readTime, schedule, type Plan } from "./plan.ts";
 import { mix, SR } from "./sound.ts";
-import { frame, init, overflowed } from "./stage.js";
+import type { Show } from "./scene.ts";
+import { frame, init, overflowed, room } from "./stage.js";
 import type { Topic } from "./story.ts";
 
-export type Film = { plan: Plan; pcm: Float32Array };
+/** svg(t)는 t초의 그림. cover는 표지로 멈출 때, end는 마지막 장면을 보여 줄 때 */
+export type Film = { dur: number; fps: number; pcm: Float32Array; svg: (t: number) => string; cover: number; end: number; look: { bg: string; soft: string }; cues: { speak: string }[] };
 /** voices: 대본 줄마다 녹음한 목소리. 없으면 읽을 시간만큼 자막이 머문다 */
-export async function shoot(topic: Topic, mine = "", voices: Float32Array[] | null = null): Promise<Film> {
-  const d = direct(topic, mine), durs = d.cues.map((c, i) => (voices?.[i]?.length ? voices[i].length / SR : readTime(c)));
+export async function shoot(topic: Topic, mine = "", voices: Float32Array[] | null = null, pick: number | null = null): Promise<Film & { plan: Plan }> {
+  const d = direct(topic, mine, pick), durs = d.cues.map((c, i) => (voices?.[i]?.length ? voices[i].length / SR : readTime(c)));
   const plan = schedule(d, durs), drums = plan.sfx.filter((e) => e.type === "roll").map((e): [number, number] => [e.t, e.t + (e.len ?? 0.6)]);
   const talk = voices ? plan.scenes.flatMap((s, i) => (voices[i]?.length ? [{ at: s.v0, pcm: voices[i] }] : [])) : [];
   const pcm = mix(plan.dur, talk, plan.sfx, { key: Math.floor(plan.drift / 60) - 2, bpm: 96 + Math.floor(plan.drift / 18), bed: true, stops: drums });
   await init(plan);
-  return { plan, pcm };
+  return { plan, pcm, dur: plan.dur, fps: plan.fps, svg: frame, cover: plan.cover, end: plan.scenes.at(-1)!.t0 + 1.2, look: plan.look, cues: plan.cues };
 }
-export const draw = (g: CanvasRenderingContext2D, t: number) => paint(g, frame(t));
+/** 줄마다 넘어가는 대본(2편)을 카메라 없이 영상으로. 목소리가 있으면 그 길이에, 없으면 읽을 시간에 맞춘다 */
+export async function reel(show: Show, voices: Float32Array[] | null = null): Promise<Film> {
+  const look = { bg: "#f6efe4", soft: "#ecdfca" }, t0s: number[] = []; let dur = 0;
+  show.list.forEach((b, i) => { t0s.push(dur); const talk = voices?.[i]?.length ? voices[i].length / SR + 0.5 : 0.9 + b.say.length * 0.098; dur += Math.max(talk, show.hold(i) + 0.7) + (i === show.list.length - 1 ? 1.4 : 0); });
+  const sfx = show.list.flatMap((_, i) => show.sounds(i).map((e) => ({ ...e, t: t0s[i] + e.t }))), stops = sfx.filter((e) => e.type === "roll").map((e): [number, number] => [e.t, e.t + (e.len ?? 0.6)]);
+  const pcm = mix(dur, (voices ?? []).flatMap((v, i) => (v.length ? [{ at: t0s[i] + 0.15, pcm: v }] : [])), sfx, { key: 1, bpm: 104, bed: true, stops });
+  await Promise.all([document.fonts.load('400 40px "Jua"', show.text), document.fonts.load('800 40px "Noto Sans KR"', show.text)]);
+  const at = (t: number) => Math.max(0, t0s.filter((x) => t >= x).length - 1);
+  return { dur, fps: 30, pcm, look, cues: show.list.map((b) => ({ speak: b.say })), cover: t0s[3] + 1, end: t0s.at(-1)! + 1, svg: (t) => room(look, t) + show.frame(at(t), t - t0s[at(t)], t, "film", 0) };
+}
+export const draw = (g: CanvasRenderingContext2D, f: Film, t: number) => paint(g, f.svg(t));
 export { overflowed };
 
 const sound = (ctx: BaseAudioContext, pcm: Float32Array) => { const b = ctx.createBuffer(1, pcm.length, SR); b.copyToChannel(pcm as Float32Array<ArrayBuffer>, 0); return b; };
@@ -26,12 +38,12 @@ export class Player {
   film: Film | null = null; muted = true; onend = () => {};
   private g: CanvasRenderingContext2D;
   constructor(g: CanvasRenderingContext2D) { this.g = g; }
-  still(t: number) { this.stop(); if (this.film) draw(this.g, t); }
+  still(t: number) { this.stop(); if (this.film) draw(this.g, this.film, t); }
   play(loud: boolean) {
     const f = this.film; if (!f) return; this.stop(); this.muted = !loud;
     if (loud) { this.ctx ??= new AudioContext(); void this.ctx.resume(); this.node = new AudioBufferSourceNode(this.ctx, { buffer: sound(this.ctx, f.pcm) }); this.node.connect(this.ctx.destination); this.node.start(); }
     this.began = performance.now();
-    const tick = () => { const t = (performance.now() - this.began) / 1000; if (t >= f.plan.dur) { this.stop(); this.onend(); return; } draw(this.g, t); this.raf = requestAnimationFrame(tick); };
+    const tick = () => { const t = (performance.now() - this.began) / 1000; if (t >= f.dur) { this.stop(); this.onend(); return; } draw(this.g, f, t); this.raf = requestAnimationFrame(tick); };
     tick();
   }
   stop() { cancelAnimationFrame(this.raf); this.raf = 0; try { this.node?.stop(); } catch { /* 이미 끝난 소리 */ } this.node = null; }
@@ -42,7 +54,7 @@ export type Saved = { blob: Blob; ext: "mp4" | "webm" };
 export class Cancelled extends Error {}
 /** 영상 파일로 만든다. 빠른 길(WebCodecs)이 없으면 재생하면서 녹화한다 */
 export async function save(f: Film, step: (k: number, slow: boolean) => void, stop: { now: boolean }): Promise<Saved> {
-  const { plan, pcm } = f, canvas = document.createElement("canvas"), total = Math.round(plan.dur * plan.fps);
+  const { pcm } = f, canvas = document.createElement("canvas"), total = Math.round(f.dur * f.fps);
   const size = (w: number) => { canvas.width = w; canvas.height = (w * 16) / 9; };
   const check = () => { if (stop.now) throw new Cancelled(); };
   const { AudioBufferSource, BufferTarget, canEncodeAudio, canEncodeVideo, CanvasSource, Mp4OutputFormat, Output } = await import("mediabunny");
@@ -50,24 +62,24 @@ export async function save(f: Film, step: (k: number, slow: boolean) => void, st
   if (wide) {
     size(wide); const g = canvas.getContext("2d", { alpha: false })!, out = new Output({ format: new Mp4OutputFormat({ fastStart: "in-memory" }), target: new BufferTarget() });
     const v = new CanvasSource(canvas, { codec: "avc", bitrate: wide === 1080 ? 7_000_000 : 4_000_000, keyFrameInterval: 2 }), a = new AudioBufferSource({ codec: "aac", bitrate: 128_000 });
-    out.addVideoTrack(v, { frameRate: plan.fps }); out.addAudioTrack(a);
+    out.addVideoTrack(v, { frameRate: f.fps }); out.addAudioTrack(a);
     try {
       await out.start(); await a.add(sound(new OfflineAudioContext(1, 1, SR), pcm)); a.close();
-      for (let i = 0; i < total; i++) { check(); draw(g, i / plan.fps); await v.add(i / plan.fps, 1 / plan.fps); if (i % 6 === 0) { step(i / total, false); await new Promise((r) => setTimeout(r)); } }
+      for (let i = 0; i < total; i++) { check(); draw(g, f, i / f.fps); await v.add(i / f.fps, 1 / f.fps); if (i % 6 === 0) { step(i / total, false); await new Promise((r) => setTimeout(r)); } }
       v.close(); await out.finalize(); return { blob: new Blob([out.target.buffer!], { type: "video/mp4" }), ext: "mp4" };
     } catch (e) { await out.cancel().catch(() => {}); throw e; }
   }
   // 느린 길: 영상 길이만큼 걸린다
   const type = ["video/mp4;codecs=avc1.42E01F,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"].find((x) => window.MediaRecorder?.isTypeSupported(x));
   if (!type || !canvas.captureStream) throw new Error("이 브라우저는 영상 저장을 지원하지 않습니다. 크롬이나 사파리 최신판에서 열어 주세요.");
-  size(720); const g = canvas.getContext("2d", { alpha: false })!; draw(g, 0);
+  size(720); const g = canvas.getContext("2d", { alpha: false })!; draw(g, f, 0);
   const ctx = new AudioContext(), to = ctx.createMediaStreamDestination(), node = new AudioBufferSourceNode(ctx, { buffer: sound(ctx, pcm) }), parts: Blob[] = []; node.connect(to);
-  const rec = new MediaRecorder(new MediaStream([...canvas.captureStream(plan.fps).getTracks(), ...to.stream.getTracks()]), { mimeType: type, videoBitsPerSecond: 5_000_000 });
+  const rec = new MediaRecorder(new MediaStream([...canvas.captureStream(f.fps).getTracks(), ...to.stream.getTracks()]), { mimeType: type, videoBitsPerSecond: 5_000_000 });
   try {
     await ctx.resume(); rec.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
     const done = new Promise<void>((ok, no) => { rec.onstop = () => ok(); rec.onerror = () => no(new Error("녹화가 도중에 멈췄습니다.")); });
     rec.start(1000); node.start(); const t0 = performance.now();
-    await new Promise<void>((ok) => { const timer = setInterval(() => { const t = (performance.now() - t0) / 1000; if (stop.now || t >= plan.dur) { clearInterval(timer); ok(); return; } draw(g, t); step(t / plan.dur, true); }, 1000 / plan.fps); });
+    await new Promise<void>((ok) => { const timer = setInterval(() => { const t = (performance.now() - t0) / 1000; if (stop.now || t >= f.dur) { clearInterval(timer); ok(); return; } draw(g, f, t); step(t / f.dur, true); }, 1000 / f.fps); });
     rec.stop(); await done; check();
     return { blob: new Blob(parts, { type: type.split(";")[0] }), ext: type.includes("mp4") ? "mp4" : "webm" };
   } finally { node.disconnect(); void ctx.close(); }

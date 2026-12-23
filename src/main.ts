@@ -1,31 +1,43 @@
 import raw from "./topics.json";
 import book from "./videos.json";
-import { Cancelled, draw, Mic, Player, save, shoot, type Film } from "./film.ts";
-import { ics, late, upcoming } from "./calendar.ts";
+import ledger from "./history.json";
+import { Cancelled, draw, Mic, Player, reel, save, shoot, type Film } from "./film.ts";
+import { ics, late, nextLook, upcoming } from "./calendar.ts";
 import { notice } from "./notice.ts";
+import { judge, type History, type Judged, type Vow } from "./oracle.ts";
+import { first, second } from "./scene.ts";
 import { cited, tally, videoId, type Videos } from "./videos.ts";
-import { answers, lineup, render, shown, spot } from "./view.ts";
-import { ask, day, facts, hook, post, type Topic } from "./story.ts";
+import { answers, bets, lineup, render, shown, spot, trial } from "./view.ts";
+import { AIS, ask, day, facts, hook, josa, post, vow, type Topic } from "./story.ts";
 import "./style.css";
 
-const BASE = import.meta.env.BASE_URL, all = raw as Topic[], videos = book as Videos, list = lineup(all, videos);
+const BASE = import.meta.env.BASE_URL, all = raw as Topic[], videos = book as Videos, past = ledger as History, list = lineup(all, videos);
 const root = document.getElementById("app")!, slugOf = () => location.pathname.match(/\/t\/([^/]+)/)?.[1] ?? null;
-if (!root.firstElementChild) root.innerHTML = render(all, slugOf(), BASE, videos);
+if (!root.firstElementChild) root.innerHTML = render(all, slugOf(), BASE, videos, past);
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const stage = $<HTMLCanvasElement>("stage"), player = new Player(stage.getContext("2d", { alpha: false })!), note = $("note"), mine = $<HTMLInputElement>("mine");
+// 글꼴 조각이 하나씩 바뀌면 제목이 얼룩져 보인다. 이 화면에 쓰는 글자가 다 온 뒤 한 번에 바꾼다
+void document.fonts.load('400 28px "Jua"', [...new Set(root.innerText)].join("")).then(() => document.documentElement.classList.add("fonts"), () => {});
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const read = <T>(k: string, or: T): T => { try { return (JSON.parse(localStorage.getItem(k) ?? "null") as T) ?? or; } catch { return or; } };
+type Kept = Vow & { told?: boolean };
+const vows = () => read<Kept[]>("vows", []), keepVows = (x: Kept[]) => localStorage.setItem("vows", JSON.stringify(x.slice(0, 60)));
+const mineFor = (t: Topic) => vows().find((v) => v.slug === t.slug && v.week === t.week)?.pick ?? null;
+/** 2편을 만드는 중이면 지난 예언과 그 결과 */
+type Part = { v: Vow; j: Judged; trial: boolean };
+let part: Part | null = null;
 
 let topic = list.find((t) => t.slug === slugOf()) ?? list[0], film: Film | null = null, voices: Float32Array[] | null = null, turn = 0, busy = false;
 const say = (s: string) => (note.textContent = s);
 
 async function build(show: "loop" | "end" = "loop") {
   const my = ++turn; player.stop(); const slow = setTimeout(() => say(navigator.onLine ? notice.slow : notice.offline), 3500);
-  try { const f = await shoot(topic, mine.value.trim(), voices); if (my !== turn) return; film = player.film = f; if ([notice.slow, notice.broken, notice.offline].includes(note.textContent!)) say(""); }
+  try { const f = part ? await reel(sequelShow(part), voices) : await shoot(topic, mine.value.trim(), voices, mineFor(topic)); if (my !== turn) return; film = player.film = f; if ([notice.slow, notice.broken, notice.offline].includes(note.textContent!)) say(""); }
   catch { if (my === turn) { const again = Object.assign(document.createElement("button"), { textContent: "다시 만들기" }); again.onclick = () => { say(""); void build(show); }; note.replaceChildren(navigator.onLine ? notice.broken : notice.offline, again); } return; }
   finally { clearTimeout(slow); }
-  $("poster").hidden = true; document.body.style.setProperty("--bg", film.plan.look.bg); document.body.style.setProperty("--soft", film.plan.look.soft);
-  const end = film.plan.scenes.at(-1)!;
-  if (show === "end") player.still(end.t0 + 1.2); else if (calm) player.still(film.plan.cover); else loop();
+  $("poster").hidden = true; document.body.style.setProperty("--bg", film.look.bg); document.body.style.setProperty("--soft", film.look.soft);
+  if (show === "end") player.still(film.end); else if (calm) player.still(film.cover); else loop();
   $("play").hidden = false;
 }
 // 소리 없이 되풀이해서 보여 주다가, 누르면 처음부터 소리와 함께
@@ -33,9 +45,9 @@ const loop = () => { player.onend = loop; player.play(false); };
 $("play").onclick = () => { if (player.playing && !player.muted) { player.stop(); $("play").textContent = "소리 켜고 보기"; return; } player.onend = () => { $("play").textContent = "다시 보기"; }; player.play(true); $("play").textContent = "멈추기"; };
 
 function pick(t: Topic, push = true) {
-  if (busy || t === topic) return; topic = t; voices = null; voice(); mine.value = ""; say("");
+  if (busy || (t === topic && !part)) return; topic = t; part = null; voices = null; voice(); mine.value = ""; say("");
   for (const a of $("topics").querySelectorAll("a")) if (a.dataset.slug === t.slug) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
-  mine.placeholder = `예: ${facts(t).groups[0][0]}`; $("hook").textContent = hook(facts(t), t.label); $("answers").innerHTML = answers(t); $("shown").innerHTML = shown(videos, t); $("spot").innerHTML = spot(videos, t); $("from").querySelector("a")!.href = ask(t); $("play").textContent = "소리 켜고 보기";
+  mine.placeholder = `예: ${facts(t).groups[0][0]}`; $("hook").textContent = hook(facts(t), t.label); $("answers").innerHTML = answers(t); $("shown").innerHTML = shown(videos, t); $("spot").innerHTML = spot(videos, t); $("betting").innerHTML = bets(past, t); $("try").innerHTML = trial(t); drawVow(); drawPart(); $("from").querySelector("a")!.href = ask(t); $("play").textContent = "소리 켜고 보기";
   if (push) history.pushState(null, "", `${BASE}t/${t.slug}/`); document.title = `${t.label} 숏츠 만들기 | 팻말 들어`; void build();
 }
 document.addEventListener("click", (e) => {
@@ -50,7 +62,7 @@ let wait = 0; mine.oninput = () => { voices = null; voice(); clearTimeout(wait);
 function voice() { $("quiet").setAttribute("aria-pressed", String(!voices)); $("speak").setAttribute("aria-pressed", String(!!voices)); $("speak").textContent = voices ? "다시 녹음하기" : "내 목소리 넣기"; $("voice-note").textContent = voices ? "내 목소리가 들어갔습니다. 내 1등이나 주제를 바꾸면 다시 녹음해야 해요." : "내 목소리를 넣으면 말하는 길이에 맞춰 장면이 바뀝니다."; }
 $("quiet").onclick = () => { if (voices && !busy) { voices = null; voice(); void build(); } };
 $("speak").onclick = async () => {
-  if (busy || !film) return; player.stop(); const booth = $<HTMLDialogElement>("booth"), cues = film.plan.cues, mic = new Mic(); let at = -1;
+  if (busy || !film) return; player.stop(); const booth = $<HTMLDialogElement>("booth"), cues = film.cues, mic = new Mic(); let at = -1;
   try { await mic.open(); } catch (e) { const n = (e as Error).name; say(n === "NotAllowedError" ? "마이크를 허용해야 녹음할 수 있어요. 주소창 옆 자물쇠에서 바꿀 수 있습니다." : n === "NotFoundError" ? "마이크를 찾지 못했습니다." : (e as Error).message); loop(); return; }
   const show = () => { const c = cues[at]; $("count").textContent = c ? `${at + 1} / ${cues.length}` : `${cues.length}줄을 한 번에 녹음합니다`; $("line").textContent = c ? c.speak : "시작을 누르고 보이는 문장을 읽으세요"; $("after").textContent = c ? (cues[at + 1] ? `다음: ${cues[at + 1].speak}` : "마지막 줄") : "한 줄 읽고 다음을 누르면 됩니다. 말투는 바꿔도 좋아요."; $("next").textContent = !c ? "시작" : cues[at + 1] ? "다음" : "끝내기"; };
   const quit = () => { mic.close(); booth.close(); loop(); }; $("stop").onclick = quit; booth.oncancel = (e) => { e.preventDefault(); quit(); };
@@ -62,10 +74,56 @@ $("speak").onclick = async () => {
   show(); booth.showModal();
 };
 
+// ── 예언 ──
+const name = (what: string) => `${topic.label.replace(/\s/g, "-")}-${what}-${topic.week}`;
+const who = (pick: number) => (pick < 0 ? "아무도 안 바꾼다" : `${josa(AIS[pick][1], "이가")} 바꾼다`);
+const tellOf = (t: { slug: string }) => all.find((x) => x.slug === t.slug)?.label ?? "";
+/** 가릴 수 있는 예언만 센다. 연습은 넣지 않는다 */
+const score = () => { const got = vows().map((v) => judge(past, v)?.hit).filter((x) => typeof x === "boolean"); return { all: got.length, hit: got.filter(Boolean).length }; };
+const sequelShow = (p: Part) => second(tellOf(p.v), p.v, p.j, p.trial ? { all: 0, hit: 0 } : score(), mineFor(topic));
+function sequelPost(p: Part) { const l = sequelShow(p).list.map((b) => b.say), t = topic; return { title: l[0].replace(/\.$/, ""), body: `${l.slice(1).join("\n")}\n\n각 AI의 답에서 1등으로 읽힌 이름을 견줬습니다. GenRank.com 순위가 아닙니다.\n출처: GenRank.com ${ask(t)}`, tags: ["AI", "예언", tellOf(p.v).replace(/\s/g, ""), "shorts"] }; }
+const press = (box: HTMLElement, pick: number | null) => { for (const b of box.querySelectorAll<HTMLElement>("[data-pick]")) b.setAttribute("aria-pressed", String(pick !== null && Number(b.dataset.pick) === pick)); };
+const button = (text: string, go: () => void, cls = "") => Object.assign(document.createElement("button"), { type: "button", textContent: text, className: cls, onclick: go });
+function drawVow() {
+  const pick = mineFor(topic), n = $("vow-note"); press($("betting"), pick);
+  if (pick === null) { n.textContent = "고르면 마지막 장면에 들어가요."; return; }
+  n.replaceChildren(`적어 뒀습니다. ${vow(pick)} `, button("확인하는 날 달력에 넣기", () => { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([ics(topic.week, `${location.origin}${BASE}`, upcoming(topic.week, new Date()), `예언 확인: ${topic.label}`)], { type: "text/calendar" })), download: "oracle.ics" }); a.click(); }, "plain"));
+}
+$("betting").onclick = (e) => {
+  const b = (e.target as Element).closest<HTMLElement>("[data-pick]"); if (!b || busy) return; const pick = Number(b.dataset.pick), rest = vows().filter((v) => v.slug !== topic.slug || v.week !== topic.week);
+  keepVows(mineFor(topic) === pick ? rest : [{ slug: topic.slug, week: topic.week, pick }, ...rest]); voices = null; voice(); drawVow(); drawRecord(); void build("end");
+};
+/** 지난주로 해 보는 연습. 바로 결과를 열고 2편까지 볼 수 있다 */
+$("try").onclick = (e) => {
+  const b = (e.target as Element).closest<HTMLElement>("[data-pick]"); if (!b) return; const v = { slug: topic.slug, week: topic.before, pick: Number(b.dataset.pick) }, j = judge(past, v); if (!j) return; press($("trial"), v.pick);
+  const li = (i: number) => { const x = document.createElement("li"); if (j.moved[i]) x.className = "new"; x.append(Object.assign(document.createElement("b"), { textContent: AIS[i][1] }), Object.assign(document.createElement("span"), { textContent: j.moved[i] === false ? `그대로 ${j.now[i].slice(0, 2).join(", ")}` : `${j.was[i].slice(0, 2).join(", ") || "답 없음"} → ${j.now[i].slice(0, 2).join(", ") || "답 없음"}` })); return x; };
+  const list = document.createElement("ul"); list.className = "turned"; list.append(...AIS.map((_, i) => li(i)));
+  $("opened").replaceChildren(Object.assign(document.createElement("p"), { className: `ruling${j.hit ? " hit" : ""}`, textContent: j.hit === null ? "가릴 수 없는 예언입니다" : j.hit ? "맞았습니다!" : "빗나갔습니다" }), list, button("이걸로 2편 만들어 보기", () => showPart({ v, j, trial: true }), "go2"));
+};
+function showPart(p: Part) { const t = all.find((x) => x.slug === p.v.slug)!; if (t !== topic) pick(t); part = p; voices = null; voice(); drawPart(); void build(); scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); }
+function drawPart() {
+  const n = $("part"); n.hidden = !part; document.body.classList.toggle("two", !!part); if (!part) { $("hook").textContent = hook(facts(topic), topic.label); return; }
+  $("hook").textContent = sequelShow(part).list[0].say; n.replaceChildren(Object.assign(document.createElement("b"), { className: "flag", textContent: part.trial ? "2편 연습" : "2편" }), part.j.hit === null ? "무효 " : part.j.hit ? "맞은 예언입니다. " : "빗나간 예언입니다. ", button("이번 주 1편으로 돌아가기", () => { part = null; voices = null; voice(); drawPart(); void build(); }, "plain"));
+}
+function drawRecord() {
+  const s = score(), all2 = vows(); $("record").hidden = !all2.length; $("score").textContent = s.all ? `${s.all}번 중 ${s.hit}번 맞혔습니다.` : "아직 결과가 나온 예언이 없습니다.";
+  $("vows").replaceChildren(...all2.map((v) => {
+    const j = judge(past, v), li = document.createElement("li"), when = `${day(v.week)} 주 ${tellOf(v)}`; li.append(Object.assign(document.createElement("b"), { textContent: `${when}, ${who(v.pick)}` }), Object.assign(document.createElement("span"), { textContent: !j ? `${day(nextLook(v.week).toISOString().slice(0, 10))} 월요일에 확인` : j.hit === null ? notice.void : j.hit ? "맞음" : "빗나감", className: j?.hit ? "hit" : "" }));
+    if (j && j.hit !== null) li.append(button("2편 만들기", () => showPart({ v, j, trial: false }), "plain")); return li;
+  }));
+}
+/** 다시 왔을 때: 결과가 나온 예언이 있으면 2편을 먼저 튼다 */
+function openResults() {
+  const fresh = vows().filter((v) => !v.told && judge(past, v)); if (!fresh.length) return;
+  const got = fresh.map((v) => ({ v, j: judge(past, v)! })), good = got.filter((x) => x.j.hit).length, main = got.find((x) => x.j.hit) ?? got.find((x) => x.j.hit === false);
+  banner(`예언 ${got.length}개의 결과가 나왔습니다. ${good}개 맞혔어요.${main ? " 2편을 준비해 뒀습니다." : ""}`); keepVows(vows().map((v) => (judge(past, v) ? { ...v, told: true } : v)));
+  if (main && !slugOf()) { const t = list.find((x) => x.slug === main.v.slug); if (t) { if (t !== topic) pick(t, false); part = { ...main, trial: false }; drawPart(); } }
+}
+
 // ── 카메라로 같이 찍기 ──
 $("shoot").onclick = async () => {
   if (busy) return; player.stop(); const b = $<HTMLButtonElement>("shoot"), box = $<HTMLDialogElement>("duet"); b.disabled = true;
-  try { const { open } = await import("./duet.ts"); await open(box, topic, mine.value.trim(), give, copy); box.addEventListener("close", loop, { once: true }); } catch { say(navigator.onLine ? notice.broken : notice.offline); loop(); }
+  try { const { open } = await import("./duet.ts"); const p = part, t = topic, m = mine.value.trim(), pick = mineFor(t); await open(box, name(p ? "part2" : "with-me"), (side) => (p ? sequelShow(p) : first(t, m, side, pick)), give, copy); box.addEventListener("close", loop, { once: true }); } catch { say(navigator.onLine ? notice.broken : notice.offline); loop(); }
   b.disabled = false;
 };
 
@@ -75,8 +133,8 @@ $("save").onclick = async () => {
   if (busy || !film) return; busy = true; stop.now = false; player.stop(); $("save").hidden = true; $("play").hidden = true; $("bar").hidden = false; const bar = $("bar").querySelector("progress")!, g = stage.getContext("2d")!;
   for (const x of [mine, $<HTMLButtonElement>("speak"), $<HTMLButtonElement>("quiet")]) x.disabled = true;
   try {
-    const made = await save(film, (k, slow) => { bar.value = k; draw(g, k * film!.plan.dur); say(slow ? `영상 길이만큼 걸립니다. 화면을 켜 두세요. ${Math.round(k * 100)}%` : `만드는 중 ${Math.round(k * 100)}%`); }, stop);
-    Object.assign(window, { made: made.blob }); await hand(new File([made.blob], `${topic.label.replace(/\s/g, "-")}-${topic.week}.${made.ext}`, { type: made.blob.type }));
+    const made = await save(film, (k, slow) => { bar.value = k; draw(g, film!, k * film!.dur); say(slow ? `영상 길이만큼 걸립니다. 화면을 켜 두세요. ${Math.round(k * 100)}%` : `만드는 중 ${Math.round(k * 100)}%`); }, stop);
+    Object.assign(window, { made: made.blob }); await hand(new File([made.blob], `${name(part ? "part2" : "signs")}.${made.ext}`, { type: made.blob.type }));
     const done = new Set<string>(JSON.parse(localStorage.getItem("done") ?? "[]")); done.add(topic.slug + topic.week); localStorage.setItem("done", JSON.stringify([...done])); mark();
   } catch (e) { say(e instanceof Cancelled ? "그만두었습니다." : `저장하지 못했습니다. ${(e as Error).message}`); }
   busy = false; for (const x of [mine, $<HTMLButtonElement>("speak"), $<HTMLButtonElement>("quiet")]) x.disabled = false; $("bar").hidden = true; $("save").hidden = false; $("play").hidden = false; loop();
@@ -92,12 +150,11 @@ async function hand(file: File) {
   const b = Object.assign(document.createElement("button"), { textContent: "사진첩에 넣거나 바로 올리기" }); note.replaceChildren("영상이 완성됐습니다. ", b); b.onclick = () => void give(file); // 다 만든 뒤 단추를 한 번 더 누르게 한다
 }
 const mark = () => { const done = new Set<string>(JSON.parse(localStorage.getItem("done") ?? "[]")); for (const a of $("topics").querySelectorAll("a")) a.classList.toggle("done", done.has(a.dataset.slug! + topic.week)); };
-async function copy(): Promise<string> { const p = post(topic, mine.value.trim()); try { await navigator.clipboard.writeText(`${p.title}\n\n${p.body}\n\n${p.tags.map((x) => `#${x}`).join(" ")}`); return "제목과 설명을 복사했습니다. 출처도 들어 있어요."; } catch { return "복사가 막혔습니다. 브라우저 설정을 확인해 주세요."; } }
+async function copy(): Promise<string> { const p = part ? sequelPost(part) : post(topic, mine.value.trim(), mineFor(topic)); try { await navigator.clipboard.writeText(`${p.title}\n\n${p.body}\n\n${p.tags.map((x) => `#${x}`).join(" ")}`); return "제목과 설명을 복사했습니다. 출처도 들어 있어요."; } catch { return "복사가 막혔습니다. 브라우저 설정을 확인해 주세요."; } }
 $("copy").onclick = async () => say(await copy());
 $("remind").onclick = () => { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([ics(topic.week, location.origin + BASE, upcoming(topic.week, new Date()))], { type: "text/calendar" })), download: "next-story.ics" }); a.click(); $("remind").textContent = "파일을 열면 달력에 들어갑니다"; };
 // ── 알림: 늦어진 답, 지켜보는 영상 ──
 type Track = { id: string; url: string; seen: string };
-const read = <T>(k: string, or: T): T => { try { return JSON.parse(localStorage.getItem(k) ?? "") as T; } catch { return or; } };
 const tracks = () => read<Track[]>("tracks", []), keep = (x: Track[]) => localStorage.setItem("tracks", JSON.stringify(x));
 const hits = (id: string) => cited(videos).filter((c) => c.id === id), newest = tally(videos).to;
 const label = (slug: string) => all.find((t) => t.slug === slug)?.label ?? "";
@@ -115,5 +172,5 @@ const days = late(topic.week, new Date()); if (days) banner(notice.stale(topic.w
 const waiting = tracks().filter((x) => x.seen < newest); // 지난번에 온 뒤로 새 답이 들어왔다
 if (waiting.length) { const found = waiting.filter((x) => hits(x.id).some((h) => h.week > x.seen)); banner(found.length ? `지켜보던 영상 ${found.length}편을 AI가 근거로 들었습니다. ${told(found[0].id)}.` : `${day(newest)} 주의 새 답이 들어왔습니다. 지켜보던 영상 ${waiting.length}편은 아직 나오지 않았습니다.`); keep(tracks().map((x) => ({ ...x, seen: newest }))); }
 addEventListener("offline", () => say(notice.offline));
-drawTracks();
+drawTracks(); drawVow(); drawRecord(); openResults();
 mark(); void build();

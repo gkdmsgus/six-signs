@@ -74,8 +74,10 @@ function twist(f: Facts): string {
   return `지난주에도 같은 질문을 받았는데, 답을 완전히 바꾼 AI는 없었습니다.`;
 }
 
+/** 예언 한 줄. -1은 아무도 안 바꾼다 */
+export const vow = (pick: number) => (pick < 0 ? "다음 주에는 아무도 답을 안 바꿉니다." : `다음 주에는 ${josa(AIS[pick][1], "이가")} 답을 바꿉니다.`);
 /** 영상 대본. mine은 만드는 사람이 고른 1등 */
-export function script(t: Topic, mine = ""): Line[] {
+export function script(t: Topic, mine = "", pick: number | null = null): Line[] {
   const f = facts(t);
   return [
     { kind: "hook", say: hook(f, t.label) },
@@ -83,13 +85,13 @@ export function script(t: Topic, mine = ""): Line[] {
     ...f.now.map((x, i): Line => ({ kind: "reveal", ai: i, say: sign(f, i).slice(0, 2).join(", ") || "1등을 대지 않았습니다" })),
     { kind: "count", say: count(f) },
     { kind: "twist", say: twist(f) },
-    { kind: "end", say: mine ? `제 1등은 ${mine}. 여러분은요?` : "여러분의 1등은 뭔가요?" },
+    { kind: "end", say: pick !== null ? `${mine ? `제 1등은 ${mine}. ` : ""}${vow(pick)} 여러분은요?` : mine ? `제 1등은 ${mine}. 여러분은요?` : "여러분의 1등은 뭔가요?" },
   ];
 }
 export const source = (t: Topic) => `출처: GenRank.com ${t.week.slice(0, 4)}년 ${DAY(t.week)} 주`;
-export function post(t: Topic, mine = "") {
+export function post(t: Topic, mine = "", pick: number | null = null) {
   const f = facts(t);
-  return { title: hook(f, t.label).replace(/\.$/, ""), body: `질문: ${t.question}\n\n${mine ? `제 1등: ${mine}\n` : ""}${f.now.map((x, i) => `${x.ai}: ${sign(f, i).join(", ") || "1등을 대지 않음"}`).join("\n")}\n\n각 AI의 답에서 1등으로 읽힌 이름을 셌습니다. 1등을 여럿 부른 AI는 모두 셌습니다. GenRank.com 순위가 아닙니다. AI가 부른 이름이라 품질 순서도 아닙니다.\n${source(t)}\nhttps://www.genrank.com/ko-kr/q/${t.slug}`, tags: [t.label.replace(/\s/g, ""), "AI추천", "AI비교"] };
+  return { title: hook(f, t.label).replace(/\.$/, ""), body: `질문: ${t.question}\n\n${mine ? `제 1등: ${mine}\n` : ""}${pick !== null ? `제 예언: ${vow(pick)}\n` : ""}${f.now.map((x, i) => `${x.ai}: ${sign(f, i).join(", ") || "1등을 대지 않음"}`).join("\n")}\n\n각 AI의 답에서 1등으로 읽힌 이름을 셌습니다. 1등을 여럿 부른 AI는 모두 셌습니다. GenRank.com 순위가 아닙니다. AI가 부른 이름이라 품질 순서도 아닙니다.\n${source(t)}\nhttps://www.genrank.com/ko-kr/q/${t.slug}`, tags: [t.label.replace(/\s/g, ""), "AI추천", "AI비교"] };
 }
 
 /** 모든 주제를 합쳐서 본 이번 주. 두 주 모두 1등을 부른 경우만 센다 */

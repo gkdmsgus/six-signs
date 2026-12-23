@@ -22,8 +22,8 @@ await send("Page.enable"); await send("Page.navigate", { url: URL0 }); await wai
 const [part, of] = (only?.startsWith("cover") ? only.slice(5) || "1/1" : "1/1").split("/").map(Number);
 if (only !== "docs") for (const t of [null, ...list].filter((_, i) => i % of === part - 1)) {
   const got = await run(`const F=await import("/src/film.ts"), t=${JSON.stringify(t ?? list[0])};
-    const {plan}=await F.shoot(t); const c=document.createElement("canvas"); c.width=540; c.height=960; const g=c.getContext("2d",{alpha:false}); const at=plan.scenes.find(s=>s.kind==="twist").t0-0.25; F.draw(g,at); const cover=c.toDataURL("image/webp",0.82);
-    const o=document.createElement("canvas"); o.width=1200; o.height=630; const p=o.getContext("2d"); p.fillStyle=plan.look.bg; p.fillRect(0,0,1200,630); const big=document.createElement("canvas"); big.width=1080; big.height=1920; F.draw(big.getContext("2d",{alpha:false}),at);
+    const film=await F.shoot(t), {plan}=film; const c=document.createElement("canvas"); c.width=540; c.height=960; const g=c.getContext("2d",{alpha:false}); const at=plan.scenes.find(s=>s.kind==="twist").t0-0.25; F.draw(g,film,at); const cover=c.toDataURL("image/webp",0.82);
+    const o=document.createElement("canvas"); o.width=1200; o.height=630; const p=o.getContext("2d"); p.fillStyle=plan.look.bg; p.fillRect(0,0,1200,630); const big=document.createElement("canvas"); big.width=1080; big.height=1920; F.draw(big.getContext("2d",{alpha:false}),film,at);
     p.drawImage(big,0,560,960,760,632,96,552,437); p.fillStyle="#2b3350"; p.font="400 74px Jua"; p.textBaseline="top"; const words=${JSON.stringify(t ? `${t.label} 숏츠 한 편 만들기` : "숏츠 빈자리, AI 여섯과 같이 찍기")}.split(" "); let line="",y=110; for(const w of words){const n=line?line+" "+w:w; if(p.measureText(n).width>560&&line){p.fillText(line,56,y);y+=90;line=w}else line=n} p.fillText(line,56,y); p.font="800 27px 'Noto Sans KR'"; p.fillStyle="#59617a"; p.fillText("팻말 들어",58,y+112); p.fillText("출처: GenRank.com",58,548);
     return {cover, og:o.toDataURL("image/png"), over:F.overflowed()}`);
   if (got.over.length && (!t || spice(t) > 0)) throw new Error(`글자가 넘침: ${got.over}`);
@@ -39,11 +39,13 @@ navigator.mediaDevices.getUserMedia=async()=>c.captureStream(30);HTMLCanvasEleme
 const tap = `{const c=document.querySelector(".frame canvas");for(const k of["pointerdown","pointerup"])c.dispatchEvent(new PointerEvent(k,{pointerId:1,clientY:300,bubbles:true}))}`;
 await size(375, 812); await send("Page.navigate", { url: URL0 }); await wait(6000); await shot("mobile-1-first");
 await run(`document.getElementById("gaps").scrollIntoView()`); await wait(400); await shot("mobile-2-gaps");
+await run(`document.querySelector('#bets [data-pick="5"]').click(); document.querySelector(".vow").scrollIntoView({block:"center"})`); await wait(500); await shot("mobile-5-oracle");
+await run(`document.querySelector('#trial [data-pick="5"]').click(); document.querySelector(".go2").click()`); await wait(4600); await run(`scrollTo(0,0)`); await wait(200); await shot("mobile-6-part2"); await run(`document.querySelector("#part button").click()`);
 await run(stand + `document.getElementById("shoot").click()`); await wait(2000); await run(`document.querySelector(".rec").click()`); await wait(3400); await run(tap + tap); await wait(7600); await shot("mobile-3-together");
 await run(`document.querySelector(".ctl button").click(); document.getElementById("track").scrollIntoView({block:"center"})`); await wait(400); await shot("mobile-4-watch");
 const wide: string[] = []; for (const w of [320, 360, 375, 390, 412, 430, 768, 1024, 1280]) { await size(w, 812); await wait(250); const s = await run(`return document.documentElement.scrollWidth`); if (s > w) wide.push(`${w}→${s}`); }
 if (wide.length) throw new Error(`옆으로 넘침: ${wide}`); console.log("폭 320~1280 아홉 가지에서 옆으로 넘치지 않음");
 await size(1280, 860); await send("Page.navigate", { url: `${URL0}t/${rank[0]}/` }); await wait(9500); await shot("desktop");
-console.log("설명서 사진 5장");
+console.log("설명서 사진 7장");
 }
  await send("Browser.close"); chrome.kill();

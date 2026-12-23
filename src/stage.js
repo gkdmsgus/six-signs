@@ -75,6 +75,7 @@ export async function init(plan) {
     else { see(tw.t0 + 0.2, [0, 0]); feel(tw.t0 + 0.2, "joy"); hops.push({ t: tw.v0 + 0.2, h: 10, d: 0.3 }, { t: tw.v0 + 0.6, h: 10, d: 0.3 }); }
     if (shown) hops.push({ t: tw.t0 + 0.32, h: 20, d: 0.28 });
     see(end.t0, [0, 0]); feel(end.t0, "grin");
+    if (P.vow !== null && P.vow >= 0) { if (i === P.vow) { see(end.t0 + 0.5, [0.8, 0.4]); feel(end.t0 + 0.5, "wobble"); } else { see(end.t0 + 0.5 + 0.03 * a.seat, toward(a, ...pos(A[P.vow]))); feel(end.t0 + 0.5, "o"); } } // 예언에 걸린 한 명을 모두가 쳐다본다
     for (let u = end.t0 + 0.25 + a.seat * 0.09; u < P.dur - 0.3; u += 1.25) hops.push({ t: u, h: 26, d: 0.36 });
     gaze.sort((x, y) => x.t - y.t); mood.sort((x, y) => x.t - y.t);
     return { gaze, mood, hops, pop: popAt[i], shade: tint(BODY[i], INK, 0.38), light: tint(BODY[i], "#ffffff", 0.55) };
@@ -125,7 +126,7 @@ function plate(names, more, tone, old) {
   if (names.length === 1) { const long = names[0].includes(" "), one = long ? tryFit(names[0], 240, 56, 38, 1) : fit(names[0], 240, 56, 24, 1), ft = one ?? tryFit(names[0], 220, 40, 26, 2) ?? fit(names[0], 232, 28, 20, 3); s += lines(0, ft.lines.length > 2 ? 11 : ft.lines.length > 1 ? 9 : 8, ft, { fill: ink }, 1.06); }
   else { const size = Math.min(...names.map((n) => fit(n, 214, 38, 20, 1).size)); s += T(0, -11, names[0], { size, fill: ink }) + T(0, 28, names[1], { size, fill: ink }); }
   if (more) s += pill(96, -60, `외 ${more}`, { size: 22, bg: INK });
-  if (old) s += pill(-92, -56, "지난주", { size: 22, bg: "#737b90" });
+  if (old) s += pill(-92, -56, old === true ? "지난주" : old, { size: 22, bg: "#737b90" });
   return s;
 }
 /** 몸 한 벌: 그림자, 발, 몸, 팻말, 팔. 팻말은 up(0~1)만큼 들고 shrug(0~1)만큼 어깨를 으쓱한다 */
@@ -231,7 +232,7 @@ function twist(t) {
 }
 function ending(t) {
   const v = show(t, K.end.t0, 1e9); if (!v) return "";
-  const say = K.end.subs.map((x) => x.text).join(" "), ft = fit(say, 850, 100, 56, 2), pulse = 1 + 0.025 * Math.sin((t - K.end.t0) * 5), chip = back((t - K.end.t0 - 0.5) / 0.3);
+  const say = K.end.subs.map((x) => x.text).join(" "), ft = tryFit(say, 850, 100, 56, 2) ?? fit(say, 850, 72, 44, 3), pulse = 1 + 0.025 * Math.sin((t - K.end.t0) * 5), chip = back((t - K.end.t0 - 0.5) / 0.3);
   let s = G(lines(0, 0, ft, { stroke: "#fff", sw: 20 }, 1.12), CX, 356, v.in * pulse, v.in * pulse, -1.5);
   s += G(pill(0, 0, "댓글로 알려 주세요", { size: 34, bg: P.look.accent }), CX, 498, chip, chip);
   // 출처는 끝 장면에서 읽히는 크기로
@@ -285,12 +286,20 @@ export function actor(i, { x, y, s, look, mood, pop, names, more, tone, old, emp
 }
 /** 카메라 화면 위의 자막. y는 맨 아랫줄 자리이고 위로 쌓인다 */
 export function words(s, y, { size = 74, fill = INK, edge = "#fff", max = 2, tag = "", bg = INK, k = 1 } = {}) {
-  const ft = fit(s, 850, size, 40, max), up = ((ft.lines.length - 1) * ft.size * 1.16) / 2;
+  s = s.replace(/(한|두|세|네|다섯|여섯) 명/g, "$1\u00a0명").replace(/(구글|네이버) AI ?/g, (m) => m.trimEnd().replace(" ", "\u00a0") + (m.endsWith(" ") ? "\u00a0" : "")); // 한 덩어리는 줄을 넘기지 않는다
+  let ft = fit(s, 850, size, 40, max);
+  if (ft.lines.length === 2) for (let w = 820; w > 420; w -= 30) { const l = wrap(s, w, ft.size, "J"); if (l.length > 2 || l.some((x) => wid(x, ft.size) > w)) break; ft = { ...ft, lines: l }; } // 두 줄의 길이를 비슷하게
+  const up = ((ft.lines.length - 1) * ft.size * 1.16) / 2;
   return G((tag ? pill(0, -up - ft.size * 0.5 - 40, tag, { size: 34, bg }) : "") + lines(0, 0, ft, { stroke: edge, sw: 18, fill }), CX, y - up, 0.9 + 0.1 * k);
 }
 /** 내가 드는 팻말 */
 export function myBoard(name, y, k, t) {
   return G(`<rect x="-300" y="-66" width="600" height="150" rx="30" fill="${INK}" opacity=".16"/><rect x="-300" y="-75" width="600" height="150" rx="30" fill="#fff" stroke="${INK}" stroke-width="7"/><rect x="-262" y="-60" width="524" height="13" rx="6.5" fill="#c4482f"/>` + lines(0, 13, fit(name, 530, 92, 44, 1), {}) + pill(0, -84, "내 1등", { size: 32, bg: "#c4482f" }), CX, y, k, k, (1 - cl(k)) * -10 + Math.sin(t * 2.4) * 1.3);
+}
+/** 카메라 없이 찍을 때의 바탕 */
+export function room(look, t) {
+  const d = n1((t * 14) % 96);
+  return `<defs><pattern id="pt" width="96" height="96" patternUnits="userSpaceOnUse" patternTransform="translate(${d} ${d})"><g fill="${look.soft}" stroke="${look.soft}"><circle cx="24" cy="24" r="6"/><circle cx="72" cy="72" r="6"/></g></pattern></defs><rect width="${W}" height="${H}" fill="${look.bg}"/><rect width="${W}" height="${H}" fill="url(#pt)"/><circle cx="120" cy="90" r="230" fill="${look.soft}"/><circle cx="1000" cy="1780" r="300" fill="${look.soft}"/>`;
 }
 export const ease = { back, out: eo, bump };
 export const credit = (s, y) => T(CX, y, s, { f: "N", size: 26, stroke: "#fff", sw: 7 });
