@@ -244,6 +244,8 @@ footer .plain { padding: 10px 0; }
 .intro { inset: 0 0 auto 0; height: 52%; background: var(--bg); color: var(--ink); display: grid; align-content: center; justify-items: start; gap: 10px; padding: 20px 24px 0; pointer-events: auto !important; }
 .intro h2 { font-size: 30px; } .intro ul { padding: 0; list-style: none; display: grid; gap: 5px; font-size: 16px; line-height: 1.45; }
 .intro li { padding-left: 18px; position: relative; } .intro li::before { content: ""; position: absolute; left: 0; top: .650em; width: 8px; height: 8px; border-radius: 50%; background: var(--hot); }
+@media (max-height: 780px) { .intro { gap: 5px; padding: 10px 20px 0; } .intro h2 { font-size: 24px; } .intro ul { gap: 3px; font-size: 15px; line-height: 1.38; } } @media (max-height: 640px) { .intro { padding-top: 0; gap: 4px; } .intro li:first-child { display: none; } } /* 주소창 때문에 낮아진 화면에서도 제목이 잘리지 않게 */
+.counting .time { visibility: hidden; } /* 셋 둘 하나와 겹치지 않게 */
 .pre .hud, .pre .tele, .frame:has(.wrong:not([hidden])) .tele, .frame:has(.wrong:not([hidden])) .hud { display: none; }
 .duet .go { background: var(--hot); color: #fff; font-size: 21px; border-radius: var(--r); padding: 0 26px 1px; min-height: 56px; box-shadow: 0 5px 0 var(--hot-d); margin-top: 6px; }
 .duet .go:active { translate: 0 4px; box-shadow: 0 1px 0 var(--hot-d); }

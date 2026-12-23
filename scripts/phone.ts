@@ -44,6 +44,11 @@ await run(`document.querySelector('nav [data-room="studio"]').click();document.g
 await run(`document.querySelector('#bets [data-pick="1"]').click();document.querySelector(".go2").click()`); await wait(1500); if (!(await run(`return !document.getElementById("studio").hidden&&document.body.classList.contains("two")`))) miss("2편이 찍기 방에서 열리지 않음"); await report("2편을 연 화면");
 await run(`document.querySelector("#part button").click()`); await wait(600);
 await run(`const c=document.createElement("canvas");c.width=720;c.height=1280;const g=c.getContext("2d");setInterval(()=>{g.fillStyle="#8a8f9c";g.fillRect(0,0,720,1280)},100);navigator.mediaDevices.getUserMedia=async()=>c.captureStream(10);HTMLCanvasElement.prototype.setPointerCapture=()=>{};document.getElementById("shoot").click()`); await wait(1800); await report("촬영 전 안내");
+for (const [w, h] of [[375, 560], [360, 600], [390, 662]]) { // 주소창이 있는 낮은 화면에서도 안내가 잘리지 않는다
+  await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: true }); await wait(250);
+  const whole = await run(`const r=(e)=>e.getBoundingClientRect(),i=document.querySelector(".intro");return r(i.querySelector("h2")).top>=r(i).top&&r(i.lastElementChild).bottom<=r(i).bottom+1`); if (!whole) { fails++; console.log(`  촬영 전 안내가 잘림 ${w}×${h}`); }
+}
+await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 780, deviceScaleFactor: 1, mobile: true }); await wait(200);
 await run(`document.querySelector(".intro .go").click()`); await wait(1500); await report("촬영 화면");
 await run(`document.querySelector(".rec").click()`); await wait(3600); await run(tap + tap); await wait(7600); for (let i = 0; i < 9 && (await run(`return !!document.querySelector(".frame canvas")`)); i++) { await run(tap); await wait(500); } await wait(5000); // 대본 끝까지 넘기면 녹화가 끝난다
 if (!(await run("return !!window.clip&&window.clip.size>100000"))) miss("촬영 결과 파일이 없음"); await report("촬영 결과");
