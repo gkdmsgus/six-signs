@@ -33,6 +33,8 @@ for (const w of [320, 360, 375, 390, 412, 430]) {
   // 첫 화면: 찍기 단추와 다음 결과 날짜가 보이고, 영상이 화면 폭의 대부분을 차지하며 단추에 가리지 않는다
   if (!(await run(`const r=document.getElementById("shoot").getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight`))) miss("첫 화면에 찍기 단추가 안 보임");
   if (!(await run(`const r=document.getElementById("next-look").getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight-60&&r.right<=innerWidth`))) miss("첫 화면에 다음 결과 날짜가 안 보임");
+  // 다시 올 까닭: 결과가 나오는 날과 내기 물음이 찍기 단추에 가리지 않는다
+  if (w >= 360 && !(await run(`const h=document.querySelector("#wager .head").getBoundingClientRect(),f=document.getElementById("faces").getBoundingClientRect(),bar=document.querySelector(".make").getBoundingClientRect();return h.top>=0&&h.bottom<=bar.top&&f.top+20<=bar.top`))) miss("첫 화면에 내기가 안 보임");
   const st = await run(`const r=document.querySelector(".screen").getBoundingClientRect(), bar=document.querySelector(".make").getBoundingClientRect();return {wide:r.width/innerWidth, seen:(Math.min(r.bottom,bar.top)-r.top)/r.height}`);
   if (st.wide < 0.6) miss(`영상이 화면 폭의 ${Math.round(st.wide * 100)}%뿐`); if (st.seen < (w < 360 ? 0.75 : 0.97)) miss(`영상의 ${Math.round(st.seen * 100)}%만 보임`);
   await report(`폭 ${w}`);
@@ -43,13 +45,17 @@ await run(`document.querySelector('nav [data-room="oracle"]').click();document.q
 await run(`document.querySelector('nav [data-room="studio"]').click();document.getElementById("more").click()`); await wait(600); await report("주제 판"); await run(`document.getElementById("sheet-x").click()`);
 await run(`document.querySelector('#bets [data-pick="1"]').click();document.querySelector(".go2").click()`); await wait(1500); if (!(await run(`return !document.getElementById("studio").hidden&&document.body.classList.contains("two")`))) miss("2편이 찍기 방에서 열리지 않음"); await report("2편을 연 화면");
 await run(`document.querySelector("#part button").click()`); await wait(600);
-await run(`const c=document.createElement("canvas");c.width=720;c.height=1280;const g=c.getContext("2d");setInterval(()=>{g.fillStyle="#8a8f9c";g.fillRect(0,0,720,1280)},100);navigator.mediaDevices.getUserMedia=async()=>c.captureStream(10);HTMLCanvasElement.prototype.setPointerCapture=()=>{};document.getElementById("shoot").click()`); await wait(1800); await report("촬영 전 안내");
+await run(`const c=document.createElement("canvas");c.width=720;c.height=1280;const g=c.getContext("2d");setInterval(()=>{g.fillStyle="#8a8f9c";g.fillRect(0,0,720,1280)},100);navigator.mediaDevices.getUserMedia=async()=>c.captureStream(10);HTMLCanvasElement.prototype.setPointerCapture=()=>{};window.handForTest={look:()=>window.__up?{x:860,y:600,tilt:8}:null,close(){}};document.getElementById("shoot").click()`); await wait(1800); await report("촬영 전 안내");
 for (const [w, h] of [[375, 560], [360, 600], [390, 662]]) { // 주소창이 있는 낮은 화면에서도 안내가 잘리지 않는다
   await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: true }); await wait(250);
   const whole = await run(`const r=(e)=>e.getBoundingClientRect(),i=document.querySelector(".intro");return r(i.querySelector("h2")).top>=r(i).top&&r(i.lastElementChild).bottom<=r(i).bottom+1`); if (!whole) { fails++; console.log(`  촬영 전 안내가 잘림 ${w}×${h}`); }
 }
 await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 780, deviceScaleFactor: 1, mobile: true }); await wait(200);
 await run(`document.querySelector(".intro .go").click()`); await wait(1500); await report("촬영 화면");
+// 손을 들면 다음 줄로 넘어가고, 들고만 있으면 더 넘어가지 않고, 내렸다 들면 또 넘어간다
+const line = `return [...document.querySelector(".dots").children].findIndex(d=>d.className==="on")`;
+await run("window.__up=true"); await wait(900); const one = await run(line); await wait(700); const held = await run(line); await run("window.__up=false"); await wait(800); await run("window.__up=true"); await wait(900); const two = await run(line); await run("window.__up=false"); await wait(700);
+if (one !== 1 || held !== 1 || two !== 2) miss(`손을 들어도 줄이 맞게 넘어가지 않음 ${one} ${held} ${two}`); else console.log("손 들기: 들면 한 줄, 들고 있으면 그대로, 내렸다 들면 다음 줄");
 await run(`document.querySelector(".rec").click()`); await wait(3600); await run(tap + tap); await wait(7600); for (let i = 0; i < 9 && (await run(`return !!document.querySelector(".frame canvas")`)); i++) { await run(tap); await wait(500); } await wait(5000); // 대본 끝까지 넘기면 녹화가 끝난다
 if (!(await run("return !!window.clip&&window.clip.size>100000"))) miss("촬영 결과 파일이 없음"); await report("촬영 결과");
 await send("Browser.close"); chrome.kill(); if (fails) { console.error(`고칠 곳 ${fails}건`); process.exit(1); } const md = readFileSync("README.md", "utf8"), mark = /(<!--phone-->)[\s\S]*(<!--\/phone-->)/; writeFileSync("README.md", md.replace(mark, (_, a, b) => `${a}\n| 화면 | 영상 크기 | 가장 작은 글자 | 가장 낮은 대비 | 가장 낮은 단추 | 옆으로 넘침 |\n|---|---|---|---|---|---|\n${table.join("\n")}\n${b}`)); console.log("모두 통과");

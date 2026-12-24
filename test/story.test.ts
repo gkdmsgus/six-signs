@@ -9,6 +9,8 @@ import { notice } from "../src/notice.ts";
 import { beats, POP, same, sequel } from "../src/beats.ts";
 import { habit, judge, lapsed, moved, odds, type History } from "../src/oracle.ts";
 import { empties, finding, lineup, render, shown, spot, usable, watchers } from "../src/view.ts";
+import { palm, Raise, UP, DOWN } from "../src/hand.ts";
+import { first, second } from "../src/scene.ts";
 import { cited, gap, gaps, lead, recent, shelf, span, tally, videoId, type Videos } from "../src/videos.ts";
 
 const ids = ["openai/gpt", "anthropic/claude", "google/gemini", "serpapi/google-ai-overview", "serpapi/naver-ai-overview", "serpapi/naver-ai-mode"];
@@ -123,3 +125,28 @@ test("새 주가 쌓여도 늘 최근 여섯 주만 세고, 말하는 주 수가
   for (const f of ["src/view.ts", "src/videos.ts", "src/main.ts"]) assert.ok(!/여섯 주[의,] |`여섯 주 동안/.test(readFileSync(f, "utf8").replace(/\/\*\*[^*]*\*\/|\/\/.*/g, "")), f);
 });
 test("찍은 영상은 한 번 더 물어본 뒤에만 버린다. 이어지는 편은 번호가 되돌아가지 않는다", () => { const d = readFileSync("src/duet.ts", "utf8"), m = readFileSync("src/main.ts", "utf8"); assert.match(d, /box\.oncancel = \(e\) => \{ e\.preventDefault\(\); end\(\); \}/); assert.match(d, /한 번 더: 저장 안 함/); assert.match(m, /ep: nextEp\(\)/); assert.match(m, /"tracks", "done", "tried"/); });
+test("손 들기: 턱 위로 잠깐 들고 있어야 든 것이고, 한두 번 놓치거나 가슴께로 내려와도 내린 것으로 보지 않는다", () => {
+  const r = new Raise(), h = (y: number, tilt = 0) => ({ x: 800, y, tilt });
+  assert.equal(r.see(h(700), 0), null); assert.equal(r.see(h(700), 100), null); assert.equal(r.see(h(700), 240), "up"); assert.ok(r.up); assert.equal(r.at!.y, 700);
+  assert.equal(r.see(null, 300), null); assert.equal(r.see(h(UP + 70), 400), null); assert.ok(r.up, "든 뒤에는 조금 내려와도 그대로다");
+  assert.equal(r.see(h(DOWN + 90), 500), null); assert.equal(r.see(h(DOWN + 90), 830), "down"); assert.equal(r.see(h(UP + 70), 900), null); assert.equal(r.see(h(UP + 70), 1400), null, "말하면서 하는 손짓 높이로는 들리지 않는다");
+  assert.equal(r.see(h(600, 88), 1500), null); assert.equal(r.see(h(600, 88), 2000), null, "옆으로 누운 손은 세지 않는다");
+  const q = new Raise(); q.see(h(700), 0); assert.equal(q.see(null, 150), null); assert.equal(q.see(h(700), 200), null); assert.equal(q.see(h(700), 360), null, "놓친 때부터 220ms가 다시 차야 한다"); assert.equal(q.see(h(700), 380), "up");
+});
+test("손바닥 자리: 손목과 손가락 뿌리 다섯 점의 가운데이고, 곧게 세운 손은 기울기가 0이다", () => {
+  const pts = Array.from({ length: 21 }, () => ({ x: 0.5, y: 0.5 })); Object.assign(pts, { 0: { x: 0.8, y: 0.5 }, 5: { x: 0.76, y: 0.42 }, 9: { x: 0.8, y: 0.4 }, 13: { x: 0.84, y: 0.42 }, 17: { x: 0.88, y: 0.45 } });
+  const p = palm(pts)!; assert.ok(Math.abs(p.x - 0.816 * 1080) < 1 && Math.abs(p.y - 0.438 * 1080) < 1); assert.ok(Math.abs(p.tilt) < 0.01); assert.equal(palm(pts.slice(0, 5)), null);
+  pts[9] = { x: 0.9, y: 0.5 }; assert.ok(Math.abs(palm(pts)!.tilt - 90) < 0.01); assert.ok(DOWN < 1080, "내린 것으로 보는 높이가 보는 칸 안에 있다");
+});
+test("손에 쥐는 팻말: 줄마다 짧은 말이 있고, 예언과 내 1등은 그 말이 그대로 들어간다", () => {
+  for (const t of usable(all)) { const s = first(t, "", "me", null, lead(videos, t)); s.list.forEach((b, i) => { const w = s.prop(i); assert.ok(w.length > 1 && w.length <= 24, `${t.label} ${b.kind} ${w}`); }); }
+  const t = usable(all)[0], s = first(t, "우리 동네", "me", 2), at = (k: string) => s.prop(s.list.findIndex((b) => b.kind === k));
+  assert.equal(at("mine"), "우리 동네"); assert.equal(at("vow"), "Gemini 바꾼다"); assert.equal(at("ask"), t.label); assert.equal(at("reveal"), "팻말 들어!"); assert.equal(first(t, "", "me", -1).prop(first(t, "", "me", -1).list.findIndex((b) => b.kind === "vow")), "안 바꾼다");
+  const v = { slug: t.slug, week: t.before, pick: 0 }, j = judge(past, v)!, two = second(t.label, v, j, { all: 3, hit: 2 }, null); two.list.forEach((_, i) => assert.ok(two.prop(i).length > 1)); assert.equal(two.prop(two.list.findIndex((b) => b.kind === "verdict")), j.hit === null ? "무효" : j.hit ? "적중!" : "빗나감");
+  const d = readFileSync("src/duet.ts", "utf8"); assert.match(d, /did === "up" && !frame\.classList\.contains\("counting"\)/); assert.match(d, /saveData/); assert.match(d, /손으로 넘기기 켜기/);
+});
+test("첫 화면: 다음 결과가 나오는 날과 내기가 첫 HTML에 있고, 얼굴마다 누가 누구인지 읽힌다", () => {
+  const html = render(all, null, "/", videos, past); assert.match(html, /id="wager"[\s\S]*?<b class="sign">\d+월 \d+일 월요일<\/b><h2 id="wager-h">1등을 바꿀 AI는\?<\/h2>/); assert.equal(html.match(/id="faces"[\s\S]*?<\/div>/)![0].match(/data-pick="\d" aria-pressed="false" aria-label="[^"]+"/g)!.length, 6);
+  assert.ok(html.indexOf('id="wager"') < html.indexOf('id="vow"')); assert.match(html, /<h1>빈손을 들면 팻말이 쥐어져요\.<br>AI 여섯과 숏츠 찍기<\/h1>/);
+  const m = readFileSync("src/main.ts", "utf8"); assert.match(m, /classList\.add\("back"\)/); assert.match(m, /지금까지 \$\{s\.all\}번 중 \$\{s\.hit\}번 맞힘/);
+});

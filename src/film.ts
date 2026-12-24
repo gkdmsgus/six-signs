@@ -25,7 +25,11 @@ export async function reel(show: Show, voices: Float32Array[] | null = null, wit
   const pcm = mix(dur, (voices ?? []).flatMap((v, i) => (v.length ? [{ at: t0s[i] + 0.15, pcm: v }] : [])), sfx, { key: 1, bpm: 104, bed: true, stops });
   await Promise.all([document.fonts.load('400 40px "Jua"', show.text), document.fonts.load('800 40px "Noto Sans KR"', show.text)]);
   const at = (t: number) => Math.max(0, t0s.filter((x) => t >= x).length - 1);
-  return { dur, fps: 30, pcm, look, cues: show.list.map((b) => ({ speak: b.say })), cover: withGuest ? t0s[2] + show.hold(2) + 0.6 : t0s[3] + 1, end: t0s.at(-1)! + 1, svg: (t) => (withGuest ? guest(t) : room(look, t)) + show.frame(at(t), t - t0s[at(t)], t, side, 0) };
+  return { dur, fps: 30, pcm, look, cues: show.list.map((b) => ({ speak: b.say })), cover: withGuest ? t0s[2] + show.hold(2) + 0.6 : t0s[3] + 1, end: t0s.at(-1)! + 1, svg: (t) => {
+    const i = at(t), u = t - t0s[i]; if (!withGuest) return room(look, t) + show.frame(i, u, t, side, 0);
+    const left = (t0s[i + 1] ?? dur + 1) - t, up = i ? Math.min(1, u / 0.42, left / 0.3) : 0; // 줄마다 손을 들었다 내린다. 첫 줄은 인사
+    return guest(t, Math.max(0, up), show.prop(i)) + show.frame(i, u, t, side, 0, i > 0);
+  } };
 }
 export const draw = (g: CanvasRenderingContext2D, f: Film, t: number) => paint(g, f.svg(t));
 export { overflowed };

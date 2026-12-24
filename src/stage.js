@@ -296,12 +296,19 @@ export function words(s, y, { size = 74, fill = INK, edge = "#fff", max = 2, tag
 export function myBoard(name, y, k, t) {
   return G(`<rect x="-300" y="-66" width="600" height="150" rx="30" fill="${INK}" opacity=".16"/><rect x="-300" y="-75" width="600" height="150" rx="30" fill="#fff" stroke="${INK}" stroke-width="7"/>` + lines(0, 6, fit(name, 530, 92, 44, 1), {}) + pill(0, -84, "내 1등", { size: 32, bg: "#c4482f" }), CX, y, k, k, (1 - cl(k)) * -10 + Math.sin(t * 2.4) * 1.3);
 }
+/** 손에 쥔 팻말. (x, y)는 손바닥 가운데, k는 나온 정도. 판은 자막과 얼굴을 피해 손 위에 선다. grip이면 자루를 쥔 손가락까지 그린다 */
+export function held(text, x, y, k, tilt, t, grip = "") {
+  if (k <= 0 || !text) return ""; const w = 400, h = 156, bx = cl(x, 48 + w / 2, 1056 - w / 2) - x, by = Math.max(y - 236, 560) - y, turn = cl(tilt, -16, 16) * 0.6 + Math.sin(t * 2.4) * 1.2 + (1 - cl(k)) * -24;
+  const wood = `<path d="M${n1(-bx * 0.12)} 96L${n1(bx)} ${n1(by + 40)}" stroke="${INK}" stroke-width="30" stroke-linecap="round" fill="none"/><path d="M${n1(-bx * 0.12)} 96L${n1(bx)} ${n1(by + 40)}" stroke="#d9a066" stroke-width="19" stroke-linecap="round" fill="none"/>`;
+  const face = `<rect x="${-w / 2}" y="${-h / 2 + 10}" width="${w}" height="${h}" rx="28" fill="${INK}" opacity=".18"/><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="28" fill="#fffdf8" stroke="${INK}" stroke-width="7"/><rect x="${-w / 2 + 13}" y="${-h / 2 + 13}" width="${w - 26}" height="${h - 26}" rx="18" fill="none" stroke="#c4482f" stroke-width="5"/>`;
+  return G(wood + G(face + lines(0, 4, fit(text, w - 60, 74, 34, 2), {}, 1.08), bx, by) + grip, x, y, k, k, turn);
+}
 /** 카메라 없이 찍을 때의 바탕 */
 export function room(look, t) {
   const d = n1((t * 14) % 96);
   return `<defs><pattern id="pt" width="96" height="96" patternUnits="userSpaceOnUse" patternTransform="translate(${d} ${d})"><g fill="${look.soft}" stroke="${look.soft}"><circle cx="24" cy="24" r="6"/><circle cx="72" cy="72" r="6"/></g></pattern></defs><rect width="${W}" height="${H}" fill="${look.bg}"/><rect width="${W}" height="${H}" fill="url(#pt)"/><circle cx="120" cy="90" r="230" fill="${look.soft}"/><circle cx="1000" cy="1780" r="300" fill="${look.soft}"/>`;
 }
-/** 같이 찍으면 이렇게 나온다고 보여 줄 때 카메라 자리에 서는 사람. 방에서 휴대폰을 들고 찍는 모습이다. 숨 쉬고, 눈을 깜빡이고, 말하고, 처음에 손을 흔든다 */
+/** 같이 찍으면 이렇게 나온다고 보여 줄 때 카메라 자리에 서는 사람. 숨 쉬고, 눈을 깜빡이고, 말하고, 처음에 손을 흔들고, 줄마다 빈손을 들어 팻말을 쥔다 */
 const SKIN = "#f2c9a8", SKIN_D = "#cf9a78", HAIR = "#3a2d33", HOOD = "#3f4b74", HOOD_D = "#2b3350";
 const HAIR_BACK = "M-196 -20C-214 -196 -112 -246 0 -246S214 -196 196 -20L204 150Q170 196 124 150L124 -40H-124L-124 150Q-170 196 -204 150Z";
 const FACE = "M-152 -44C-152 -150 152 -150 152 -44L152 36C152 150 72 204 0 204S-152 150 -152 36Z";
@@ -312,7 +319,7 @@ const ROOM = `<rect width="${W}" height="${H}" fill="#e9dec9"/><rect y="1270" wi
   + `<rect x="64" y="150" width="310" height="450" rx="18" fill="#fbf6ea" stroke="#cdbb9c" stroke-width="8"/><rect x="88" y="174" width="262" height="402" rx="8" fill="#c3dbe6"/><path d="M88 420L350 220V300L88 500Z" fill="#d9eaf1"/><path d="M219 174V576M88 375H350" fill="none" stroke="#fbf6ea" stroke-width="12"/>`
   + `<rect x="50" y="596" width="338" height="22" rx="8" fill="#cdbb9c"/><rect x="118" y="540" width="62" height="58" rx="10" fill="#d98f6b"/><path d="M149 544C120 500 124 470 138 452 160 480 160 510 149 544ZM149 544C170 498 190 488 206 486 200 520 180 536 149 544Z" fill="#7fae8a"/>`
   + `<rect x="742" y="356" width="300" height="20" rx="8" fill="#b08e68"/><rect x="772" y="262" width="78" height="94" rx="10" fill="#f1c65a" stroke="#c99f3c" stroke-width="5"/><rect x="790" y="292" width="42" height="14" rx="7" fill="#fbf6ea"/><rect x="866" y="222" width="64" height="134" rx="10" fill="#79a4ec" stroke="#5b80c2" stroke-width="5"/><circle cx="898" cy="262" r="14" fill="#fbf6ea"/><rect x="946" y="286" width="72" height="70" rx="10" fill="#ee9b6b" stroke="#c97a4e" stroke-width="5"/>`;
-export function guest(t) {
+export function guest(t, up = 0, text = "") {
   const d = 12 * Math.sin(t * 1.1), nod = 4 * Math.sin(t * 2.3), tilt = 1.8 * Math.sin(t * 0.9), shut = t % 3.4 < 0.13, talk = 4 + 11 * Math.abs(Math.sin(t * 6.5)), brow = -5 * Math.max(0, Math.sin(t * 1.7));
   const hi = bump((t - 0.15) / 1.5), E = (x, y, a, b, f, more = "") => `<ellipse cx="${n1(x)}" cy="${n1(y)}" rx="${a}" ry="${n1(b)}" fill="${f}"${more}/>`;
   const eye = (x) => (shut ? `<path d="M${x - 17} 2q17 12 34 0" stroke="${HAIR}" stroke-width="8" fill="none" stroke-linecap="round"/>` : E(x, 0, 15, 19, HAIR) + `<circle cx="${x + 5}" cy="-7" r="5.500" fill="#fff"/>`);
@@ -325,7 +332,10 @@ export function guest(t) {
     + `<path d="${TORSO}" fill="${HOOD}" stroke="${HOOD_D}" stroke-width="8"/><path d="M-150 76Q0 170 150 76" stroke="${HOOD_D}" stroke-width="20" fill="none" stroke-linecap="round"/>`;
   // 처음 한 번 손을 흔든다. 팻말이 올라오기 전에 내린다
   const hand = hi > 0.02 ? G(`<path d="M0 0V-250" fill="none" stroke="${HOOD}" stroke-width="120" stroke-linecap="round"/><path d="M0 -250V-262" fill="none" stroke="${HOOD_D}" stroke-width="124" stroke-linecap="butt"/>` + E(0, -330, 56, 62, SKIN, ` stroke="${SKIN_D}" stroke-width="6"`) + `<path d="M-34 -372V-410M-11 -384V-428M12 -384V-426M35 -372V-408" fill="none" stroke="${SKIN}" stroke-width="22" stroke-linecap="round"/>`, 902 + d * 0.5, 1580 - hi * 430, 1, 1, -10 + 14 * Math.sin(t * 11) * hi) : "";
-  return ROOM + G(body, 540 + d * 0.5, 960) + G(head, 540 + d, 700 + nod, 1, 1, tilt) + hand;
+  // 줄이 바뀔 때마다 손을 들면 그 줄의 팻말이 쥐어진다. 팻말은 손이 다 올라올 때 나온다
+  const px = 884 + d * 0.5, py = 1900 - eo(up) * 1080, fist = E(0, 0, 66, 60, SKIN, ` stroke="${SKIN_D}" stroke-width="6"`) + `<path d="M-52 -20H40M-56 6H42M-50 31H36" stroke="${SKIN_D}" stroke-width="6" stroke-linecap="round" fill="none"/>` + E(30, 14, 26, 36, SKIN, ` stroke="${SKIN_D}" stroke-width="6" transform="rotate(24 30 14)"`);
+  const raised = up > 0.02 ? G(`<path d="M0 60L52 560" fill="none" stroke="${HOOD_D}" stroke-width="136" stroke-linecap="round"/><path d="M0 60L52 560" fill="none" stroke="${HOOD}" stroke-width="122" stroke-linecap="round"/><path d="M-4 44V84" fill="none" stroke="${SKIN}" stroke-width="88" stroke-linecap="round"/>`, px, py) + (up > 0.6 ? held(text, px, py, back((up - 0.6) / 0.4), 0, t, fist) : G(fist, px, py)) : "";
+  return ROOM + G(body, 540 + d * 0.5, 960) + G(head, 540 + d, 700 + nod, 1, 1, tilt) + (raised || hand);
 }
 export const ease = { back, out: eo, bump };
 export const credit = (s, y) => T(CX, y, s, { f: "N", size: 26, stroke: "#fff", sw: 7 });

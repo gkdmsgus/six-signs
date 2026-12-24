@@ -17,12 +17,12 @@ export function beats(t: Topic, mine: string, side: Side, pick: number | null = 
   return [
     { kind: "hook", say: lead ?? by("hook"), do: me ? "카메라를 보고 말하세요. 여섯이 나를 올려다봅니다" : "가게나 물건을 비추고 말하세요" },
     { kind: "ask", say: by("ask"), do: "질문을 그대로 읽으세요" },
-    { kind: "reveal", say: "", do: me ? "여섯이 차례로 팻말을 듭니다. 표정으로 받아 주세요" : "여섯이 차례로 팻말을 듭니다. 천천히 다가가 보세요" },
+    { kind: "reveal", say: "", do: me ? "여섯이 차례로 팻말을 듭니다. 손을 든 채로 표정을 지어 주세요" : "여섯이 차례로 팻말을 듭니다. 천천히 다가가 보세요" },
     { kind: "count", say: by("count"), do: "결과를 말하세요" },
     { kind: "twist", say: by("twist"), do: "답이 바뀐 AI가 지난주 팻말을 보여 줍니다" },
     ...(mine ? [{ kind: "mine" as const, say: n ? `저랑 같은 AI는 ${N[n]} 명입니다.` : "저랑 같은 답은 하나도 없네요.", do: "내 1등을 말하고 이유를 한마디 붙이세요" }] : []),
     ...(pick !== null ? [{ kind: "vow" as const, say: vow(pick), do: "예언을 말하세요. 다음 주에 맞았는지 알려 드립니다" }] : []),
-    { kind: "end", say: pick !== null ? "여러분은 누가 바꿀 것 같아요?" : "여러분의 1등은 뭔가요?", do: "마지막 한마디. 다 말했으면 한 번 더 누르세요" },
+    { kind: "end", say: pick !== null ? "여러분은 누가 바꿀 것 같아요?" : "여러분의 1등은 뭔가요?", do: "마지막 한마디. 다 말했으면 한 번 더 들거나 누르세요" },
   ];
 }
 /** 2편 대본: 지난 예언을 꺼내고, 새 답을 열어 보고, 맞았는지 말한다 */
@@ -36,7 +36,7 @@ export function sequel(label: string, v: Vow, j: Judged, score: { all: number; h
     { kind: "others", say: n ? `답을 완전히 바꾼 AI는 ${n === 1 ? "딱 " : "모두 "}${N[n]} 명입니다.` : "답을 완전히 바꾼 AI는 없습니다.", do: "여섯의 새 팻말을 하나씩 짚어 주세요" },
     ...(score.all > 1 ? [{ kind: "mine" as const, say: `지금까지 ${score.all}번 중 ${score.hit}번 맞혔습니다.`, do: "내 기록을 말하세요" }] : []),
     ...(next !== null ? [{ kind: "vow" as const, say: vow(next), do: "다음 예언을 거세요. 다음 편이 됩니다" }] : []),
-    { kind: "end", say: next !== null ? "맞는지 다음 주에 확인할게요." : "다음 주에는 누가 바꿀까요?", do: "마지막 한마디. 다 말했으면 한 번 더 누르세요" },
+    { kind: "end", say: next !== null ? "맞는지 다음 주에 확인할게요." : "다음 주에는 누가 바꿀까요?", do: "마지막 한마디. 다 말했으면 한 번 더 들거나 누르세요" },
   ];
 }
 /** 차례로 드는 장면에서 k번째 팻말이 나오는 때(초) */

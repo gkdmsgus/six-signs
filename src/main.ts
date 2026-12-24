@@ -131,11 +131,20 @@ function sequelPost(p: Part) { const l = sequelShow(p).list.map((b) => b.say), t
 const press = (box: HTMLElement, pick: number | null) => { for (const b of box.querySelectorAll<HTMLElement>("[data-pick]")) b.setAttribute("aria-pressed", String(pick !== null && Number(b.dataset.pick) === pick)); };
 const button = (text: string, go: () => void, cls = "") => Object.assign(document.createElement("button"), { type: "button", textContent: text, className: cls, onclick: go });
 function drawVow() {
-  const pick = mineFor(topic), n = $("vow-note"); press($("betting"), pick);
+  const pick = mineFor(topic), n = $("vow-note"); press($("betting"), pick); press($("faces"), pick); drawWager();
   if (pick === null) { n.textContent = "고르면 마지막 장면에 들어가요."; return; }
-  n.replaceChildren(`적어 뒀습니다. ${vow(pick)} `, button("예언 지우기", () => $("betting").querySelector<HTMLElement>("[aria-pressed=true]")?.click(), "plain"), button("확인하는 날 달력에 넣기", () => { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([ics(topic.week, `${location.origin}${BASE}`, upcoming(topic.week, new Date()), `예언 확인: ${topic.label}`)], { type: "text/calendar" })), download: "oracle.ics" }); a.click(); }, "plain"));
+  n.replaceChildren(`적어 뒀습니다. ${vow(pick)} `, button("예언 지우기", () => $("betting").querySelector<HTMLElement>("[aria-pressed=true]")?.click(), "plain"), button("확인하는 날 달력에 넣기", toCalendar, "plain"));
 }
-$("betting").onclick = (e) => {
+/** 첫 화면의 내기 칸: 건 것, 남은 날, 맞힌 기록 */
+function drawWager() {
+  const at = upcoming(topic.week, new Date()), left = Math.ceil((at.getTime() - Date.now()) / 86_400_000), when = left > 1 ? `${left}일 뒤` : "곧", pick = mineFor(topic), s = score(), wait = vows().filter((v) => !judge(past, v) && !lapsed(past, v)).length, n = $("wager-note");
+  $("wager-h").textContent = pick === null ? "1등을 바꿀 AI는?" : pick < 0 ? "아무도 안 바꾼다" : `${AIS[pick][1]}에 걸었어요`;
+  const tally = s.all ? `지금까지 ${s.all}번 중 ${s.hit}번 맞힘` : "";
+  if (pick === null) { n.textContent = [wait ? `기다리는 예언 ${wait}개, ${when} 공개` : `걸어 두면 ${when} 맞았는지 알려 드려요`, tally].filter(Boolean).join(". "); return; }
+  n.replaceChildren(`${when} 공개. ${tally || "맞으면 2편을 찍어요"} `, button("달력에 넣기", toCalendar, "plain"));
+}
+const toCalendar = () => { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([ics(topic.week, `${location.origin}${BASE}`, upcoming(topic.week, new Date()), `예언 확인: ${topic.label}`)], { type: "text/calendar" })), download: "oracle.ics" }); a.click(); };
+$("faces").onclick = $("betting").onclick = (e: Event) => {
   const b = (e.target as Element).closest<HTMLElement>("[data-pick]"); if (!b || busy) return; const pick = Number(b.dataset.pick), rest = vows().filter((v) => v.slug !== topic.slug || v.week !== topic.week);
   keepVows(mineFor(topic) === pick ? rest : [{ slug: topic.slug, week: topic.week, pick, ep: nextEp(), label: topic.label }, ...rest]); voices = null; voice(); drawVow(); drawRecord(); void build("end");
 };
@@ -242,6 +251,7 @@ const days = late(topic.week, new Date()); if (days) banner(notice.stale(topic.w
 const waiting = tracks().filter((x) => x.seen < newest); // 지난번에 온 뒤로 새 답이 들어왔다
 if (waiting.length) { const found = waiting.filter((x) => hits(x.id).some((h) => h.week > x.seen)); banner(found.length ? `지켜보던 영상 ${found.length}편을 AI가 근거로 들었습니다. ${told(found[0].id)}.` : `${day(newest)} 주의 새 답이 들어왔습니다. 지켜보던 영상 ${waiting.length}편은 아직 나오지 않았습니다.`); keep(tracks().map((x) => ({ ...x, seen: newest }))); }
 addEventListener("offline", () => say(notice.offline));
+if (vows().length) $("studio").classList.add("back"); // 다시 온 사람에게는 내기 칸이 영상보다 먼저 나온다
 drawTracks(); drawVow(); drawRecord(); drawTrial(); openResults();
 $("topics").querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
 mark(); void build();

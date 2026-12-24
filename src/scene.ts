@@ -15,18 +15,25 @@ export type Show = {
   /** 이 줄을 넘기기 전에 기다릴 초 */
   hold(at: number): number;
   /** at번째 줄이 시작된 지 u초의 그림. now는 숨쉬기와 깜빡임에 쓰는 시계 */
-  frame(at: number, u: number, now: number, side: Side, lift: number): string;
+  frame(at: number, u: number, now: number, side: Side, lift: number, holding?: boolean): string;
+  /** at번째 줄에 손을 들면 손에 쥐어지는 팻말의 글 */
+  prop(at: number): string;
   sounds(at: number): Sfx[];
 };
+const bet = (pick: number | null) => (pick === null || pick < 0 ? "안 바꾼다" : `${AIS[pick][1]} 바꾼다`);
 const fidget = (x: number): Look => [x < 494 ? -0.8 : 0.8, 0.45];
 
 /** 1편: 이번 주 답 */
 export function first(t: Topic, mine: string, side: Side, pick: number | null, lead: string | null = null): Show {
   const list = beats(t, mine, side, pick, lead), d = direct(t, mine), mates = same(t, mine), rv = list.findIndex((b) => b.kind === "reveal"), top = d.top;
   return {
-    list, text: JSON.stringify(d) + list.map((b) => b.say + b.do).join("") + mine + "내 1등 지난주 외",
+    list, text: JSON.stringify(d) + list.map((b) => b.say + b.do).join("") + mine + t.label + "내 1등 지난주 외 팻말 들어! 숏츠 0편은? 제각각 모두 그대로 명 바꿈 안 바꾼다 여러분은",
     hold: (at) => (at === rv ? POP(5) : 0),
-    frame(at, u, now, side, lift) {
+    prop(at) {
+      const k = list[at].kind, n = d.ais.filter((a) => a.changed).length;
+      return k === "hook" ? (lead ? "숏츠 0편" : "1등은?") : k === "ask" ? t.label : k === "reveal" ? "팻말 들어!" : k === "count" ? top ?? "제각각" : k === "twist" ? (n ? `${n}명 바꿈` : "모두 그대로") : k === "mine" ? mine : k === "vow" ? bet(pick) : "여러분은?";
+    },
+    frame(at, u, now, side, lift, holding = false) {
       const G = at3(side), seat = d.ais.map((a) => [G.x[a.seat % 3], G.y[a.seat > 2 ? 1 : 0]] as const);
       const b = list[at], turn = at > rv ? 9 : at < rv ? -1 : Math.min(5, Math.floor((u - POP(0)) / (POP(1) - POP(0)))), who = at === rv && u < POP(5) + 1 ? d.order[turn] ?? -1 : -1;
       const one = (i: number) => {
@@ -48,7 +55,7 @@ export function first(t: Topic, mine: string, side: Side, pick: number | null, l
       };
       const order = [0, 1, 2, 3, 4, 5].sort((p, q) => (p === who ? 1 : q === who ? -1 : d.ais[p].seat - d.ais[q].seat)), y = G.words, k = ease.back(u / 0.16);
       let top2 = "";
-      if (b.kind === "mine") top2 = myBoard(mine, y - 84, ease.back(u / 0.35), now) + (u > 0.7 ? words(b.say, y + 52, { size: 58, max: 1, k: ease.back((u - 0.7) / 0.16) }) : "");
+      if (b.kind === "mine" && !holding) top2 = myBoard(mine, y - 84, ease.back(u / 0.35), now) + (u > 0.7 ? words(b.say, y + 52, { size: 58, max: 1, k: ease.back((u - 0.7) / 0.16) }) : "");
       else if (b.kind !== "reveal") top2 = words(b.say, y, { size: b.kind === "ask" || b.kind === "end" ? 78 : 66, k, tag: b.kind === "ask" ? "GenRank.com이 AI에게 물은 질문" : b.kind === "vow" ? "다음 주 예언" : b.kind === "end" ? "댓글로 알려 주세요" : "", bg: b.kind === "end" || b.kind === "vow" ? "#c4482f" : "#2b3350" });
       return order.map(one).join("") + top2 + credit(source(t), G.credit);
     },
@@ -66,8 +73,12 @@ export function second(label: string, v: Vow, j: Judged, score: { all: number; h
   const names = [...new Set(j.now.flat())], tone = (x: string[]) => (x.length ? TONE[names.indexOf(x[0]) % 6] : GREY), when = `출처: GenRank.com ${j.week.slice(0, 4)}년 ${day(j.week)} 주, ${day(j.next)} 주`;
   const step = (k: string) => list.findIndex((b) => b.kind === k), changed = j.moved.flatMap((m, i) => (m ? [i] : []));
   return {
-    list, text: JSON.stringify([label, j.was, j.now, list, AIS.map(([, ai]) => ai), when]) + "예언 편 연습 다음 주 외…0123456789",
+    list, text: JSON.stringify([label, j.was, j.now, list, AIS.map(([, ai]) => ai), when]) + "예언 편 연습 다음 주 외…0123456789 두구두구 무효 적중! 빗나감 명 바꿈 번 중 안 바꾼다 다음 편에!",
     hold: (at) => (list[at].kind === "after" ? FLIP + 0.5 : list[at].kind === "others" ? TURN(changed.length) + 0.2 : 0),
+    prop(at) {
+      const k = list[at].kind;
+      return k === "recall" ? "지난 예언" : k === "before" ? "지난주" : k === "after" ? "두구두구" : k === "verdict" ? (j.hit === null ? "무효" : j.hit ? "적중!" : "빗나감") : k === "others" ? `${changed.length}명 바꿈` : k === "mine" ? `${score.all}번 중 ${score.hit}번` : k === "vow" ? bet(next) : "다음 편에!";
+    },
     frame(at, u, now, side, lift) {
       const G = at3(side), b = list[at], seat = AIS.map((_, i) => [G.x[i % 3], G.y[i > 2 ? 1 : 0]] as const);
       const actors = AIS.map(([, name], i) => {

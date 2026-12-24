@@ -1,11 +1,13 @@
 // 카메라 화면 위에 AI 여섯을 세우고 같이 찍는다. 찍은 것은 이 기기 밖으로 나가지 않는다.
+// 빈손을 들면 손에 팻말이 쥐어지고 여섯도 같이 든다. 화면을 눌러도 똑같이 넘어간다.
 // 순서: 카메라를 켜기 전 안내 → 연습(녹화 전) → 셋 둘 하나 → 녹화 → 다듬기 → 결과.
 import { POP, type Side } from "./beats.ts";
 import { notice } from "./notice.ts";
 import { paint } from "./paint.ts";
 import { mix, SR } from "./sound.ts";
 import type { Show } from "./scene.ts";
-import { portrait } from "./stage.js";
+import { ease, held, portrait } from "./stage.js";
+import { open as openEye, Raise, type Eye } from "./hand.ts";
 
 const W = 720, H = 1280, LONGEST = 120;
 export const TYPES = ["video/mp4;codecs=avc1.42E01F,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
@@ -34,12 +36,12 @@ export async function open(box: HTMLDialogElement, file: string, make: (side: Si
   let S = make(side), list = S.list;
   const video = el("video", { muted: true, playsInline: true }), cv = el("canvas", { width: W, height: H }), g = cv.getContext("2d", { alpha: false })!, over = el("canvas", { width: W, height: H }), og = over.getContext("2d")!;
   const time = el("span", { className: "time", textContent: "연습 중, 아직 녹화 전" }), dots = el("ol", { className: "dots" }), guide = el("div", { className: "guide", hidden: true }, el("span", { textContent: "얼굴은 여기" }));
-  const hint = el("p", { className: "hint", textContent: "화면을 누르면 다음 줄" }), cue = el("p", { className: "cue" }), next = el("p", { className: "after" }), msg = el("div", { className: "wrong", hidden: true });
+  const hint = el("p", { className: "hint", textContent: "화면을 누르면 다음 줄" }), handy = el("button", { type: "button", className: "handy", hidden: true }), cue = el("p", { className: "cue" }), next = el("p", { className: "after" }), msg = el("div", { className: "wrong", hidden: true });
   const out = el("button", { type: "button", className: "side", textContent: "나가기" }), shot = el("button", { type: "button", className: "rec", disabled: true }), flip = el("button", { type: "button", className: "side", textContent: "뒤 카메라" });
   shot.setAttribute("aria-label", "녹화 시작"); cv.setAttribute("aria-label", "누르면 다음 줄로 넘어갑니다"); cv.tabIndex = 0; dots.setAttribute("aria-hidden", "true"); msg.setAttribute("role", "alert");
   const begin = el("button", { type: "button", className: "go", textContent: "카메라 켜기" });
-  const intro = el("div", { className: "intro" }, el("h2", { textContent: "카메라를 켤게요" }), el("ul", {}, el("li", { textContent: "여섯이 내 얼굴 아래에 서서 팻말을 듭니다" }), el("li", { textContent: "화면을 누를 때마다 대본이 한 줄씩 넘어가요" }), el("li", { textContent: "찍은 영상은 이 기기를 떠나지 않아요" })), begin, el("button", { type: "button", className: "plain", textContent: "개인정보: 이 기기에 남는 것", onclick: () => (document.getElementById("privacy") as HTMLDialogElement | null)?.showModal() }));
-  const frame = el("div", { className: "frame pre" }, cv, el("div", { className: "hud" }, time, dots), guide, msg, el("div", { className: "tele" }, hint, cue, next), intro);
+  const intro = el("div", { className: "intro" }, el("h2", { textContent: "카메라를 켤게요" }), el("ul", {}, el("li", { textContent: "빈손을 들면 손에 팻말이 쥐어지고, 여섯도 같이 들어요" }), el("li", { textContent: "손을 들거나 화면을 누를 때마다 대본이 넘어가요" }), el("li", { textContent: "카메라 화면은 이 기기를 떠나지 않아요" })), begin, el("button", { type: "button", className: "plain", textContent: "개인정보: 이 기기에 남는 것", onclick: () => (document.getElementById("privacy") as HTMLDialogElement | null)?.showModal() }));
+  const frame = el("div", { className: "frame pre" }, cv, el("div", { className: "hud" }, time, dots), handy, guide, msg, el("div", { className: "tele" }, hint, cue, next), intro);
   box.onclose = null; box.replaceChildren(frame, el("div", { className: "ctl" }, out, shot, flip)); box.className = "duet"; box.showModal();
 
   // ── 소리: 내 목소리와 효과음을 녹화에만 섞는다. 스피커로 내면 마이크에 다시 들어온다 ──
@@ -47,7 +49,7 @@ export async function open(box: HTMLDialogElement, file: string, make: (side: Si
   const sound = () => { playing?.stop(); playing = null; if (!rec) return; const fx = S.sounds(at); if (!fx.length) return; const pcm = mix(Math.max(...fx.map((e) => e.t)) + 1.5, [], fx, { key: 0, bpm: 100, bed: false, stops: [] }), b = audio.createBuffer(1, pcm.length, SR); b.copyToChannel(pcm as Float32Array<ArrayBuffer>, 0); playing = new AudioBufferSourceNode(audio, { buffer: b }); const v = new GainNode(audio, { gain: 0.3 }); playing.connect(v).connect(bus); playing.start(); };
 
   const show = () => {
-    const b = list[at], n = list[at + 1]; cue.textContent = b.do; next.textContent = n ? `누르면 다음: ${n.kind === "reveal" ? "여섯이 팻말 들기" : n.say}` : rec ? "누르면 녹화가 끝납니다" : "마지막 줄";
+    const b = list[at], n = list[at + 1]; cue.textContent = b.do; next.textContent = n ? `${eye ? "손을 들면" : "누르면"} 다음: ${n.kind === "reveal" ? "여섯이 팻말 들기" : n.say}` : rec ? `${eye ? "손을 내렸다 다시 들면" : "누르면"} 녹화가 끝납니다` : "마지막 줄";
     if (dots.children.length !== list.length) dots.replaceChildren(...list.map(() => el("li")));
     [...dots.children].forEach((d, i) => (d.className = i < at ? "done" : i === at ? "on" : ""));
   };
@@ -61,6 +63,25 @@ export async function open(box: HTMLDialogElement, file: string, make: (side: Si
     }
     advance();
   };
+  // ── 손: 들면 다음 줄로 넘어가고, 들고 있는 동안 손에 팻말이 있다 ──
+  let eye: Eye | null = null, asked = false, seen = 0, work = 0, grew = 0, looks = 0, forced = false, shut = false; /* shut: 껐거나 꺼졌다. 카메라를 바꿔도 다시 켜지 않는다 */ let raise = new Raise(); const spot = { x: 0, y: 0, tilt: 0 };
+  const label = (s: string, on: boolean) => { handy.textContent = s; handy.setAttribute("aria-pressed", String(on)); };
+  const handsOff = (s = "손으로 넘기기 켜기") => { eye?.close(); eye = null; asked = false; shut = true; raise = new Raise(); label(s, false); handy.disabled = false; hint.textContent = "화면을 누르면 다음 줄"; show(); };
+  const handsOn = async () => {
+    if (asked) return; asked = true; handy.hidden = false; handy.disabled = true; label("손 인식 받는 중", false);
+    try { const e = await openEye(); if (!live) { e.close(); return; } eye = e; handy.disabled = false; label("손으로 넘기기 켜짐", true); hint.textContent = "빈손을 얼굴 옆으로 들어 보세요"; if (!tapped) hint.hidden = false; show(); }
+    catch { if (live) handsOff("손 인식을 못 받음, 다시 받기"); }
+  };
+  handy.onclick = () => { if (eye) handsOff(); else { forced = true; shut = false; void handsOn(); } };
+  const watching = (now: number) => {
+    if (!eye || swapping || !video.videoWidth || now - seen < Math.max(80, work * 3)) return; seen = now; // 느린 휴대폰에서는 덜 자주 본다
+    let did: ReturnType<Raise["see"]>; try { did = raise.see(eye.look(video, side, now), now); } catch { handsOff("손 인식이 멈춤, 다시 켜기"); return; }
+    work += (performance.now() - now - work) * 0.2;
+    if (++looks > 12 && work > 70 && !forced && !rec) { handsOff("손 인식이 느려 껐어요. 다시 켜기"); return; } // 느린 기기에서는 녹화가 끊기지 않는 쪽을 고른다
+    if (did === "up" && !frame.classList.contains("counting")) { grew = now; Object.assign(spot, raise.at); if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(15); tap(); }
+  };
+  /** 손에 쥔 팻말. 손을 부드럽게 따라가고, 내리면 바로 사라진다 */
+  const mySign = (now: number) => { if (!raise.up || !raise.at) return ""; for (const k of ["x", "y", "tilt"] as const) spot[k] += (raise.at[k] - spot[k]) * 0.35; return held(S.prop(at), spot.x, spot.y, ease.back((now - grew) / 260), spot.tilt, now / 1000); };
   // 누르면 다음 줄, 위아래로 끌면 여섯을 옮긴다
   let from: { y: number; lift: number; far: boolean } | null = null;
   cv.onpointerdown = (e) => { from = { y: e.clientY, lift, far: false }; cv.setPointerCapture(e.pointerId); };
@@ -71,8 +92,9 @@ export async function open(box: HTMLDialogElement, file: string, make: (side: Si
   const draw = () => {
     if (!live) return; const now = performance.now(), vw = video.videoWidth, vh = video.videoHeight;
     if (vw && !swapping) { const s = Math.max(W / vw, H / vh); g.save(); if (side === "me") { g.translate(W, 0); g.scale(-1, 1); } g.drawImage(video, (W - vw * s) / 2, (H - vh * s) / 2, vw * s, vh * s); g.restore(); } else { g.fillStyle = "#f6efe4"; g.fillRect(0, 0, W, H); }
+    watching(now);
     // 캐릭터는 느린 휴대폰에서 두세 번에 한 번만 새로 그린다. 카메라 화면은 늘 제 빠르기로 간다
-    if (tick++ % (cost > 30 ? 4 : cost > 18 ? 3 : cost > 10 ? 2 : 1) === 0) { if (cost > 22 && over.width === W) { over.width = 540; over.height = 960; } og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, over.width, over.height); paint(og, S.frame(at, (now - began) / 1000, now / 1000, side, lift)); cost += (performance.now() - now - cost) * 0.1; }
+    if (tick++ % (cost > 30 ? 4 : cost > 18 ? 3 : cost > 10 ? 2 : 1) === 0) { if (cost > 22 && over.width === W) { over.width = 540; over.height = 960; } og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, over.width, over.height); paint(og, S.frame(at, (now - began) / 1000, now / 1000, side, lift, raise.up) + mySign(now)); cost += (performance.now() - now - cost) * 0.1; }
     g.drawImage(over, 0, 0, W, H);
     const u = (now - began) / 1000;
     if (early && u >= S.hold(at)) advance(); // 조금 이르게 누른 것을 지금 넘긴다
@@ -80,6 +102,7 @@ export async function open(box: HTMLDialogElement, file: string, make: (side: Si
     if (list[at].kind === "reveal" && !still) { const k = Math.min(5, Math.floor((u - POP(0)) / (POP(1) - POP(0)))); if (u >= POP(0) && k > popped) { popped = k; cv.animate([{ translate: "0 0" }, { translate: "0 4px" }, { translate: "0 0" }], { duration: 160, easing: "ease-out" }); } }
     if (rec && start) { const s = Math.floor((now - start) / 1000); time.textContent = `${s >= LONGEST - 10 ? "곧 끝나요 " : ""}${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; if (s >= LONGEST) stop(); }
   };
+  const saver = !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData; // 데이터 절약 모드면 직접 켤 때만 받는다
   const timer = setInterval(draw, 1000 / 30);
   const off = () => cam?.getTracks().forEach((x) => x.stop());
   /** 카메라를 못 쓸 때: 까닭을 말하고, 다시 해 보거나 카메라 없이 받는 길을 낸다 */
@@ -96,6 +119,7 @@ export async function open(box: HTMLDialogElement, file: string, make: (side: Si
       if (!live) { off(); return; }
       video.srcObject = cam; await video.play(); if (cam.getAudioTracks().length) { mic = audio.createMediaStreamSource(cam); mic.connect(bus); }
       shot.disabled = false; guide.hidden = side !== "me" || !!rec; began = performance.now();
+      if (saver && !forced) { shut = true; handy.hidden = false; label("손으로 넘기기 켜기", false); } else if (!shut) void handsOn();
     } catch (e) { blocked(why(e)); }
     swapping = false;
   };
@@ -115,7 +139,7 @@ export async function open(box: HTMLDialogElement, file: string, make: (side: Si
     rec.start(1000); start = performance.now(); shot.disabled = false; shot.classList.add("on"); shot.setAttribute("aria-label", "녹화 끝내기"); time.classList.add("on"); time.textContent = "0:00"; if (!tapped) hint.hidden = false; go(0);
   };
   const lock = await (navigator as { wakeLock?: { request(k: "screen"): Promise<{ release(): Promise<void> }> } }).wakeLock?.request("screen").catch(() => null); // 찍는 동안 화면이 꺼지지 않게
-  const halt = () => { live = false; clearInterval(timer); off(); playing?.stop(); void audio.close().catch(() => {}); void lock?.release().catch(() => {}); };
+  const halt = () => { live = false; clearInterval(timer); off(); eye?.close(); eye = null; playing?.stop(); void audio.close().catch(() => {}); void lock?.release().catch(() => {}); };
   const quit = () => { if (rec) { rec.onstop = null; stop(); } if (live) halt(); box.close(); };
   // 찍은 것이 있으면 한 번 더 물어본다. 3초 안에 다시 눌러야 버린다
   const sure = (b: HTMLButtonElement, ask: string, risky: () => boolean, then: () => void) => { const was = b.textContent!; let armed = 0; return () => { if (!risky() || Date.now() - armed < 3000) { then(); return; } armed = Date.now(); b.textContent = ask; setTimeout(() => (b.textContent = was), 3000); }; };
