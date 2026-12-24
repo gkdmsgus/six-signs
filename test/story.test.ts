@@ -4,11 +4,11 @@ import test from "node:test";
 import { ics } from "../src/calendar.ts";
 import { direct, readTime, schedule } from "../src/plan.ts";
 import { mix, SR, tidy } from "../src/sound.ts";
-import { clean, facts, josa, post, script, shape, spice, week, vow, type Topic } from "../src/story.ts";
+import { clean, facts, josa, post, script, shape, sign, spice, week, vow, type Topic } from "../src/story.ts";
 import { notice } from "../src/notice.ts";
 import { beats, POP, same, sequel } from "../src/beats.ts";
 import { habit, judge, lapsed, moved, odds, type History } from "../src/oracle.ts";
-import { empties, finding, lineup, render, shown, spot, usable, watchers } from "../src/view.ts";
+import { answers, empties, finding, lineup, render, shown, spot, usable, watchers } from "../src/view.ts";
 import { palm, Raise, UP, DOWN } from "../src/hand.ts";
 import { first, second } from "../src/scene.ts";
 import { cited, gap, gaps, lead, recent, shelf, span, tally, videoId, type Videos } from "../src/videos.ts";
@@ -149,4 +149,17 @@ test("첫 화면: 다음 결과가 나오는 날과 내기가 첫 HTML에 있고
   const html = render(all, null, "/", videos, past); assert.match(html, /id="wager"[\s\S]*?<b class="sign">\d+월 \d+일 월요일<\/b><h2 id="wager-h">1등을 바꿀 AI는\?<\/h2>/); assert.equal(html.match(/id="faces"[\s\S]*?<\/div>/)![0].match(/data-pick="\d" aria-pressed="false" aria-label="[^"]+"/g)!.length, 6);
   assert.ok(html.indexOf('id="wager"') < html.indexOf('id="vow"')); assert.match(html, /<h1>빈손을 들면 팻말이 쥐어져요\.<br>AI 여섯과 숏츠 찍기<\/h1>/);
   const m = readFileSync("src/main.ts", "utf8"); assert.match(m, /classList\.add\("back"\)/); assert.match(m, /지금까지 \$\{s\.all\}번 중 \$\{s\.hit\}번 맞힘/);
+});
+test("자료 옆 링크: 질문, 카테고리, 그리고 AI가 부른 이름마다 그 이름의 GenRank 페이지", () => {
+  for (const t of usable(all)) {
+    assert.match(t.cat ?? "", /^[a-z0-9-]+$/, t.label); const f = facts(t), names = new Set([...f.now.flatMap((_, i) => sign(f, i)), ...f.was.flat()]);
+    for (const n of names) assert.ok(t.pages?.[n], `${t.label} ${n}`);
+    const html = answers(t), links = [...html.matchAll(/href="https:\/\/www\.genrank\.com\/ko-kr\/e\/([^"]+)"/g)].map((m) => decodeURIComponent(m[1]));
+    assert.ok(links.length >= f.now.filter((_, i) => sign(f, i).length).length, t.label); for (const s of links) assert.ok(Object.values(t.pages!).includes(s), s);
+    assert.ok(html.includes(`href="https://www.genrank.com/ko-kr/q/${t.slug}"`) && html.includes(`href="https://www.genrank.com/ko-kr/c/${t.cat}"`));
+  }
+  const first = render(all, null, "/", videos, past), find = first.slice(first.indexOf('<p class="find">'), first.indexOf('<p id="part"'));
+  assert.match(find, /\/ko-kr\/q\/[^"]+"[\s\S]*\/ko-kr\/c\/[^"]+"/); assert.match(first, /<details class="proof" id="answers" open>/);
+  for (const [, li] of first.match(/<ol class="gaps">([\s\S]*?)<\/ol>/)![1].matchAll(/<li>([\s\S]*?)<\/li>/g)) assert.match(li, /\/ko-kr\/q\/[\s\S]*\/ko-kr\/c\//);
+  assert.match(readFileSync("scripts/fetch.ts", "utf8"), /cat: now\.question!\.categories\?\.\[0\], pages: pages\(slug, now, was\)/);
 });

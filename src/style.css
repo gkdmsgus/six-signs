@@ -164,6 +164,7 @@ summary::after { content: ""; flex: none; width: 10px; height: 10px; border-righ
 [open] > summary::after { rotate: -135deg; margin-bottom: -5px; }
 .said { list-style: none; padding: 0; margin: 12px 0; }
 .said li { display: grid; grid-template-columns: 40px 1fr; column-gap: 12px; align-items: center; padding: 9px 0; border-top: 2px solid var(--soft); }
+.said a, .said small a { text-decoration-thickness: 2px; text-decoration-color: var(--rule); display: inline-block; padding: 11px 0; margin: -11px 0; } .said a:hover { text-decoration-color: var(--hot); }
 .said svg { grid-row: span 3; width: 40px; height: auto; overflow: visible; } .said b { font-size: 15px; } .said span { grid-column: 2; font: 400 19px/1.3 var(--jua); } .said small { grid-column: 2; color: var(--hot-t); font-size: 15px; }
 .films, #tracked, #vows, .turned { list-style: none; padding: 0; }
 .films { margin: 8px 0; } .films li, #tracked li { padding: 10px 0; border-top: 2px solid var(--soft); }

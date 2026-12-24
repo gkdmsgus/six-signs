@@ -3,13 +3,19 @@
 import { nextLook } from "./calendar.ts";
 import { notice } from "./notice.ts";
 import { portrait } from "./stage.js";
-import { AIS, ask, day, facts, hook, josa, shape, sign, source, spice, week, type Topic } from "./story.ts";
+import { AIS, ask, day, facts, hook, josa, pageOf, shape, shelfOf, sign, source, spice, week, type Topic } from "./story.ts";
 import { habit, odds, type History } from "./oracle.ts";
 import { gap, gaps, shelf, span, tally, type Gap, type Videos } from "./videos.ts";
 
 export type Room = "studio" | "gaps" | "oracle";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const link = (t: Topic, text: string) => `<a href="${ask(t)}">${esc(text)}</a>`;
+/** AI가 부른 이름. 그 이름의 GenRank.com 페이지가 있으면 링크로 */
+const named = (t: Topic, names: string[]) => names.map((n) => { const u = pageOf(t, n); return u ? `<a href="${u}">${esc(n)}</a>` : esc(n); }).join(", ");
+/** 그 질문이 속한 카테고리 순위로 가는 링크 */
+const shelfLink = (t: Topic, text = "카테고리 순위") => (shelfOf(t) ? ` · <a href="${shelfOf(t)}">${text}</a>` : "");
+/** 고른 주제의 자료가 나온 곳: 질문 페이지(측정 주)와 카테고리 페이지 */
+export const from = (t: Topic) => link(t, `${day(t.week)} 주, GenRank.com 질문 보기`) + shelfLink(t);
 export const usable = (all: Topic[]) => all.filter((t) => spice(t) > 0).sort((a, b) => spice(b) - spice(a));
 const svg = (d: string) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 /** 글자 옆에 붙이는 작은 그림 */
@@ -32,9 +38,9 @@ export function lineup(all: Topic[], v: Videos): Topic[] {
 /** 고른 주제에서 AI 여섯이 부른 1등. 자료 옆에 질문 링크와 측정 주를 단다 */
 export function answers(t: Topic): string {
   const f = facts(t);
-  return `<h3>이 대본에 쓴 답</h3><p>“${esc(t.question)}” ${link(t, `${day(t.week)} 주, GenRank.com 질문 보기`)}</p>
-<ul class="said">${f.now.map((x, i) => `<li${f.changed[i] ? ' class="new"' : ""}>${portrait(i, [0, 0.2], f.changed[i] ? "wobble" : x.names.length ? "smile" : "flat")}<b>${x.ai}</b><span>${esc(sign(f, i).join(", ")) || "1등을 대지 않음"}</span>${f.changed[i] ? `<small>지난주에는 ${esc(f.was[i].join(", "))}</small>` : ""}</li>`).join("")}</ul>
-<p class="small">각 AI의 답에서 1등으로 읽힌 이름입니다. GenRank.com 순위가 아니고, 품질 순서도 아닙니다.</p>`;
+  return `<h3>이 대본에 쓴 답</h3><p>“${esc(t.question)}” ${from(t)}</p>
+<ul class="said">${f.now.map((x, i) => `<li${f.changed[i] ? ' class="new"' : ""}>${portrait(i, [0, 0.2], f.changed[i] ? "wobble" : x.names.length ? "smile" : "flat")}<b>${x.ai}</b><span>${named(t, sign(f, i)) || "1등을 대지 않음"}</span>${f.changed[i] ? `<small>지난주에는 ${named(t, f.was[i])}</small>` : ""}</li>`).join("")}</ul>
+<p class="small">각 AI의 답에서 1등으로 읽힌 이름입니다. 이름을 누르면 그 이름의 GenRank.com 페이지로 갑니다. GenRank.com 순위가 아니고, 품질 순서도 아닙니다.</p>`;
 }
 /** 모아 둔 주를 통틀어 일주일 만에 답을 바꾼 비율 */
 export function finding(all: Topic[], h: History): string {
@@ -65,7 +71,7 @@ export function spot(v: Videos, t: Topic): string {
 /** 구글 AI가 영상을 찾는데 숏츠는 없는 주제. 줄을 누르면 그 주제로 찍으러 간다. tag는 제목의 단계 */
 export function empties(v: Videos, list: Topic[], base: string, tag = "h2"): string {
   const all = gaps(v, list.map((t) => t.slug)), open = all.filter((g) => g.empty), w = tally(v), films = new Set(Object.values(v.log).flat(2).filter((x) => x !== null)), shorts = [...films].filter((x) => x.startsWith("s:")).length;
-  const row = (g: Gap) => { const t = list.find((x) => x.slug === g.slug)!; return `<li><a class="go" href="${base}t/${t.slug}/"><strong>${esc(t.label)}</strong><em>이걸로 찍기</em></a>${reel(g)}<span>답 ${g.asked}개 중 ${g.cited}개가 유튜브를 인용. 나온 영상 ${g.films}편, 숏츠 ${g.shorts}편${g.old ? `, 제목이 작년인 영상 ${g.old}편` : ""}. ${link(t, `${day(w.to)} 주 질문`)}</span></li>`; };
+  const row = (g: Gap) => { const t = list.find((x) => x.slug === g.slug)!; return `<li><a class="go" href="${base}t/${t.slug}/"><strong>${esc(t.label)}</strong><em>이걸로 찍기</em></a>${reel(g)}<span>답 ${g.asked}개 중 ${g.cited}개가 유튜브를 인용. 나온 영상 ${g.films}편, 숏츠 ${g.shorts}편${g.old ? `, 제목이 작년인 영상 ${g.old}편` : ""}. ${link(t, `${day(w.to)} 주 질문`)}${shelfLink(t, "카테고리")}</span></li>`; };
   return `<${tag}>구글 AI는 영상을 찾는데 숏츠가 없는 주제 ${open.length}개</${tag}>
 <p class="lede">AI가 답의 근거로 든 유튜브 영상 ${films.size}편 가운데 <b>숏츠는 ${shorts}편뿐</b>입니다. 아래 주제에서는 구글 AI가 영상을 거듭 찾았는데, 근거로 나온 숏츠가 한 편도 없었습니다.</p>
 ${open.length ? `<ol class="gaps">${open.slice(0, 6).map(row).join("")}</ol>${open.length > 6 ? `<details><summary>빈자리 ${open.length - 6}개 더</summary><ol class="gaps" start="7">${open.slice(6).map(row).join("")}</ol></details>` : ""}` : `<p class="empty">${notice.noGap}</p>`}
@@ -109,7 +115,7 @@ export function render(all: Topic[], slug: string | null, base: string, v: Video
 <div class="room studio" id="studio"${on("studio")}>
 <div class="hero"><p class="kicker">내일 올릴 숏츠가 없는 밤, 카메라만 켜세요</p><h1>${headline(slug ? t.label : null)}</h1><p class="sub">구글 AI가 영상을 거듭 찾는데 숏츠는 없는 <a href="${base}gaps/" data-room="gaps">빈자리</a>에서 주제를 고르고 카메라 앞에서 빈손을 들어 보세요. 내 손에 팻말이 쥐어지고, 여섯은 이번 주에 부른 1등을 듭니다.</p></div>
 <div class="view"><div class="screen"><canvas id="stage" width="540" height="960" aria-label="${esc(t.label)} 영상 미리 보기"></canvas><img id="poster" src="${base}cover/${t.slug}.webp" alt="AI 여섯이 ${esc(t.label)} 1등 팻말을 든 장면" width="540" height="960"><div class="tabs" role="group" aria-label="미리 보기 고르기"><button type="button" id="with" aria-pressed="true"><span>같이 찍은 견본</span></button><button type="button" id="alone" aria-pressed="false"><span>영상만</span></button></div><button type="button" id="play" data-state="mute" aria-label="소리 켜고 보기">${ICON.mute}${ICON.stop}${ICON.again}</button></div></div>
-<div class="pick"><h2 class="sr">주제 고르기</h2><div class="chips" id="topics">${list.map((x, i) => `<a href="${href(x)}" data-slug="${x.slug}"${x === t ? ' aria-current="true"' : ""}${i > 5 && x !== t ? " data-far" : ""}${empty.has(x.slug) ? ' class="open"' : ""}>${esc(x.label)}${empty.has(x.slug) ? "<i>빈자리</i>" : ""}</a>`).join("")}<button type="button" id="more">전체 ${list.length}개</button></div><p class="find"><span id="spot">${spot(v, t)}</span> <span id="from">${link(t, `${day(t.week)} 주, GenRank.com 질문 보기`)}</span></p><p id="part" hidden></p></div>
+<div class="pick"><h2 class="sr">주제 고르기</h2><div class="chips" id="topics">${list.map((x, i) => `<a href="${href(x)}" data-slug="${x.slug}"${x === t ? ' aria-current="true"' : ""}${i > 5 && x !== t ? " data-far" : ""}${empty.has(x.slug) ? ' class="open"' : ""}>${esc(x.label)}${empty.has(x.slug) ? "<i>빈자리</i>" : ""}</a>`).join("")}<button type="button" id="more">전체 ${list.length}개</button></div><p class="find"><span id="spot">${spot(v, t)}</span> <span id="from">${from(t)}</span></p><p id="part" hidden></p></div>
 <div class="about"><p id="hook">${esc(hook(facts(t), t.label))}</p></div>
 <div class="make"><p id="note" role="status"></p><div id="bar" hidden><progress max="1" value="0"></progress><button type="button" id="cancel">그만두기</button></div><button type="button" id="shoot">${ICON.cam}<span>AI 여섯이랑 같이 찍기</span></button><button type="button" id="save">영상만 받기</button></div>
 ${wager(next)}
@@ -118,7 +124,7 @@ ${wager(next)}
 <div class="field"><label for="mine">내 1등</label><input id="mine" maxlength="14" autocomplete="off" placeholder="예: ${esc(facts(t).groups[0][0])}"><p class="small">적으면 여섯 가운데 누가 나와 같은지 영상에서 말해요.</p></div>
 <div class="field"><h3>목소리</h3><div class="voice"><button type="button" id="quiet" aria-pressed="true">자막과 효과음</button><button type="button" id="speak" aria-pressed="false">내 목소리 넣기</button></div><p class="small" id="voice-note">카메라 없이 받는 영상에 들어갑니다. 말하는 길이에 맞춰 장면이 바뀌어요.</p></div>
 <button type="button" id="copy" class="plain">올릴 제목과 설명 복사</button></section>
-<details class="proof" id="answers"><summary><span>대본의 근거가 된 답과 영상 보기</span></summary><div id="said">${answers(t)}</div><div id="shown">${shown(v, t)}</div></details>
+<details class="proof" id="answers" open><summary><span>대본의 근거가 된 답과 영상 보기</span></summary><div id="said">${answers(t)}</div><div id="shown">${shown(v, t)}</div></details>
 </div>
 <div class="room page" id="gaps"${on("gaps")}>
 <p class="kicker">어디에 올릴까</p>${empties(v, list, base, "h1")}

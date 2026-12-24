@@ -36,7 +36,8 @@ npm run shots    # 표지, 공유 그림, 설명서 사진. BROWSER 필요
 | 주마다 쌓은 `entities` | 예언이 맞았는지 | `src/history.json` |
 
 - **갱신**: `.github/workflows/deploy.yml`이 매주 월요일 03:00 UTC(`cron: "0 3 * * 1"`)에 `npm run data`로 새 주를 받고 다시 배포합니다. 적어 둔 주는 다시 부르지 않습니다.
-- **링크와 측정 주**: 고른 주제, 주제 전체 판의 줄, 빈자리, 답, 근거 영상마다 그 질문의 GenRank.com 페이지로 가는 링크와 측정 주를 붙입니다(`src/view.ts`의 `link()`).
+- **링크와 측정 주**: 자료 옆에 그 자료가 나온 GenRank.com 페이지를 세 가지로 답니다. 고른 주제, 주제 전체 판의 줄, 빈자리, 근거 영상에는 그 **질문** 페이지(`/q/`)와 측정 주, 주제와 빈자리 줄에는 **카테고리** 순위(`/c/`), AI가 부른 이름마다 그 **이름의 페이지**(`/e/`)입니다. API 응답의 `question.categories`와 `entities[].slug`를 `src/topics.json`에 적어 두고 `src/view.ts`의 `link()`, `shelfLink()`, `named()`가 붙입니다.
+- **주소마다 제목, 설명, 공유 그림**: `scripts/pages.ts`의 `write()`가 빌드할 때 첫 화면, 빈자리, 예언, 주제 35개의 HTML에 저마다의 `<title>`, 설명, `og:image`를 넣습니다. 그림은 `public/og/<주제>.png`입니다.
 - **키**: 받는 스크립트가 환경 변수로만 읽습니다. 화면 코드에는 없습니다.
 - **빈 결과, 느림, 오류**: 화면에 뜨는 안내 글은 `src/notice.ts`에 모아 두고 `src/main.ts`, `src/view.ts`, `src/duet.ts`가 씁니다. 새 주를 못 받음, 느린 연결, 실패와 다시 만들기, 빈자리나 근거 영상이 없음, 카메라를 못 씀. 손 인식을 못 받거나 기기가 느리면 끄고, 화면을 눌러 넘기게 합니다.
 

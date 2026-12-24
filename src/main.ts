@@ -7,11 +7,11 @@ import { notice } from "./notice.ts";
 import { judge, lapsed, type History, type Judged, type Vow } from "./oracle.ts";
 import { first, second } from "./scene.ts";
 import { cited, lead, recent, tally, videoId, type Videos } from "./videos.ts";
-import { answers, bets, headline, lineup, render, shown, spot, trial, type Room } from "./view.ts";
+import { answers, bets, from, headline, lineup, render, shown, spot, trial, type Room } from "./view.ts";
 import { AIS, ask, day, facts, hook, josa, post, vow, type Topic } from "./story.ts";
 import "./style.css";
 
-const BASE = import.meta.env.BASE_URL, all = raw as Topic[], whole = book as Videos, videos = recent(whole), past = ledger as History, list = lineup(all, videos);
+const BASE = import.meta.env.BASE_URL, all = raw as unknown as Topic[], whole = book as Videos, videos = recent(whole), past = ledger as History, list = lineup(all, videos);
 const root = document.getElementById("app")!, slugOf = () => location.pathname.match(/\/t\/([^/]+)/)?.[1] ?? null;
 const roomOf = (): Room => (/\/gaps\/?$/.test(location.pathname) ? "gaps" : /\/oracle\/?$/.test(location.pathname) ? "oracle" : "studio");
 if (!root.firstElementChild) root.innerHTML = render(all, slugOf(), BASE, videos, past, roomOf());
@@ -74,7 +74,7 @@ function pick(t: Topic, push = true) {
   for (const a of document.querySelectorAll<HTMLElement>("#topics a, #sheet .go")) if (a.dataset.slug === t.slug) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
   $("topics").querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
   $("studio").querySelector("h1")!.innerHTML = headline(t.label); stage.setAttribute("aria-label", `${t.label} 영상 미리 보기`);
-  mine.placeholder = `예: ${facts(t).groups[0][0]}`; $("hook").textContent = hook(facts(t), t.label); $("said").innerHTML = answers(t); $("shown").innerHTML = shown(videos, t); $("spot").innerHTML = spot(videos, t); $("betting").innerHTML = bets(past, t); drawTrial(); drawVow(); drawPart(); $("from").querySelector("a")!.href = ask(t);
+  mine.placeholder = `예: ${facts(t).groups[0][0]}`; $("hook").textContent = hook(facts(t), t.label); $("said").innerHTML = answers(t); $("shown").innerHTML = shown(videos, t); $("spot").innerHTML = spot(videos, t); $("betting").innerHTML = bets(past, t); drawTrial(); drawVow(); drawPart(); $("from").innerHTML = from(t);
   Object.assign($<HTMLAnchorElement>("to-vow"), { href: `${BASE}t/${t.slug}/`, textContent: `${t.label} 예언하러 가기` });
   if (push) visit(`${BASE}t/${t.slug}/`); if (room === "studio") document.title = TITLE.studio(); void build();
 }

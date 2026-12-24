@@ -30,6 +30,10 @@ for (const p of pages) {
   if (pickAt < t.indexOf('class="screen"')) no("영상이 주제보다 뒤에 있음");
   if (!/<span id="spot">[^<]*(<b class="flag">숏츠 빈자리<\/b>)?구글의 두 AI 답 \d+개[^<]*<\/span>/.test(spotAt)) no("주제 옆에 발견 문장 없음");
   if (!spotAt.includes(`href="https://www.genrank.com/ko-kr/q/${chosen}"`) || !/\d+월 \d+일 주/.test(spotAt.replace(/<[^>]+>/g, ""))) no("발견 문장 옆에 그 질문의 링크나 측정 주가 없음");
+  // 자료 옆 링크는 세 가지다: 질문(/q/), 카테고리(/c/), 그리고 AI가 부른 이름마다 그 이름의 페이지(/e/)
+  if (!/href="https:\/\/www\.genrank\.com\/ko-kr\/c\/[^"]+"/.test(spotAt)) no("발견 문장 옆에 카테고리 링크가 없음");
+  const saidAt = t.match(/<ul class="said">([\s\S]*?)<\/ul>/)?.[1] ?? ""; for (const [, li] of saidAt.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)) if (!/1등을 대지 않음/.test(li) && !/href="https:\/\/www\.genrank\.com\/ko-kr\/e\/[^"]+"/.test(li)) no("AI가 부른 이름에 그 이름의 GenRank 페이지 링크가 없음");
+  if (!/<details class="proof" id="answers" open>/.test(t)) no("답과 근거 영상이 접혀 있음");
   // 접어 둔 곳을 빼고도, 수가 나오는 묶음마다 질문 링크가 있다
   const openText = t.replace(/<details[\s\S]*?<\/details>/g, ""), q = /href="https:\/\/www\.genrank\.com\/ko-kr\/q\/[^"]+"/;
   for (const [what, re] of [["예언 걸기", /id="betting">[\s\S]*?<\/section>/], ["연습", /id="try">[\s\S]*?<\/section>/], ["빈자리 목록", /<ol class="gaps">[\s\S]*?<\/ol>/]] as const) { const part = openText.match(re)?.[0] ?? ""; if (!q.test(part)) no(`${what}에 질문 링크 없음`); }

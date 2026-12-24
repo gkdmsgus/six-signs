@@ -1,5 +1,5 @@
 // AI 여섯의 답을 세어 숏츠 대본으로 바꾼다. 화면과 네트워크를 모른다.
-export type Topic = { slug: string; label: string; question: string; week: string; before: string; now: Record<string, string[]>; was: Record<string, string[]> };
+export type Topic = { slug: string; label: string; question: string; week: string; before: string; now: Record<string, string[]>; was: Record<string, string[]>; /** 카테고리 페이지(/c/…)와, 이름마다의 페이지(/e/…) */ cat?: string; pages?: Record<string, string> };
 export type Line = { say: string; kind: "hook" | "ask" | "reveal" | "count" | "twist" | "end"; ai?: number };
 
 export const AIS: [RegExp, string][] = [[/gpt/, "ChatGPT"], [/claude/, "Claude"], [/gemini/, "Gemini"], [/google-ai-overview/, "구글 AI 개요"], [/naver-ai-overview/, "네이버 AI 브리핑"], [/naver-ai-mode/, "네이버 AI탭"]];
@@ -102,4 +102,8 @@ export function week(topics: Topic[]) {
   return { seen, changed, shapes, by: by.sort((a, b) => b.changed / b.seen - a.changed / a.seen) };
 }
 export const ask = (t: Topic) => `https://www.genrank.com/ko-kr/q/${t.slug}`;
+/** 그 질문이 속한 GenRank.com 카테고리 순위 */
+export const shelfOf = (t: Topic) => (t.cat ? `https://www.genrank.com/ko-kr/c/${t.cat}` : null);
+/** AI가 부른 이름의 GenRank.com 페이지. 없으면 null */
+export const pageOf = (t: Topic, name: string) => (t.pages?.[name] ? `https://www.genrank.com/ko-kr/e/${encodeURIComponent(t.pages[name])}` : null);
 export const day = DAY;

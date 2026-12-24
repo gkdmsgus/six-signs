@@ -40,6 +40,12 @@
    "serpapi/naver-ai-overview": [
     "버거킹"
    ]
+  },
+  "cat": "services-restaurant-brands",
+  "pages": {
+   "In-N-Out Burger": "in-n-out-burger-2",
+   "버거킹": "버거킹",
+   "파이브가이즈": "파이브가이즈"
   }
  },
  {
@@ -91,6 +97,13 @@
     "bhc",
     "BBQ"
    ]
+  },
+  "cat": "services-restaurant-brands",
+  "pages": {
+   "60계치킨": "60계치킨",
+   "BBQ": "bbq",
+   "bhc": "bhc",
+   "맘스터치": "맘스터치"
   }
  },
  {
@@ -138,6 +151,14 @@
    "serpapi/naver-ai-overview": [
     "파파존스"
    ]
+  },
+  "cat": "services-restaurant-brands",
+  "pages": {
+   "도미노피자": "도미노피자",
+   "도우개러지 피자 전포점": "도우개러지-피자-전포점",
+   "청년피자": "청년피자",
+   "파파존스": "파파존스",
+   "피자헛": "피자헛"
   }
  },
  {
@@ -181,6 +202,11 @@
    "serpapi/naver-ai-overview": [
     "엽기떡볶이"
    ]
+  },
+  "cat": "services-restaurant-brands",
+  "pages": {
+   "신전떡볶이": "신전떡볶이",
+   "엽기떡볶이": "동대문-엽기떡볶이"
   }
  },
  {
@@ -235,6 +261,12 @@
     "메가커피",
     "투썸"
    ]
+  },
+  "cat": "places-cafes",
+  "pages": {
+   "메가커피": "메가엠지씨커피",
+   "스타벅스": "스타벅스",
+   "투썸": "투썸"
   }
  },
  {
@@ -278,6 +310,12 @@
    "serpapi/naver-ai-overview": [
     "탕화쿵푸마라탕"
    ]
+  },
+  "cat": "services-restaurant-brands",
+  "pages": {
+   "라화쿵푸": "라화쿵푸",
+   "소림마라": "소림마라",
+   "탕화쿵푸마라탕": "탕화쿵푸마라탕"
   }
  },
  {
@@ -321,6 +359,12 @@
    "serpapi/naver-ai-overview": [
     "뚜레쥬르"
    ]
+  },
+  "cat": "places-cafes",
+  "pages": {
+   "뚜레쥬르": "뚜레쥬르",
+   "이성당": "이성당",
+   "파리바게뜨": "파리바게뜨"
   }
  },
  {
@@ -368,6 +412,11 @@
    "serpapi/naver-ai-overview": [
     "에버랜드"
    ]
+  },
+  "cat": "places-entertainment",
+  "pages": {
+   "롯데월드": "롯데월드-어드벤처",
+   "에버랜드": "에버랜드"
   }
  },
  {
@@ -415,6 +464,11 @@
    "serpapi/naver-ai-overview": [
     "환승연애"
    ]
+  },
+  "cat": "content-tv-reality",
+  "pages": {
+   "나는 SOLO": "나는-solo",
+   "환승연애": "환승연애"
   }
  },
  {
@@ -464,6 +518,13 @@
    "serpapi/naver-ai-overview": [
     "기생충"
    ]
+  },
+  "cat": "content-film-korean",
+  "pages": {
+   "가능한 사랑": "가능한-사랑",
+   "기생충": "기생충",
+   "명량": "명량",
+   "하녀": "하녀"
   }
  },
  {
@@ -509,6 +570,18 @@
     "나이키 코르테즈"
    ],
    "serpapi/naver-ai-overview": []
+  },
+  "cat": "products-fashion-shoes",
+  "pages": {
+   "나이키 에어 포스 1 '07": "나이키-에어-포스-1-07",
+   "나이키 코르테즈": "나이키-코르테즈",
+   "뉴발란스 530": "뉴발란스-530",
+   "뉴발란스 574": "뉴발란스-574",
+   "브룩스 고스트 18": "브룩스-고스트-18",
+   "아디다스 Samba OG": "아디다스-samba-og",
+   "온 클라우드 6 지오 워터프루프": "온-클라우드-6-지오-워터프루프",
+   "푸마 스프린트": "푸마-스프린트",
+   "호카 클리프톤": "hoka-clifton-10-2"
   }
  },
  {
@@ -552,6 +625,12 @@
    "serpapi/naver-ai-overview": [
     "더맛있는족발보쌈"
    ]
+  },
+  "cat": "services-restaurant-brands",
+  "pages": {
+   "가장맛있는족발": "가장맛있는족발",
+   "더맛있는족발보쌈": "더맛있는족발보쌈",
+   "원할머니 보쌈족발": "원할머니-보쌈족발"
   }
  },
  {
@@ -599,6 +678,13 @@
    "serpapi/naver-ai-overview": [
     "Melon"
    ]
+  },
+  "cat": "software-entertainment-musicstreaming",
+  "pages": {
+   "Melon": "melon",
+   "Spotify": "spotify-2",
+   "YouTube Music": "youtube-music-2",
+   "애플뮤직": "애플뮤직"
   }
  },
  {
@@ -646,6 +732,11 @@
    "serpapi/naver-ai-overview": [
     "넷플릭스"
    ]
+  },
+  "cat": "software-entertainment-videostreaming",
+  "pages": {
+   "YouTube": "youtube-2",
+   "넷플릭스": "넷플릭스"
   }
  },
  {
@@ -694,6 +785,17 @@
    "serpapi/naver-ai-overview": [
     "사내맞선"
    ]
+  },
+  "cat": "content-tv-kdramas",
+  "pages": {
+   "그 해 우리는": "그-해-우리는",
+   "뷰티 인사이드": "뷰티-인사이드-드라마",
+   "사내맞선": "사내맞선",
+   "선재 업고 튀어": "선재-업고-튀어",
+   "쌈, 마이웨이": "쌈-마이웨이",
+   "여신강림": "여신강림",
+   "쿠팡플레이": "쿠팡플레이",
+   "킹더랜드": "킹더랜드"
   }
  },
  {
@@ -741,6 +843,16 @@
    "serpapi/naver-ai-overview": [
     "데블스 플랜: 데드 어게인"
    ]
+  },
+  "cat": "content-tv-reality",
+  "pages": {
+   "Bloody Game": "bloody-game",
+   "대학전쟁": "대학전쟁",
+   "더 지니어스 시리즈": "더-지니어스-시리즈",
+   "데블스 플랜 시리즈": "데블스-플랜-시리즈",
+   "데블스 플랜": "데블스-플랜",
+   "데블스 플랜: 데드 어게인": "데블스-플랜-데드-어게인",
+   "흑백요리사: 요리 계급 전쟁": "흑백요리사-요리-계급-전쟁"
   }
  },
  {
@@ -784,6 +896,13 @@
    "serpapi/naver-ai-overview": [
     "Aestura"
    ]
+  },
+  "cat": "products-beauty-skincare",
+  "pages": {
+   "Aestura": "aestura-2",
+   "라운드랩": "라운드랩",
+   "설화수": "설화수",
+   "토리든": "토리든"
   }
  },
  {
@@ -827,6 +946,15 @@
    ],
    "serpapi/naver-ai-mode": [],
    "serpapi/naver-ai-overview": []
+  },
+  "cat": "services-telecom-mvno",
+  "pages": {
+   "KT M모바일": "kt-m모바일",
+   "LG헬로모바일": "lg헬로모바일",
+   "모요": "모요",
+   "아이즈모바일": "아이즈모바일",
+   "에이모바일": "에이모바일",
+   "유모바일": "유모바일"
   }
  },
  {
@@ -876,6 +1004,13 @@
    "serpapi/naver-ai-overview": [
     "산세베리아"
    ]
+  },
+  "cat": "animals-plants",
+  "pages": {
+   "금전수": "금전수",
+   "산세베리아": "산세베리아",
+   "스킨답서스": "스킨답서스",
+   "스투키": "스투키"
   }
  },
  {
@@ -923,6 +1058,11 @@
    "serpapi/naver-ai-overview": [
     "시마노"
    ]
+  },
+  "cat": "products-sports-fishing",
+  "pages": {
+   "다이와": "다이와",
+   "시마노": "시마노"
   }
  },
  {
@@ -966,6 +1106,18 @@
     "태양레포츠 여운 20칸"
    ],
    "serpapi/naver-ai-overview": []
+  },
+  "cat": "products-sports-fishing",
+  "pages": {
+   "강원산업 록시 낚싯대": "강원산업-록시-낚싯대",
+   "강원산업 록시 스페셜": "강원산업-록시-스페셜",
+   "강원산업 자수정 드림 스페샬": "강원산업-자수정-드림-스페샬",
+   "강원산업 자수정 드림": "강원산업-자수정-드림",
+   "강원산업 자수정 흑선": "강원산업-자수정-흑선",
+   "바낙스 강태공 II": "바낙스-강태공-ii",
+   "바낙스 대물붕어 시리즈": "바낙스-대물붕어-시리즈",
+   "천류 설화수 스페셜3 28칸": "천류-설화수-스페셜3-28칸",
+   "태양레포츠 여운 20칸": "태양레포츠-여운-20칸"
   }
  },
  {
@@ -1013,6 +1165,11 @@
    "serpapi/naver-ai-overview": [
     "DJI 오즈모 액션"
    ]
+  },
+  "cat": "products-electronics-drones",
+  "pages": {
+   "DJI 오즈모 액션": "dji-osmo-action-6",
+   "Insta360 Ace Pro 2": "insta360-ace-pro-2"
   }
  },
  {
@@ -1060,6 +1217,10 @@
    "serpapi/naver-ai-overview": [
     "로지텍 Lift"
    ]
+  },
+  "cat": "products-electronics-peripherals",
+  "pages": {
+   "로지텍 Lift": "lift-2"
   }
  },
  {
@@ -1107,6 +1268,11 @@
    "serpapi/naver-ai-overview": [
     "Sony ZV-E10 II"
    ]
+  },
+  "cat": "products-electronics-cameras",
+  "pages": {
+   "Sony ZV-E10 II": "sony-zv-e10-ii",
+   "캐논 EOS R50": "canon-eos-r50-2"
   }
  },
  {
@@ -1154,6 +1320,15 @@
    "serpapi/naver-ai-overview": [
     "DJI Mini 4K"
    ]
+  },
+  "cat": "products-electronics-drones",
+  "pages": {
+   "DJI Lito 1": "dji-lito-1",
+   "DJI Mini 4K": "dji-mini-4k",
+   "DJI Mini 5 Pro": "dji-mini-5-pro-2",
+   "DJI Neo 2": "dji-neo-2-3",
+   "DJI Neo": "dji-neo",
+   "HHSL 시리즈": "hhsl-시리즈"
   }
  },
  {
@@ -1201,6 +1376,14 @@
    "serpapi/naver-ai-overview": [
     "코베아"
    ]
+  },
+  "cat": "products-sports-camping",
+  "pages": {
+   "Hilleberg": "hilleberg-2",
+   "네이처하이크": "네이처하이크",
+   "스노우피크": "스노우피크",
+   "오투라이프": "오투라이프",
+   "코베아": "코베아"
   }
  },
  {
@@ -1248,6 +1431,13 @@
    "serpapi/naver-ai-overview": [
     "레토 롱 캠핑의자 LCP-CA05"
    ]
+  },
+  "cat": "products-sports-camping",
+  "pages": {
+   "레토 롱 캠핑의자 LCP-CA05": "레토-롱-캠핑의자-lcp-ca05",
+   "블랙스미스 와이드 국민체어": "블랙스미스-와이드-국민체어",
+   "헬리녹스 체어원": "헬리녹스-체어원",
+   "헬리녹스 체어제로": "헬리녹스-체어-제로-lt"
   }
  },
  {
@@ -1287,6 +1477,14 @@
     "토요토미 기어미션 세트"
    ],
    "serpapi/naver-ai-overview": []
+  },
+  "cat": "products-sports-camping",
+  "pages": {
+   "신일 SFH-1200": "신일-sfh-1200ir",
+   "토요토미 기어미션 세트": "토요토미-기어미션-세트",
+   "토요토미 옴니230": "토요토미-옴니230",
+   "파세코 CAMP-25S": "파세코-camp-25s",
+   "파세코 CAMP-27": "파세코-camp-27"
   }
  },
  {
@@ -1334,6 +1532,16 @@
    "serpapi/naver-ai-overview": [
     "엘파마 에포카 시리즈"
    ]
+  },
+  "cat": "products-sports-cycling",
+  "pages": {
+   "메리다 스컬트라": "메리다-스컬트라",
+   "블랙스미스 말리": "블랙스미스-말리-ar3",
+   "사바 샌프란시스코 EX-7": "사바-샌프란시스코-ex-7",
+   "엘파마 로드너 Gen2": "엘파마-로드너-gen2",
+   "엘파마 에포카 시리즈": "엘파마-에포카-시리즈",
+   "자이언트 SCR2": "자이언트-scr2",
+   "자이언트 컨텐드": "자이언트-컨텐드-ar-4"
   }
  },
  {
@@ -1381,6 +1589,15 @@
    "serpapi/naver-ai-overview": [
     "아디다스 듀라모 SL 2"
    ]
+  },
+  "cat": "products-sports-running",
+  "pages": {
+   "Brooks": "brooks-2",
+   "나이키 페가수스": "나이키-페가수스-시리즈",
+   "미즈노 네오 코스모 2": "미즈노-네오-코스모-2",
+   "아디다스 듀라모 SL 2": "아디다스-듀라모-sl-2",
+   "아식스 GEL-CUMULUS 28": "아식스-gel-cumulus-28",
+   "아식스 노바블라스트": "아식스-노바블라스트-시리즈"
   }
  },
  {
@@ -1428,6 +1645,15 @@
    "serpapi/naver-ai-overview": [
     "아식스 노바블라스트"
    ]
+  },
+  "cat": "products-sports-running",
+  "pages": {
+   "361도 MEGA3 프로": "361도-mega3-프로",
+   "나이키 보메로 플러스": "나이키-보메로-플러스",
+   "뉴발란스 880 v15": "뉴발란스-880-v15",
+   "아식스 노바블라스트": "아식스-노바블라스트5",
+   "아식스 젤 님버스": "아식스-젤-님버스",
+   "호카 본디": "호카-본디-9"
   }
  },
  {
@@ -1475,6 +1701,17 @@
    "serpapi/naver-ai-overview": [
     "킹스미스 워킹패드 C2"
    ]
+  },
+  "cat": "products-sports-fitness",
+  "pages": {
+   "두스룬 접이식 워킹머신": "두스룬-접이식-워킹머신",
+   "멜킨 마실로": "멜킨-마실로",
+   "멜킨스포츠 젠틀레이스 런닝머신": "멜킨스포츠-젠틀레이스-런닝머신",
+   "샤오미 킹스미스 G1": "샤오미-킹스미스-g1",
+   "샤오미 킹스미스 Z1F": "샤오미-킹스미스-z1f",
+   "이고진 WT1 런닝머신": "이고진-wt1-런닝머신",
+   "킹스미스 X21": "킹스미스-x21",
+   "킹스미스 워킹패드 C2": "킹스미스-워킹패드-c2"
   }
  },
  {
@@ -1522,6 +1759,13 @@
    "serpapi/naver-ai-overview": [
     "미닉스 더플렌더"
    ]
+  },
+  "cat": "products-home-appliances-small",
+  "pages": {
+   "린클 이지": "린클-이지",
+   "미닉스 더플렌더": "미닉스-더-플렌더-pro",
+   "스마트카라 스톤 2L": "스마트카라-스톤-2l",
+   "코웨이 제로": "코웨이-제로-음식물-처리기"
   }
  },
  {
@@ -1567,6 +1811,16 @@
     "캐치웰 CX PRO 매직타워 N"
    ],
    "serpapi/naver-ai-overview": []
+  },
+  "cat": "products-home-vacuums",
+  "pages": {
+   "LG전자 코드제로 오브제컬렉션 A9 무선청소기": "lg전자-코드제로-오브제컬렉션-a9-무선청소기",
+   "LG전자 코드제로 오브제컬렉션 A9S AX958B": "lg전자-코드제로-오브제컬렉션-a9s-ax958b",
+   "그로브텍 V-SCAN500": "그로브텍-v-scan500",
+   "다이슨 V15 Detect": "dyson-v15-detect",
+   "삼성 비스포크 제트": "삼성-bespoke-jet-ai",
+   "아이닉 맥스제로 i90": "아이닉-맥스제로-i90",
+   "캐치웰 CX PRO 매직타워 N": "캐치웰-cx-pro-매직타워-n"
   }
  },
  {
@@ -1614,6 +1868,17 @@
    "serpapi/naver-ai-overview": [
     "셀퓨전씨 잡티 토닝 썬스크린"
    ]
+  },
+  "cat": "products-beauty-suncare",
+  "pages": {
+   "달바 비건 워터풀 핑크": "달바-비건-워터풀-핑크",
+   "달바 워터풀 톤업 선크림": "달바-워터풀-톤업-선크림",
+   "라운드랩 자작나무 수분 톤업 선크림": "라운드랩-자작나무-수분-톤업-선크림",
+   "벤튼 스킨핏 미네랄 선크림": "벤튼-스킨핏-미네랄-선크림",
+   "셀퓨전씨 잡티 토닝 썬스크린": "셀퓨전씨-잡티-토닝-썬스크린",
+   "에스트라 더마UV365 레드진정 톤업 선크림": "에스트라-더마uv365-레드진정-톤업-선크림",
+   "이니스프리 톤업 노세범 선스크린": "이니스프리-톤업-노세범-선스크린",
+   "헤라 UV프로텍터 톤업 피치": "헤라-uv프로텍터-톤업-피치"
   }
  }
 ]

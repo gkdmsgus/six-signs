@@ -1,4 +1,5 @@
 // 질문마다 가장 새 주와 그 전 주의 AI 답을 받아 1등으로 부른 이름(1등)만 남긴다. 원문은 data/에 두고 올리지 않는다.
+// 매주 월요일 03:00 UTC에 .github/workflows/deploy.yml의 예약 작업이 npm run data로 부른다. 이미 받은 주는 다시 받지 않고, 새로 잰 주만 받아 src/*.json을 갱신한다.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { AIS, clean, type Topic } from "../src/story.ts";
 import { videoId, type Videos } from "../src/videos.ts";
@@ -17,7 +18,7 @@ const TOPICS: [string, string][] = [
   ["home-vacuums-best-cordless-stick", "무선청소기"], ["beauty-suncare-best-tone-up", "톤업 선크림"],
 ];
 const sunday = (back: number) => { const d = new Date(); d.setUTCDate(d.getUTCDate() - d.getUTCDay() - back * 7); return d.toISOString().slice(0, 10); };
-type Raw = { question?: { text: string }; responses?: { model_id: string; response_text: string | null; entities: { name: string; rank: number }[]; citations?: { url: string; title?: string }[] }[] };
+type Raw = { question?: { text: string; categories?: string[] }; responses?: { model_id: string; response_text: string | null; entities: { name: string; rank: number; slug?: string }[]; citations?: { url: string; title?: string }[] }[] };
 
 async function get(slug: string, week: string): Promise<Raw> {
   const f = `data/${slug}.${week}.json`;
@@ -38,12 +39,14 @@ const firsts = (j: Raw, slug: string) => Object.fromEntries((j.responses ?? []).
   return [r.model_id, [...new Set(r.entities.filter((e) => e.rank === 1).map((e) => clean(e.name)).filter((n) => !DROP[slug]?.test(n)))]];
 }));
 
+/** 1등으로 읽힌 이름마다 그 이름의 GenRank.com 페이지(/e/…). 화면에서 이름 옆에 링크로 단다 */
+const pages = (slug: string, ...weeks: Raw[]) => { const out: Record<string, string> = {}; for (const j of weeks) for (const r of j.responses ?? []) if (r.response_text) for (const e of r.entities) if (e.rank === 1 && e.slug && !DROP[slug]?.test(clean(e.name))) out[clean(e.name)] ??= e.slug; return Object.fromEntries(Object.entries(out).sort()); };
 mkdirSync("data", { recursive: true });
 const [week, before] = [sunday(0), sunday(1)], out: Topic[] = [];
 for (const [slug, label] of TOPICS) {
   const now = await get(slug, week), was = await get(slug, before);
   if (!now.responses?.length || !was.responses?.length) { console.log("재지 않은 주가 있어 뺌:", slug); continue; }
-  out.push({ slug, label, question: now.question!.text, week, before, now: firsts(now, slug), was: firsts(was, slug) });
+  out.push({ slug, label, question: now.question!.text, week, before, now: firsts(now, slug), was: firsts(was, slug), cat: now.question!.categories?.[0], pages: pages(slug, now, was) });
 }
 if (out.length < 12) throw new Error("받은 주제가 모자라 저장하지 않았습니다");
 writeFileSync("src/topics.json", JSON.stringify(out, null, 1) + "\n");
