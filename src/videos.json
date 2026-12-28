@@ -12,6 +12,8 @@
  ],
   "action-cameras-vlogging-sports-ko|2026-12-20": [ [], [], [ "QsgOTCxH-yU", "ElBj2B7_gRg", "cda7fZ_Rj2I"], [ "vQwOsLcDY1M", "RmREeZmuv9s", "z-P2H_TiiyY", "FcGmX_t_MP4", "jPf0CtMRWg0"], [], []
  ],
+  "action-cameras-vlogging-sports-ko|2026-12-27": [ [], [], [ "cda7fZ_Rj2I", "k2ScAL15IlI"], [ "vQwOsLcDY1M", "RmREeZmuv9s", "z-P2H_TiiyY", "FcGmX_t_MP4", "WDBnWPUsyrg"], [], []
+ ],
   "beauty-skincare-best-general-4|2026-11-15": [ [], [], [ "J78cMCS2Mng"], [], [], []
  ],
   "beauty-skincare-best-general-4|2026-11-22": [ [], [], [ "J78cMCS2Mng"], [], [], []
@@ -23,6 +25,8 @@
   "beauty-skincare-best-general-4|2026-12-13": [ [], [], [], [ "S3FZdwmqrQc"], [], []
  ],
   "beauty-skincare-best-general-4|2026-12-20": [ [], [], [ "XffhqpCYmv0"], [], [], []
+ ],
+  "beauty-skincare-best-general-4|2026-12-27": [ [], [], [ "J78cMCS2Mng"], [ "zKktadnuSWc"], [], []
  ],
   "beauty-suncare-best-tone-up|2026-11-15": [ [], [], [], [], [], []
  ],
@@ -36,6 +40,8 @@
  ],
   "beauty-suncare-best-tone-up|2026-12-20": [ [], [], [], [], [], []
  ],
+  "beauty-suncare-best-tone-up|2026-12-27": [ [], [], [], [ "SA2uZ98OX8U", "fxsCBc9Dyg0", "xxK_AX2yN0A"], [], []
+ ],
   "cafes-best-general-5|2026-11-15": [ [], [], [ "UbAGaPKOPmE"], [], [], []
  ],
   "cafes-best-general-5|2026-11-22": [ [], [], [], [], [], []
@@ -47,6 +53,8 @@
   "cafes-best-general-5|2026-12-13": [ [], [], [], [], [], []
  ],
   "cafes-best-general-5|2026-12-20": [ [], [], [], [ "UbAGaPKOPmE"], [], []
+ ],
+  "cafes-best-general-5|2026-12-27": [ [], [], [], [], [], []
  ],
   "cafes-best-general|2026-11-15": [ [], [], [ "UQbQ-slElGI"], [ "JxvQ2O-lliw"], [], []
  ],
@@ -60,6 +68,8 @@
  ],
   "cafes-best-general|2026-12-20": [ [], [], [ "s:EDqaV6CvNNA", "ZTFa4L81Zoo"], [], [], []
  ],
+  "cafes-best-general|2026-12-27": [ [], [], [], [], [], []
+ ],
   "electronics-cameras-best-general|2026-11-15": [ [], [], [ "lnVByawxHBA"], [ "nVDeTDnZWCQ"], [], []
  ],
   "electronics-cameras-best-general|2026-11-22": [ [], [], [], [ "7_rae5no0vI", "nDCTfdLSVJ0"], [], []
@@ -71,6 +81,8 @@
   "electronics-cameras-best-general|2026-12-13": [ [], [], [ "b_T_QqxltBY"], [ "7_rae5no0vI", "RSM8O6njkVs", "HugExhiLOnM"], [], []
  ],
   "electronics-cameras-best-general|2026-12-20": [ [], [], [ "jxMOKIZ7i5Y"], [], [], []
+ ],
+  "electronics-cameras-best-general|2026-12-27": [ [], [], [ "EXJVkD8pv-s", "s:DXKWLobys9c", "HugExhiLOnM"], [ "b_T_QqxltBY", "lnVByawxHBA", "HugExhiLOnM"], [], []
  ],
   "electronics-drones-best-general|2026-11-15": [ [], [], [ "K2VWMPQD2Lc"], [ "gzCm01dJ34o"], [], []
  ],
@@ -84,6 +96,8 @@
  ],
   "electronics-drones-best-general|2026-12-20": [ [], [], [ "K2VWMPQD2Lc", "q4alChYoyQQ"], [], [], []
  ],
+  "electronics-drones-best-general|2026-12-27": [ [], [], [ "SE_1P_v6ArQ", "dcQVJXIjg34"], [ "yl2j8sz7xB0", "n1psGDROHmo", "gzCm01dJ34o", "wTEzldwfn6k"], [], []
+ ],
   "electronics-peripherals-best-general-3|2026-11-15": [ [], [], [ "kPgM1BLQj0I", "lnGo4Lw6_ec"], [ "8AosiOaCx3I"], [], []
  ],
   "electronics-peripherals-best-general-3|2026-11-22": [ [], [], [ "kPgM1BLQj0I"], [], [], []
@@ -95,6 +109,8 @@
   "electronics-peripherals-best-general-3|2026-12-13": [ [], [], [ "rIhlIJ551qI", "kPgM1BLQj0I"], [ "FpQroE5OB9s"], [], []
  ],
   "electronics-peripherals-best-general-3|2026-12-20": [ [], [], [ "kPgM1BLQj0I", "rIhlIJ551qI"], [ "lnGo4Lw6_ec"], [], []
+ ],
+  "electronics-peripherals-best-general-3|2026-12-27": [ [], [], [ "kPgM1BLQj0I", "rIhlIJ551qI", "C41_2ASPqrc"], [ "lnGo4Lw6_ec"], [], []
  ],
   "entertainment-best-general-10|2026-11-15": [ [], [], [], [ "s:jofUxAgjhK0"], [], []
  ],
@@ -108,6 +124,8 @@
  ],
   "entertainment-best-general-10|2026-12-20": [ [], [], [], [ "s:eTFlY0qdcTg"], [], []
  ],
+  "entertainment-best-general-10|2026-12-27": [ [], [], [], [ "s:eTFlY0qdcTg"], [], []
+ ],
   "home-appliances-small-best-food-disposer|2026-11-15": [ [], [], [ "XIaq6x6_D4I"], [ "hHNkrn0A9LA"], [], []
  ],
   "home-appliances-small-best-food-disposer|2026-11-22": [ [], [], [ "XIaq6x6_D4I", "UI-QpdTZ_uU"], [ "hHNkrn0A9LA"], [], []
@@ -119,6 +137,8 @@
   "home-appliances-small-best-food-disposer|2026-12-13": [ [], [], [ "8aj8cETZc7o", "ifNYelxy9j8"], [], [], []
  ],
   "home-appliances-small-best-food-disposer|2026-12-20": [ [], [], [ "Arhf9GbXXTU", "F7TOPrmp3N8", "XIaq6x6_D4I"], [ "UI-QpdTZ_uU", "Arhf9GbXXTU"], [], []
+ ],
+  "home-appliances-small-best-food-disposer|2026-12-27": [ [], [], [ "XIaq6x6_D4I"], [ "UI-QpdTZ_uU"], [], []
  ],
   "home-vacuums-best-cordless-stick|2026-11-15": [ [], [], [ "Y_kijwDJp7I"], [], [], []
  ],
@@ -132,6 +152,8 @@
  ],
   "home-vacuums-best-cordless-stick|2026-12-20": [ [], [], [ "Y_kijwDJp7I"], [], [], []
  ],
+  "home-vacuums-best-cordless-stick|2026-12-27": [ [], [], [ "IG5xtUNsGMc", "56Iab-UEf_8", "Z_5OM-tMuWw"], [], [], []
+ ],
   "houseplants-easiest-care-ko|2026-11-15": [ [], [], [ "hMMtagrZBj0"], [], [], []
  ],
   "houseplants-easiest-care-ko|2026-11-22": [ [], [], [], [], [], []
@@ -143,6 +165,8 @@
   "houseplants-easiest-care-ko|2026-12-13": [ [], [], [], [ "G5pJ0Nr8YmY", "5wWarA9dOUE"], [], []
  ],
   "houseplants-easiest-care-ko|2026-12-20": [ [], [], [], [ "ZyhsMVjf0wk", "hMMtagrZBj0", "G5pJ0Nr8YmY"], [], []
+ ],
+  "houseplants-easiest-care-ko|2026-12-27": [ [], [], [], [ "ZyhsMVjf0wk", "hMMtagrZBj0"], [], []
  ],
   "korean-films-all-time-ko|2026-11-15": [ [], [], [ "gJmidVnnp-4", "OvNSpZSB9cU"], [ "s:b6csl92iwxw", "758ckW9A4KI"], [], []
  ],
@@ -156,6 +180,8 @@
  ],
   "korean-films-all-time-ko|2026-12-20": [ [], [], [ "OvNSpZSB9cU", "sAUxTDY6j8c"], [], [], []
  ],
+  "korean-films-all-time-ko|2026-12-27": [ [], [], [ "o_aj44tvfCg"], [], [], []
+ ],
   "music-streaming-apps-ko|2026-11-15": [ [], [], [], [], [], []
  ],
   "music-streaming-apps-ko|2026-11-22": [ [], [], [], [ "pAFc6VMfQOg", "SKmdGT53QRo", "fCRnckzbVqc"], [], []
@@ -167,6 +193,8 @@
   "music-streaming-apps-ko|2026-12-13": [ [], [], [], [], [], []
  ],
   "music-streaming-apps-ko|2026-12-20": [ [], [], [], [], [], []
+ ],
+  "music-streaming-apps-ko|2026-12-27": [ [], [], [], [ "JBkaV5ABhN8", "pAFc6VMfQOg", "fCRnckzbVqc"], [], []
  ],
   "restaurant-brands-best-general-2|2026-11-15": [ [], [], [], [], [], []
  ],
@@ -180,6 +208,8 @@
  ],
   "restaurant-brands-best-general-2|2026-12-20": [ [], [], [], [], [], []
  ],
+  "restaurant-brands-best-general-2|2026-12-27": [ [], [], [ "GfJTXBiwohQ"], [ "vh3IzjTOgKY"], [], []
+ ],
   "restaurant-brands-best-general-3|2026-11-15": [ [], [], [], [], [], []
  ],
   "restaurant-brands-best-general-3|2026-11-22": [ [], [], [], [], [], []
@@ -191,6 +221,8 @@
   "restaurant-brands-best-general-3|2026-12-13": [ [], [], [], [], [], []
  ],
   "restaurant-brands-best-general-3|2026-12-20": [ [], [], [ "0McuhbyIhi4"], [], [], []
+ ],
+  "restaurant-brands-best-general-3|2026-12-27": [ [], [], [ "Ru9Q-FZo1Rs"], [], [], []
  ],
   "restaurant-brands-best-general-4|2026-11-15": [ [], [], [], [], [], []
  ],
@@ -204,6 +236,8 @@
  ],
   "restaurant-brands-best-general-4|2026-12-20": [ [], [], [], [], [], []
  ],
+  "restaurant-brands-best-general-4|2026-12-27": [ [], [], [], [ "CznX4NfDRy4", "xdWyuHnglAM"], [], []
+ ],
   "restaurant-brands-best-general-5|2026-11-15": [ [], [], [], [], [], []
  ],
   "restaurant-brands-best-general-5|2026-11-22": [ [], [], [], [], [], []
@@ -215,6 +249,8 @@
   "restaurant-brands-best-general-5|2026-12-13": [ [], [], [], [ "TntScrKulIc"], [], []
  ],
   "restaurant-brands-best-general-5|2026-12-20": [ [], [], [], [], [], []
+ ],
+  "restaurant-brands-best-general-5|2026-12-27": [ [], [], [ "TntScrKulIc"], [ "aUYJAWlPBug"], [], []
  ],
   "restaurant-brands-best-general-6|2026-11-15": [ [], [], [ "s:x1Yrjmxvw_8", "s:TOYBvflxSoU"], [ "GzEGDNWSwY4"], [], []
  ],
@@ -228,6 +264,8 @@
  ],
   "restaurant-brands-best-general-6|2026-12-20": [ [], [], [], [], [], []
  ],
+  "restaurant-brands-best-general-6|2026-12-27": [ [], [], [], [], [], []
+ ],
   "restaurant-brands-best-general|2026-11-15": [ [], [], [], [], [], []
  ],
   "restaurant-brands-best-general|2026-11-22": [ [], [], [], [], [], []
@@ -239,6 +277,8 @@
   "restaurant-brands-best-general|2026-12-13": [ [], [], [], [], [], []
  ],
   "restaurant-brands-best-general|2026-12-20": [ [], [], [], [], [], []
+ ],
+  "restaurant-brands-best-general|2026-12-27": [ [], [], [], [], [], []
  ],
   "running-shoes-beginners-ko|2026-11-15": [ [], [], [ "-mTeA65brWk"], [ "OXUNuAroDR8"], [], []
  ],
@@ -252,6 +292,8 @@
  ],
   "running-shoes-beginners-ko|2026-12-20": [ [], [], [ "JIsl0Nxbifc"], [ "0zl9rNZwES0", "D4IJ4osuHG4", "hRRnqqrAAEw", "jVpveKN8sLQ"], [], []
  ],
+  "running-shoes-beginners-ko|2026-12-27": [ [], [], [ "jnujWP1ZnYw", "hRRnqqrAAEw"], [ "0zl9rNZwES0", "jnujWP1ZnYw"], [], []
+ ],
   "sneakers-everyday-wear-ko|2026-11-15": [ [], [], [ "mSswqtSgQuQ"], [ "3hcrKLjFeuE"], [], []
  ],
   "sneakers-everyday-wear-ko|2026-11-22": [ [], [], [ "wc1e8sMsDkI"], [ "jTqRIHe8g-0"], [], []
@@ -263,6 +305,8 @@
   "sneakers-everyday-wear-ko|2026-12-13": [ [], [], [], [ "WetJSjgw9bs"], [], []
  ],
   "sneakers-everyday-wear-ko|2026-12-20": [ [], [], [ "y4gGE_3WUYY"], [ "ejgppOXHtBI", "oPSNYezjD10", "M6jBjPILq_k"], [], []
+ ],
+  "sneakers-everyday-wear-ko|2026-12-27": [ [], [], [ "zqYk1UWawwo"], [ "qZasTO6YsDU", "M6jBjPILq_k"], [], []
  ],
   "sports-camping-best-general-2|2026-11-15": [ [], [], [], [], [], []
  ],
@@ -276,6 +320,8 @@
  ],
   "sports-camping-best-general-2|2026-12-20": [ [], [], [ "OBzfcifojtM", "dNUN7p4N4e4", "s:zQ1edM-PxfA"], [], [], []
  ],
+  "sports-camping-best-general-2|2026-12-27": [ [], [], [ "nyHSLtXqt3Y"], [ "wFwX7Z2wNs0"], [], []
+ ],
   "sports-camping-best-general-3|2026-11-15": [ [], [], [ "A-fmcfibsks"], [], [], []
  ],
   "sports-camping-best-general-3|2026-11-22": [ [], [], [ "A-fmcfibsks"], [ "BLkGsyk4XY4", "5ZoHijXiO40", "k5NEudgyG6U", "CVZgE1E3E5s"], [], []
@@ -287,6 +333,8 @@
   "sports-camping-best-general-3|2026-12-13": [ [], [], [ "wPjT_10u1wc"], [ "V1G2Nq5TN0I", "84Tjkpg2UDo", "X_EPmnCjBcw"], [], []
  ],
   "sports-camping-best-general-3|2026-12-20": [ [], [], [ "wPjT_10u1wc", "Ymz5SENhMd0", "DeijSDa0-pg", "MoEUfJ2EajQ"], [ "b7GfwXfbLjg", "BLkGsyk4XY4"], [], []
+ ],
+  "sports-camping-best-general-3|2026-12-27": [ [], [], [ "opa0KVnWB3U", "8WlxyP6HApg", "D3c6Rtvb0kM", "qaOKPSV_xJA", "Ymz5SENhMd0", "G4PmQddCM0w", "84Tjkpg2UDo"], [ "84Tjkpg2UDo", "V1G2Nq5TN0I"], [], []
  ],
   "sports-camping-best-general|2026-11-15": [ [], [], [], [ "iOkKbvHZjeU", "SEe2acC_9D4"], [], []
  ],
@@ -300,6 +348,8 @@
  ],
   "sports-camping-best-general|2026-12-20": [ [], [], [ "UrOVPLX6VMs"], [ "hT0Q7TU-Gqc"], [], []
  ],
+  "sports-camping-best-general|2026-12-27": [ [], [], [], [ "IgbVglNfT_0", "hT0Q7TU-Gqc", "VVe5hgUVMu8"], [], []
+ ],
   "sports-cycling-best-general|2026-11-15": [ [], [], [ "1SqZRrPVRnE"], [], [], []
  ],
   "sports-cycling-best-general|2026-11-22": [ [], [], [ "ga7f3FJG7rw", "xgCDocyKxBw"], [ "4BMPOLuJ4jc"], [], []
@@ -311,6 +361,8 @@
   "sports-cycling-best-general|2026-12-13": [ [], [], [ "G4sc734WLmc"], [ "1SqZRrPVRnE", "s:JoVEy5yS_TI", "s:dhEBVnLxT4c", "s:XP_EJXc2IQA"], [], []
  ],
   "sports-cycling-best-general|2026-12-20": [ [], [], [ "xgCDocyKxBw", "1SqZRrPVRnE"], [ "1SqZRrPVRnE", "oz4QR5I3tLE", "Qu8BLOY12SU"], [], []
+ ],
+  "sports-cycling-best-general|2026-12-27": [ [], [], [ "xgCDocyKxBw", "1SqZRrPVRnE"], [ "NWmVZ6pjrLY", "oz4QR5I3tLE", "1SqZRrPVRnE"], [], []
  ],
   "sports-fishing-best-general-2|2026-11-15": [ [], [], [ "ojuqjLQZBqU", "8QRBTtvfY5M", "tSK0EM1ihDc", "7kFO0RdQkKc"], [ "O42R5xqLBbw", "OW6N23HBVc8", "U47tisBGVQI"], [], []
  ],
@@ -324,6 +376,8 @@
  ],
   "sports-fishing-best-general-2|2026-12-20": [ [], [], [ "ph9Iwg7gbJQ", "FDnvutPSZPg"], [ "LofZMMDA5oI", "anGcEJxcTpA"], [], []
  ],
+  "sports-fishing-best-general-2|2026-12-27": [ [], [], [ "FDnvutPSZPg", "t3e325TpUu8", "pwCQRdQ4y50"], [ "LofZMMDA5oI"], [], []
+ ],
   "sports-fishing-best-general-5|2026-11-15": [ [], [], [], [ "-ZC8HR7_NHI"], [], []
  ],
   "sports-fishing-best-general-5|2026-11-22": [ [], [], [ "gp461hP6V0E"], [ "gp461hP6V0E"], [], []
@@ -335,6 +389,8 @@
   "sports-fishing-best-general-5|2026-12-13": [ [], [], [], [], [], []
  ],
   "sports-fishing-best-general-5|2026-12-20": [ [], [], [ "xGNPrvbz8qw", "-ZC8HR7_NHI", "zp7psjwvS-g", "bEh9wKnegR8", "3nCI5tvAI_0", "SwEkHbG2YwQ", "4e9eAOMIPSY", "ntR1uZTkFHo"], [ "cTUAuCYapP8"], [], []
+ ],
+  "sports-fishing-best-general-5|2026-12-27": [ [], [], [ "SwEkHbG2YwQ", "3nCI5tvAI_0"], [], [], []
  ],
   "sports-fitness-best-general|2026-11-15": [ [], [], [ "q6DV0KFWSHw", "PyVYoLBTm7g"], [ "kGenP3JhCoE", "s:dPAMg861ks8"], [], []
  ],
@@ -348,6 +404,8 @@
  ],
   "sports-fitness-best-general|2026-12-20": [ [], [], [ "PxuvdIcshO8", "Sheqsk7j-_E"], [], [], []
  ],
+  "sports-fitness-best-general|2026-12-27": [ [], [], [ "Sheqsk7j-_E", "PxuvdIcshO8"], [ "yiYcISR2iFg", "aTKUSi0kJTE"], [], []
+ ],
   "sports-running-best-general-3|2026-11-15": [ [], [], [ "uEV-fDazOYM", "s:XYiqS3J2r5c", "Kpt3KzRZgVI"], [], [], []
  ],
   "sports-running-best-general-3|2026-11-22": [ [], [], [ "s:QjJ8WrIyQII", "s:XYiqS3J2r5c"], [], [], []
@@ -359,6 +417,8 @@
   "sports-running-best-general-3|2026-12-13": [ [], [], [ "qdAo9_k_mUQ"], [ "TI-kdYD6Pz0", "NKLMDMp8wPk"], [], []
  ],
   "sports-running-best-general-3|2026-12-20": [ [], [], [ "jymoHywt0XQ", "Kpt3KzRZgVI"], [ "AqI6lnqPeD0"], [], []
+ ],
+  "sports-running-best-general-3|2026-12-27": [ [], [], [ "jnujWP1ZnYw", "koLPSK_YieU", "qdAo9_k_mUQ", "s:XYiqS3J2r5c", "Kpt3KzRZgVI"], [ "bCcCoRKdSvc", "JKIb9lTdWhs", "NKLMDMp8wPk"], [], []
  ],
   "telecom-best-general-4|2026-11-15": [ [], [], [], [], [], []
  ],
@@ -372,6 +432,8 @@
  ],
   "telecom-best-general-4|2026-12-20": [ [], [], [ "Qw8pCSpb2zo"], [], [], []
  ],
+  "telecom-best-general-4|2026-12-27": [ [], [], [ "Qw8pCSpb2zo"], [ "Qw8pCSpb2zo", "dQ0TT0YH2bg", "nPb-eA10n_E"], [], []
+ ],
   "tv-kdramas-best-general-2|2026-11-15": [ [], [], [], [], [], []
  ],
   "tv-kdramas-best-general-2|2026-11-22": [ [], [], [], [ "5-jsDmnqwFk", "Xx-ktFEBHqg"], [], []
@@ -383,6 +445,8 @@
   "tv-kdramas-best-general-2|2026-12-13": [ [], [], [], [], [], []
  ],
   "tv-kdramas-best-general-2|2026-12-20": [ [], [], [ "s:RP8al757H0s"], [], [], []
+ ],
+  "tv-kdramas-best-general-2|2026-12-27": [ [], [], [ "s:RP8al757H0s"], [], [], []
  ],
   "tv-reality-best-general-2|2026-11-15": [ [], [], [], [], [], []
  ],
@@ -396,6 +460,8 @@
  ],
   "tv-reality-best-general-2|2026-12-20": [ [], [], [ "cMZc1v6r7IU", "U8y7Uagz6Zo"], [], [], []
  ],
+  "tv-reality-best-general-2|2026-12-27": [ [], [], [], [ "o6tHnRtkxBY", "xxZsh9nzRaU", "9PAvF0_6_-s", "cMZc1v6r7IU", "U8y7Uagz6Zo"], [], []
+ ],
   "tv-reality-best-general|2026-11-15": [ [ "n3RLJF2QNKw"], [], [], [], [], []
  ],
   "tv-reality-best-general|2026-11-22": [ [ "6ePL3w334Bs"], [], [], [ "s:RiRmtVrIlYs"], [], []
@@ -408,6 +474,8 @@
  ],
   "tv-reality-best-general|2026-12-20": [ [], [], [ "PYrqCietUMg"], [ "CCTQ1PoWrNI"], [], []
  ],
+  "tv-reality-best-general|2026-12-27": [ [], [], [], [], [], []
+ ],
   "video-streaming-apps-ko|2026-11-15": [ [], [], [], [ "nIZj38yAET4"], [], []
  ],
   "video-streaming-apps-ko|2026-11-22": [ [], [], [], [], [], []
@@ -419,6 +487,8 @@
   "video-streaming-apps-ko|2026-12-13": [ [], [], [], [ "Qd_q91f-Sp8"], [], []
  ],
   "video-streaming-apps-ko|2026-12-20": [ [], [], [], [], [], []
+ ],
+  "video-streaming-apps-ko|2026-12-27": [ [], [], [], [ "SJha1AIbF3g", "Qd_q91f-Sp8"], [], []
  ]
  },
  "titles": {
@@ -679,6 +749,43 @@
   "Y_kijwDJp7I": "2026 무선청소기 추천 TOP6 🔥 가성비부터 삼성·LG 끝판왕까지 총정리",
   "GeDyRDzmwzI": "2026 무선청소기 추천 TOP5｜삼성·LG·다이슨, 흡입력만 보고 사면 후회합니다",
   "WJwVa1yLyaQ": "2026 무선청소기 추천 TOP5｜흡입력만 보고 사면 후회하는 이유, 무게부터 먼지 비움까지",
-  "xxK_AX2yN0A": "올리브영에서 톤업 선크림 이거 사면 됩니다. 백탁 없고 내 피부 같은 톤업 선크림 1등 뽑기 | 오늘도 찬스 EP056"
+  "xxK_AX2yN0A": "올리브영에서 톤업 선크림 이거 사면 됩니다. 백탁 없고 내 피부 같은 톤업 선크림 1등 뽑기 | 오늘도 찬스 EP056",
+  "xdWyuHnglAM": "쌀떡볶이 멸망전.. 최고의 쌀떡볶이 맛집은?",
+  "qZasTO6YsDU": "요즘 가장 핫한🔥 데일리 운동화 TOP 7 내돈내산 추천 👟 무.조.건 뽕뽑는 최애 신발, 발편한 ...",
+  "aUYJAWlPBug": "가장 맛있는 족발 프렌차이즈 (족발.보쌈 )먹고 왔습니다",
+  "JBkaV5ABhN8": "[Music App Recommendations] Spotify vs. Apple Music: Which Music App is Right for You? | Music St...",
+  "SJha1AIbF3g": "Music Streaming Apps Compared: Hands-on Commuter Review",
+  "xxZsh9nzRaU": "Top 16 Survival Game Shows Ranked [What Rank Is Your Favorite?]",
+  "9PAvF0_6_-s": "우승을 건 파이널 매치 | 데블스 플랜: 데드 어게인 | 넷플릭스",
+  "zKktadnuSWc": "\"Under $10..?\" A 20-Year Veteran Dermatologist Reveals 5 Must-Have Olive Young Items That Are Wor...",
+  "dQ0TT0YH2bg": "25년 12월 알뜰폰 요금제! 가성비 좋은 것만 추천해드릴게요!(아이즈 티플러스 프리티 모빙 모나 스마텔 이야기 핀다이렉트 리브 SK7 슈가 인스 에이 시월 유모바일 아정당)",
+  "nPb-eA10n_E": "26년 3월 현시점 싹 바뀐 알뜰폰 요금제 특가 추천! 놓치면 무조건 손해 ...",
+  "WDBnWPUsyrg": "여행갈때 꼭필요한 카메라! 두 손이 자유로워 이게 찐이지 ! insta go uitra ,#액션캠추천 #여행용카메라추천 #여행카메라 #브이로그카메라 #인스타360",
+  "n1psGDROHmo": "나에게 맞는 드론은? 드론 제국! DJI 드론 라인 싹 정리[최신판]",
+  "wTEzldwfn6k": "[4K] Introducing the unexpected, best value drone. POTENSIC ATOM2 # ...",
+  "IgbVglNfT_0": "에어텐트 브랜드에는 어떤 곳들이 있을까? 폴리 에어텐트와 면 에어텐트의 장단점은?",
+  "VVe5hgUVMu8": "6년차 캠핑 유튜버는 74번째 텐트 살때 뭘 보고 샀을까?",
+  "NWmVZ6pjrLY": "Best Value Road Bikes by Price: 1M to 5 Million Won (Top Picks)",
+  "jnujWP1ZnYw": "2026 러닝 초보를 위한 러닝화 Top 10",
+  "bCcCoRKdSvc": "정형외과 전문의가 알려주는 나에게 맞는 런닝화 고르기",
+  "fxsCBc9Dyg0": "[SUB] Comparing 10 Tone-up Sunscreens & Finding Your Favorite!! (One month blind test)",
+  "Ru9Q-FZo1Rs": "매장수가 가장 많은 햄버거 체인점은? ( 국내 햄버거 프랜차이즈 TOP 6 ) - 햄버거 추천 , 패스트푸드 추천",
+  "GfJTXBiwohQ": "도미노·피자헛·파파존스까지… 국내 피자 브랜드 12곳 비교! 주문 전 꼭 확인해야 할 9곳",
+  "o_aj44tvfCg": "\"영화인이 뽑은 한국영화 100편에 박찬욱 작품 최다\" / YTN star",
+  "t3e325TpUu8": "붕어 낚시대 추천 TOP10 (가격,평점,비교)",
+  "k2ScAL15IlI": "Top 5 Best Action Cameras 2026 | Waterproof 4K & 8K Action Camera Comparison",
+  "C41_2ASPqrc": "❤️마우스 추천! 손목 편한 버티컬 마우스로 업무 효율 높이기🖱️✨",
+  "EXJVkD8pv-s": "서랍행 막자! 2026 미러리스 카메라 추천 TOP5 | 무게·쉬운 조작·폰과 다른 한 가지로 정해드립니다 (파나소닉·소니·니콘·캐논·후지)",
+  "DXKWLobys9c": "모르면 손해📸 10년차 포토그래퍼가 뽑은 2025 입문자용 가성비 카메라 TOP3 #카메라추천 #카메라 #캐논카메라 #쏘니 #후지필름 #유튜브카메라 #가성비카메라 #입문용카메라",
+  "dcQVJXIjg34": "2026년 가성비 입문 드론 추천",
+  "nyHSLtXqt3Y": "진짜 제대로 된 캠핑의자 추천 베스트 5  2024년 | 미니멀캠핑 |헬리녹스체어,매드독캠프,카고컨테이너,콜맨,카즈미",
+  "opa0KVnWB3U": "등유난로 추천 2026 | 넷 중 둘은 콘센트, 방 하나·거실·가게·캠핑 한 대씩",
+  "8WlxyP6HApg": "2026 캠핑난로 추천 TOP3｜아무거나 사지 마세요! 알파카 vs 파세코 vs 신일 팬히터",
+  "D3c6Rtvb0kM": "팬히터 고민되신다면 이 영상을 보고 구매하세요! 신일 1200 신일900 vs 도요토미 LC-L53 비교",
+  "qaOKPSV_xJA": "캠핑용 난로 추천 TOP10! 겨울 캠핑 필수템, 가성비부터 끝판왕까지 (2026년)",
+  "G4PmQddCM0w": "파세코 캠프25,캠프27 vs 도요토미 옴니,ks67h / 동계난로추천 / 캠핑난로추천 및 비교분석 !입문용난로, 캠핑등유난로추천! /국민난로 / 가성비난로 추천!",
+  "koLPSK_YieU": "무릎이 걱정돼 고른 러닝화, 푹신함만 보진 않았습니다｜안정화 4종 착화 비교",
+  "IG5xtUNsGMc": "[삼성 vs LG vs 다이슨] 다 지들이 흡입력 최고 무선청소기라고 해서 직접 비교 검증해봤다ㅣ내돈내산",
+  "56Iab-UEf_8": "2026 무선청소기 아직도 100만원씩 쓰세요? 15만원부터 67만원까지! 가성비 핵심만 쏙쏙!"
  }
 }
