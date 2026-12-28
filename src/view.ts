@@ -14,7 +14,7 @@ const link = (t: Topic, text: string) => `<a href="${ask(t)}">${esc(text)}</a>`;
 /** AI가 부른 이름. 그 이름의 GenRank.com 페이지가 있으면 링크로 */
 const named = (t: Topic, names: string[]) => names.map((n) => { const u = pageOf(t, n); return u ? `<a href="${u}">${esc(n)}</a>` : esc(n); }).join(", ");
 /** 그 질문이 속한 카테고리 순위로 가는 링크 */
-const shelfLink = (t: Topic, text = "카테고리 순위") => (shelfOf(t) ? ` · <a href="${shelfOf(t)}">${text}</a>` : "");
+const shelfLink = (t: Topic, text = "카테고리 순위") => (shelfOf(t) ? ` <span class="nw">· <a href="${shelfOf(t)}">${text}</a></span>` : ""); // 가운뎃점이 줄 끝에 혼자 남지 않게 링크와 묶는다
 /** 고른 주제의 자료가 나온 곳: 질문 페이지(측정 주)와 카테고리 페이지 */
 export const from = (t: Topic) => link(t, `${day(t.week)} 주, GenRank.com 질문 보기`) + shelfLink(t);
 export const usable = (all: Topic[]) => all.filter((t) => spice(t) > 0).sort((a, b) => spice(b) - spice(a));
