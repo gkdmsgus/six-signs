@@ -99,7 +99,7 @@ svg { display: block; }
 #play[data-state=stop] svg { background: var(--ink); color: #fff; }
 
 .about { display: grid; gap: 2px; }
-#hook { font-size: 20px; line-height: 1.35; margin-top: 6px; }
+#hook { display: block; font-size: 20px; line-height: 1.35; } .line { margin-top: 6px; } .line b { display: block; font: 800 14px/1.5 "Noto Sans KR", sans-serif; color: var(--dim); }
 #from a { display: inline-block; padding: 11px 0; margin: -11px 0; }
 
 /* 찍기 단추는 휴대폰에서 늘 화면 아래에 붙어 있다 */

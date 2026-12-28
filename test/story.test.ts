@@ -35,7 +35,7 @@ test("모든 주제의 영상 계획이 선다: 20~45초, 장면이 이어지고
 test("목소리가 길어지면 장면도 길어진다", () => { const d = direct(all[0]), base = d.cues.map(readTime); assert.ok(schedule(d, base.map((x) => x + 1)).dur > schedule(d, base).dur + d.cues.length - 1); });
 test("소리가 찌그러지지 않는다", () => { const x = mix(2, [], [{ type: "tada", t: 0.2 }, { type: "pop", t: 0.3 }], { key: 0, bpm: 100, bed: true, stops: [] }); assert.ok(x.every((v) => Math.abs(v) <= 1)); assert.ok(x.some((v) => Math.abs(v) > 0.05)); });
 test("무음만 녹음되면 빈 소리", () => assert.equal(tidy(new Float32Array(SR)).length, 0));
-test("발견 문장의 숫자가 자료와 같다", () => { const x = habit(past), seen = x.reduce((n, y) => n + y.seen, 0), ch = x.reduce((n, y) => n + y.moved, 0), h = finding(all, past); assert.ok(h.includes(`${seen}번 가운데 <b>${ch}번</b>`)); assert.ok(h.includes(`일주일 만에 ${Math.round((ch / seen) * 100)}%가 바뀝니다`)); assert.ok(h.includes(`질문은 ${all.filter((t) => shape(facts(t)) === "all").length}개`)); });
+test("발견 문장의 숫자가 자료와 같다", () => { const x = habit(past), seen = x.reduce((n, y) => n + y.seen, 0), ch = x.reduce((n, y) => n + y.moved, 0), h = finding(all, past); assert.ok(h.includes(`${seen}번 가운데 <b>${ch}번</b>`)); assert.ok(h.includes(`일주일 만에 ${Math.round((ch / seen) * 100)}%가 바뀌어요`)); assert.ok(h.includes(`질문은 ${all.filter((t) => shape(facts(t)) === "all").length}개`)); });
 test("첫 HTML에 주제, 답, 출처 링크가 있다", () => { const h = render(all, null, "/", videos, past); for (const t of usable(all)) assert.ok(h.includes(`/t/${t.slug}/`)); assert.match(h, /genrank\.com\/ko-kr\/q\//); assert.ok(!/undefined|NaN/.test(h)); });
 test("달력 알림", () => { const f = ics("2026-12-20", "https://example.com/"); assert.match(f, /DTSTART:20261228T110000Z/); assert.ok(!/[^\r]\n/.test(f)); });
 test("비밀과 문구: 키도 빈말도 이모지도 없다", () => { for (const f of ["src/main.ts", "src/view.ts", "src/film.ts", "src/duet.ts", "src/beats.ts", "src/scene.ts", "src/oracle.ts", "src/story.ts", "src/notice.ts", "src/style.css", "docs/design.md", "index.html", "README.md"]) { const s = readFileSync(f, "utf8"); assert.ok(!/Bearer |한눈에|인사이트|스마트한|심사위원/.test(s), f); assert.ok(!/\p{Extended_Pictographic}/u.test(s), f); } });
@@ -54,10 +54,10 @@ test("볼 수 없는 영상은 목록에서 빼고, 같은 영상은 한 줄로 
 });
 test("화면에 적은 인용 수가 자료와 같다", () => { const w = tally(videos), n = w.by.reduce((s, x) => s + x.cited, 0), h = watchers(videos, usable(all)); assert.ok(h.includes(`근거로 든 답 ${n}개`)); for (const x of w.by) assert.ok(h.includes(`답 ${x.answers}개 중 ${x.cited}개`), x.ai); });
 test("빈 결과를 화면에서 알린다: 영상이 없는 주제, 만들 주제가 없는 주", () => {
-  const t = usable(all)[0]; assert.ok(shown({ titles: {}, log: { [`${t.slug}|2026-12-20`]: [[], [], [], [], [], []] } }, t).includes("영상을 근거로 든 AI가 없었습니다"));
+  const t = usable(all)[0]; assert.ok(shown({ titles: {}, log: { [`${t.slug}|2026-12-20`]: [[], [], [], [], [], []] } }, t).includes("영상을 근거로 든 AI가 없었어요"));
   assert.ok(render([], null, "/", videos, past).includes(notice.noTopic));
 });
-test("늦은 답, 느린 연결, 오류 안내가 있고 화면 코드가 쓴다", () => { assert.match(notice.stale("2026-12-20", 2), /아직 받지 못했습니다\(2일 늦음\).*12월 20일/); const m = readFileSync("src/main.ts", "utf8"); for (const k of ["stale", "slow", "broken", "offline", "notUrl"]) assert.ok(m.includes(`notice.${k}`), k); });
+test("늦은 답, 느린 연결, 오류 안내가 있고 화면 코드가 쓴다", () => { assert.match(notice.stale("2026-12-20", 2), /새 답이 아직 안 왔어요\(2일 늦음\).*12월 20일/); const m = readFileSync("src/main.ts", "utf8"); for (const k of ["stale", "slow", "broken", "offline", "notUrl"]) assert.ok(m.includes(`notice.${k}`), k); });
 
 test("빈자리: 구글 AI가 영상을 세 번 넘게 찾았고 숏츠가 없을 때만", () => {
   const row = (g: string[], o: string[]) => [["x"], [], g, o, [], []], v = (last: string[]): Videos => ({ titles: { a: "2025년 추천", b: "2026년판, 2025년과 비교" }, log: { "s|2026-12-13": row(["a"], ["b"]), "s|2026-12-20": row(last, []) } });
@@ -67,7 +67,7 @@ test("빈자리: 구글 AI가 영상을 세 번 넘게 찾았고 숏츠가 없�
 test("화면의 빈자리 수와 문장이 자료와 같다", () => {
   const list = usable(all), g = gaps(videos, list.map((t) => t.slug)), h = empties(videos, list, "/"); assert.ok(h.includes(`주제 ${g.filter((x) => x.empty).length}개`)); assert.ok(g.findIndex((x) => !x.empty) >= g.filter((x) => x.empty).length || g.every((x) => x.empty));
   for (const t of list) { const s = spot(videos, t), x = gap(videos, t.slug); assert.equal(s.includes("숏츠 빈자리"), x.empty, t.label); assert.ok(s.includes(`답 ${x.asked}개`)); }
-  assert.match(h, /AI가 꼭 근거로 드는 것도 아닙니다/); assert.ok(empties({ titles: {}, log: { "a|2026-12-20": [[], [], [], [], [], []] } }, [], "/").includes(notice.noGap));
+  assert.match(h, /AI가 꼭 근거로 드는 것도 아니에요/); assert.ok(empties({ titles: {}, log: { "a|2026-12-20": [[], [], [], [], [], []] } }, [], "/").includes(notice.noGap));
 });
 test("같이 찍는 대본: 내 1등과 같은 AI 수를 맞게 말하고, 내 1등이 없으면 그 줄을 뺀다", () => {
   const t = T([["파리 바게뜨"], A, A, B, B, []], [A, A, A, A, A, A]); assert.deepEqual(same(t, "파리바게뜨"), [true, false, false, false, false, false]); assert.deepEqual(same(t, ""), Array(6).fill(false));
@@ -125,7 +125,7 @@ test("새 주가 쌓여도 늘 최근 여섯 주만 세고, 말하는 주 수가
   const w = tally(recent(more)); assert.equal(tally(more).weeks, tally(videos).weeks + 1); assert.equal(w.weeks, 6); assert.equal(w.to, next); assert.equal(span(recent(more)), "여섯 주"); assert.equal(span({ titles: {}, log: { "a|2026-12-20": [[], [], [], [], [], []] } }), "한 주");
   for (const f of ["src/view.ts", "src/videos.ts", "src/main.ts"]) assert.ok(!/여섯 주[의,] |`여섯 주 동안/.test(readFileSync(f, "utf8").replace(/\/\*\*[^*]*\*\/|\/\/.*/g, "")), f);
 });
-test("찍은 영상은 한 번 더 물어본 뒤에만 버린다. 이어지는 편은 번호가 되돌아가지 않는다", () => { const d = readFileSync("src/duet.ts", "utf8"), m = readFileSync("src/main.ts", "utf8"); assert.match(d, /box\.oncancel = \(e\) => \{ e\.preventDefault\(\); end\(\); \}/); assert.match(d, /한 번 더: 저장 안 함/); assert.match(m, /ep: nextEp\(\)/); assert.match(m, /"tracks", "done", "tried"/); });
+test("찍은 영상은 한 번 더 물어본 뒤에만 버린다. 이어지는 편은 번호가 되돌아가지 않는다", () => { const d = readFileSync("src/duet.ts", "utf8"), m = readFileSync("src/main.ts", "utf8"); assert.match(d, /box\.oncancel = \(e\) => \{ e\.preventDefault\(\); end\(\); \}/); assert.match(d, /저장 없이 닫을까요\?/); assert.match(m, /ep: nextEp\(\)/); assert.match(m, /"tracks", "done", "tried"/); });
 test("손 들기: 턱 위로 잠깐 들고 있어야 든 것이고, 한두 번 놓치거나 가슴께로 내려와도 내린 것으로 보지 않는다", () => {
   const r = new Raise(), h = (y: number, tilt = 0) => ({ x: 800, y, tilt });
   assert.equal(r.see(h(700), 0), null); assert.equal(r.see(h(700), 100), null); assert.equal(r.see(h(700), 240), "up"); assert.ok(r.up); assert.equal(r.at!.y, 700);
@@ -148,7 +148,7 @@ test("손에 쥐는 팻말: 줄마다 짧은 말이 있고, 예언과 내 1등�
 });
 test("첫 화면: 다음 결과가 나오는 날과 내기가 첫 HTML에 있고, 얼굴마다 누가 누구인지 읽힌다", () => {
   const html = render(all, null, "/", videos, past); assert.match(html, /id="wager"[\s\S]*?<b class="sign">\d+월 \d+일 월요일<\/b><h2 id="wager-h">1등을 바꿀 AI는\?<\/h2>/); assert.equal(html.match(/id="faces"[\s\S]*?<\/div>/)![0].match(/data-pick="\d" aria-pressed="false" aria-label="[^"]+"/g)!.length, 6);
-  assert.ok(html.indexOf('id="wager"') < html.indexOf('id="vow"')); assert.match(html, /<h1>빈손을 들면 팻말이 쥐어져요\.<br>AI 여섯과 숏츠 찍기<\/h1>/);
+  assert.ok(html.indexOf('id="wager"') < html.indexOf('id="vow"')); assert.match(html, /<h1>빈손을 들면 팻말이 쥐어져요<br>AI 여섯과 숏츠 찍기<\/h1>/);
   const m = readFileSync("src/main.ts", "utf8"); assert.match(m, /classList\.add\("back"\)/); assert.match(m, /지금까지 \$\{s\.all\}번 중 \$\{s\.hit\}번 맞힘/);
 });
 test("자료 옆 링크: 질문, 카테고리, 그리고 AI가 부른 이름마다 그 이름의 GenRank 페이지", () => {
@@ -176,4 +176,12 @@ test("내 수첩: 첫 HTML에 있고, 찍거나 건 주제마다 그 뒤로 답�
   const html = render(all, null, "/", videos, past); assert.match(html, /<section class="book" id="book"[^>]*><h2 id="book-h">내 수첩<\/h2><p id="book-note" role="status">[^<]*1등이 바뀌었는지[^<]*<\/p><ul id="book-list"><\/ul>/);
   assert.equal(html.match(/id="mine"/g)!.length, 1, "내 1등 입력 칸과 이름이 겹치지 않는다");
   const m = readFileSync("src/main.ts", "utf8"); assert.match(m, /function remember\(t: Topic\)/); assert.match(m, /moved\(weeks\[m\.week\]\[i\], weeks\[newest\]\[i\]\)/); assert.match(m, /\(f\) => \{ remember\(t\); return give\(f\); \}/); assert.match(m, /"tracks", "done", "tried"/);
+});
+test("말투: 화면에 뜨는 글은 해요체로 통일한다. 영상 대본과 올릴 글만 합니다체", () => {
+  // 토스의 보이스톤 메이커가 하는 일을 따랐다: 딱딱한 어미를 해요체로, 수동을 능동으로, 뜻 없는 말을 뺀다
+  const bare = (f: string) => readFileSync(f, "utf8").split("\n").filter((l) => !/^\s*(\/\/|\/\*\*|\*)/.test(l)).map((l) => l.replace(/\/\*\*.*?\*\//g, "").replace(/(?<!:)\/\/.*$/, "")).join("\n"), stiff = /[가-힣]+니다/g;
+  for (const f of ["src/notice.ts", "src/view.ts", "src/duet.ts", "src/film.ts"]) assert.deepEqual(bare(f).match(stiff) ?? [], [], f);
+  assert.deepEqual(bare("src/main.ts").split("\n").filter((l) => !/^function sequelPost/.test(l)).join("\n").match(stiff) ?? [], [], "main.ts"); // sequelPost는 유튜브에 올릴 글
+  for (const [, cue] of bare("src/beats.ts").matchAll(/do: (?:me \? )?"([^"]+)"(?: : "([^"]+)")?/g)) assert.doesNotMatch(cue, stiff, cue); // do는 찍는 사람에게 보이는 안내, say는 소리 내어 읽는 대본
+  for (const s of Object.values(notice)) assert.doesNotMatch(typeof s === "function" ? (s as (...a: never[]) => string)("2026-12-20" as never, 2 as never) : s, /되었|하였|완료|불가|실패하였/, "수동과 한자어 어미");
 });

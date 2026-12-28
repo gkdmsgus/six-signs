@@ -40,7 +40,7 @@ for (const p of pages) {
   for (const [, li] of (openText.match(/<ol class="gaps">([\s\S]*?)<\/ol>/)?.[1] ?? "").matchAll(/<li>([\s\S]*?)<\/li>/g)) if (!q.test(li) || !/\d+월 \d+일 주/.test(li)) no("빈자리 줄에 질문 링크나 측정 주 없음");
   for (const [, li] of (t.match(/<ul class="menu">([\s\S]*?)<\/ul>/)?.[1] ?? "").matchAll(/<li>([\s\S]*?)<\/li>/g)) if (!q.test(li)) no("주제 판의 줄에 질문 링크 없음");
   // 첫 화면의 한 줄 목적과 다시 올 까닭
-  if (!/<h1>(빈손을 들면 팻말이 쥐어져요\.<br>AI 여섯과 숏츠 찍기|[^<]+ 숏츠,<br>AI 여섯이랑 찍기)</.test(t)) no("찍기 방의 제목이 없음");
+  if (!/<h1>(빈손을 들면 팻말이 쥐어져요<br>AI 여섯과 숏츠 찍기|[^<]+ 숏츠,<br>AI 여섯이랑 찍기)</.test(t)) no("찍기 방의 제목이 없음");
   if (!/id="next-look"[^>]*>예언<b>\d+일 새 답<\/b>/.test(t)) no("메뉴에 다음 답이 들어오는 날이 없음");
   if (!/id="wager"[\s\S]*?\d+월 \d+일 월요일[\s\S]*?1등을 바꿀 AI는\?/.test(t)) no("첫 화면에 다음 결과 날짜와 내기가 없음");
   if (!/id="book"[\s\S]*?내 수첩[\s\S]*?1등이 바뀌었는지/.test(t)) no("첫 화면에 내 수첩이 없음");
@@ -61,7 +61,7 @@ for (const p of pages) {
 }
 // 없는 주소에 나오는 쪽: 검색에 올리지 않고, 고를 주제를 보여 준다
 const gone = existsSync("dist/404.html") ? readFileSync("dist/404.html", "utf8") : "";
-if (!/noindex/.test(gone) || !/찾는 쪽이 없습니다/.test(gone) || (gone.match(/href="\/six-signs\/t\//g)?.length ?? 0) < 8) bad.push("404.html이 없거나 안내가 모자람");
+if (!/noindex/.test(gone) || !/찾는 쪽이 없어요/.test(gone) || (gone.match(/href="\/six-signs\/t\//g)?.length ?? 0) < 8) bad.push("404.html이 없거나 안내가 모자람");
 for (const need of ["dist/index.html", "dist/gaps/index.html", "dist/oracle/index.html"]) if (!pages.includes(need)) bad.push(`${need} 없음`);
 if (pages.length < 12) bad.push(`페이지가 ${pages.length}개뿐`);
 const map = readFileSync("dist/sitemap.xml", "utf8").match(/<loc>/g)?.length ?? 0;

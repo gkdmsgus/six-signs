@@ -18,7 +18,7 @@ function write(room: Room, slug: string | null) {
 // 첫 화면, 주제마다 한 쪽, 그리고 제 주소가 있는 방 둘(빈자리, 예언). 제목과 설명과 공유 그림은 src/meta.ts의 metaFor()가 쪽마다 따로 낸다
 const list = usable(all);
 write("studio", null); for (const t of list) write("studio", t.slug); write("gaps", null); write("oracle", null);
-const lost = `<header class="top"><a class="logo" href="${BASE}">팻말 들어</a></header><main><div class="room page"><h1>찾는 쪽이 없습니다</h1><p class="lede">주소가 바뀌었거나, 1등을 댄 AI가 모자라 이번 주에 쉬는 주제일 수 있어요. 이번 주에 찍을 수 있는 주제입니다.</p><ul class="stories">${usable(all).map((t) => `<li><a href="${BASE}t/${t.slug}/">${esc(t.label)}</a></li>`).join("")}</ul></div></main>`;
-writeFileSync("dist/404.html", shell.replace(/<!--head-->[\s\S]*<!--\/head-->/, () => '<title>찾는 쪽이 없습니다 | 팻말 들어</title><meta name="robots" content="noindex" />').replace(/<script type="module"[^>]*><\/script>/, "").replace('<div id="app"></div>', () => `<div id="app">${lost}</div>`));
+const lost = `<header class="top"><a class="logo" href="${BASE}">팻말 들어</a></header><main><div class="room page"><h1>찾는 쪽이 없어요</h1><p class="lede">주소가 바뀌었거나, 1등을 댄 AI가 모자라 이번 주에 쉬는 주제일 수 있어요. 이번 주에 찍을 수 있는 주제예요.</p><ul class="stories">${usable(all).map((t) => `<li><a href="${BASE}t/${t.slug}/">${esc(t.label)}</a></li>`).join("")}</ul></div></main>`;
+writeFileSync("dist/404.html", shell.replace(/<!--head-->[\s\S]*<!--\/head-->/, () => '<title>찾는 쪽이 없어요 | 팻말 들어</title><meta name="robots" content="noindex" />').replace(/<script type="module"[^>]*><\/script>/, "").replace('<div id="app"></div>', () => `<div id="app">${lost}</div>`));
 writeFileSync("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 console.log(`페이지 ${urls.length}개`);

@@ -75,13 +75,13 @@ export async function save(f: Film, step: (k: number, slow: boolean) => void, st
   }
   // 느린 길: 영상 길이만큼 걸린다
   const type = ["video/mp4;codecs=avc1.42E01F,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"].find((x) => window.MediaRecorder?.isTypeSupported(x));
-  if (!type || !canvas.captureStream) throw new Error("이 브라우저는 영상 저장을 지원하지 않습니다. 크롬이나 사파리 최신판에서 열어 주세요.");
+  if (!type || !canvas.captureStream) throw new Error("이 브라우저에서는 영상을 저장할 수 없어요. 크롬이나 사파리 최신판에서 열어 주세요.");
   size(720); const g = canvas.getContext("2d", { alpha: false })!; draw(g, f, 0);
   const ctx = new AudioContext(), to = ctx.createMediaStreamDestination(), node = new AudioBufferSourceNode(ctx, { buffer: sound(ctx, pcm) }), parts: Blob[] = []; node.connect(to);
   const rec = new MediaRecorder(new MediaStream([...canvas.captureStream(f.fps).getTracks(), ...to.stream.getTracks()]), { mimeType: type, videoBitsPerSecond: 5_000_000 });
   try {
     await ctx.resume(); rec.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
-    const done = new Promise<void>((ok, no) => { rec.onstop = () => ok(); rec.onerror = () => no(new Error("녹화가 도중에 멈췄습니다.")); });
+    const done = new Promise<void>((ok, no) => { rec.onstop = () => ok(); rec.onerror = () => no(new Error("녹화가 도중에 멈췄어요.")); });
     rec.start(1000); node.start(); const t0 = performance.now();
     await new Promise<void>((ok) => { const timer = setInterval(() => { const t = (performance.now() - t0) / 1000; if (stop.now || t >= f.dur) { clearInterval(timer); ok(); return; } draw(g, f, t); step(t / f.dur, true); }, 1000 / f.fps); });
     rec.stop(); await done; check();
@@ -92,7 +92,7 @@ export async function save(f: Film, step: (k: number, slow: boolean) => void, st
 /** 한 번에 녹음하고, 줄을 넘긴 때마다 잘라 준다 */
 export class Mic {
   private stream!: MediaStream; private rec!: MediaRecorder; private parts: Blob[] = []; private cuts: number[] = []; private t0 = 0;
-  async open() { if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) throw new Error("이 브라우저에서는 녹음할 수 없습니다."); this.stream = await navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: true, echoCancellation: false } }); }
+  async open() { if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) throw new Error("이 브라우저에서는 녹음할 수 없어요."); this.stream = await navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: true, echoCancellation: false } }); }
   start() { this.parts = []; this.cuts = []; this.rec = new MediaRecorder(this.stream); this.rec.ondataavailable = (e) => { if (e.data.size) this.parts.push(e.data); }; this.rec.start(); this.t0 = performance.now(); }
   next() { this.cuts.push((performance.now() - this.t0) / 1000); }
   close() { if (this.rec?.state === "recording") { this.rec.onstop = null; this.rec.stop(); } this.stream?.getTracks().forEach((t) => t.stop()); }

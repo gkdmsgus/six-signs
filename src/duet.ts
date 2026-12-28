@@ -38,7 +38,7 @@ export async function open(box: HTMLDialogElement, file: string, make: (side: Si
   const time = el("span", { className: "time", textContent: "연습 중, 아직 녹화 전" }), dots = el("ol", { className: "dots" }), guide = el("div", { className: "guide", hidden: true }, el("span", { textContent: "얼굴은 여기" }));
   const hint = el("p", { className: "hint", textContent: "화면을 누르면 다음 줄" }), handy = el("button", { type: "button", className: "handy", hidden: true }, el("span")), cue = el("p", { className: "cue" }), next = el("p", { className: "after" }), msg = el("div", { className: "wrong", hidden: true });
   const out = el("button", { type: "button", className: "side", textContent: "나가기" }), shot = el("button", { type: "button", className: "rec", disabled: true }), flip = el("button", { type: "button", className: "side", textContent: "뒤 카메라" });
-  shot.setAttribute("aria-label", "녹화 시작"); cv.setAttribute("aria-label", "누르면 다음 줄로 넘어갑니다"); cv.tabIndex = 0; dots.setAttribute("aria-hidden", "true"); msg.setAttribute("role", "alert");
+  shot.setAttribute("aria-label", "녹화 시작"); cv.setAttribute("aria-label", "누르면 다음 줄로 넘어가요"); cv.tabIndex = 0; dots.setAttribute("aria-hidden", "true"); msg.setAttribute("role", "alert");
   const begin = el("button", { type: "button", className: "go", textContent: "카메라 켜기" });
   const intro = el("div", { className: "intro" }, el("h2", { textContent: "카메라를 켤게요" }), el("ul", {}, el("li", { textContent: "빈손을 들면 손에 팻말이 쥐어지고, 여섯도 같이 들어요" }), el("li", { textContent: "손을 들거나 화면을 누를 때마다 대본이 넘어가요" }), el("li", { textContent: "카메라 화면은 이 기기를 떠나지 않아요" })), begin, el("button", { type: "button", className: "plain", textContent: "개인정보: 이 기기에 남는 것", onclick: () => (document.getElementById("privacy") as HTMLDialogElement | null)?.showModal() }));
   const frame = el("div", { className: "frame pre" }, cv, el("div", { className: "hud" }, time, dots), handy, guide, msg, el("div", { className: "tele" }, hint, cue, next), intro);
@@ -49,7 +49,7 @@ export async function open(box: HTMLDialogElement, file: string, make: (side: Si
   const sound = () => { playing?.stop(); playing = null; if (!rec) return; const fx = S.sounds(at); if (!fx.length) return; const pcm = mix(Math.max(...fx.map((e) => e.t)) + 1.5, [], fx, { key: 0, bpm: 100, bed: false, stops: [] }), b = audio.createBuffer(1, pcm.length, SR); b.copyToChannel(pcm as Float32Array<ArrayBuffer>, 0); playing = new AudioBufferSourceNode(audio, { buffer: b }); const v = new GainNode(audio, { gain: 0.3 }); playing.connect(v).connect(bus); playing.start(); };
 
   const show = () => {
-    const b = list[at], n = list[at + 1]; cue.textContent = b.do; next.textContent = n ? `${eye ? "손을 들면" : "누르면"} 다음: ${n.kind === "reveal" ? "여섯이 팻말 들기" : n.say}` : rec ? `${eye ? "손을 내렸다 다시 들면" : "누르면"} 녹화가 끝납니다` : "마지막 줄";
+    const b = list[at], n = list[at + 1]; cue.textContent = b.do; next.textContent = n ? `${eye ? "손을 들면" : "누르면"} 다음: ${n.kind === "reveal" ? "여섯이 팻말 들기" : n.say}` : rec ? `${eye ? "손을 내렸다 다시 들면" : "누르면"} 녹화가 끝나요` : "마지막 줄";
     if (dots.children.length !== list.length) dots.replaceChildren(...list.map(() => el("li")));
     [...dots.children].forEach((d, i) => (d.className = i < at ? "done" : i === at ? "on" : ""));
   };
@@ -59,7 +59,7 @@ export async function open(box: HTMLDialogElement, file: string, make: (side: Si
     const left = S.hold(at) - (performance.now() - began) / 1000;
     if (!tapped) { tapped = true; hint.hidden = true; }
     if (left > 0) { // 팻말이 다 나오기 전이다. 누른 것을 기억했다가 다 나오면 바로 넘긴다
-      early = true; next.textContent = "팻말이 다 올라오면 넘어갑니다"; if (!still) dots.animate([{ scale: "1" }, { scale: "1.18" }, { scale: "1" }], { duration: 220 }); return;
+      early = true; next.textContent = "팻말이 다 올라오면 넘어가요"; if (!still) dots.animate([{ scale: "1" }, { scale: "1.18" }, { scale: "1" }], { duration: 220 }); return;
     }
     advance();
   };
@@ -68,14 +68,14 @@ export async function open(box: HTMLDialogElement, file: string, make: (side: Si
   const label = (s: string, on: boolean) => { handy.firstElementChild!.textContent = s; handy.setAttribute("aria-pressed", String(on)); handy.classList.toggle("quiet", on); }; // 켜진 뒤에는 스위치만 남겨 자막을 가리지 않는다
   const handsOff = (s = "손으로 넘기기 켜기") => { eye?.close(); eye = null; asked = false; shut = true; raise = new Raise(); label(s, false); handy.disabled = false; hint.textContent = "화면을 누르면 다음 줄"; show(); };
   const handsOn = async () => {
-    if (asked) return; asked = true; handy.hidden = false; handy.disabled = true; label("손 인식 받는 중", false);
+    if (asked) return; asked = true; handy.hidden = false; handy.disabled = true; label("손 인식을 받고 있어요", false);
     try { const e = await openEye(); if (!live) { e.close(); return; } eye = e; handy.disabled = false; label("손으로 넘기기 켜짐", true); hint.textContent = "빈손을 얼굴 옆으로 들어 보세요"; if (!tapped) hint.hidden = false; show(); }
-    catch { if (live) handsOff("손 인식을 못 받음, 다시 받기"); }
+    catch { if (live) handsOff("손 인식을 못 받았어요. 다시 받기"); }
   };
   handy.onclick = () => { if (eye) handsOff(); else { forced = true; shut = false; void handsOn(); } };
   const watching = (now: number) => {
     if (!eye || swapping || !video.videoWidth || now - seen < Math.max(80, work * 3)) return; seen = now; // 느린 휴대폰에서는 덜 자주 본다
-    let did: ReturnType<Raise["see"]>; try { did = raise.see(eye.look(video, side, now), now); } catch { handsOff("손 인식이 멈춤, 다시 켜기"); return; }
+    let did: ReturnType<Raise["see"]>; try { did = raise.see(eye.look(video, side, now), now); } catch { handsOff("손 인식이 멈췄어요. 다시 켜기"); return; }
     work += (performance.now() - now - work) * 0.2;
     if (++looks > 12 && work > 70 && !forced && !rec) { handsOff("손 인식이 느려 껐어요. 다시 켜기"); return; } // 느린 기기에서는 녹화가 끊기지 않는 쪽을 고른다
     if (did === "up" && !frame.classList.contains("counting")) { grew = now; Object.assign(spot, raise.at); if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(15); tap(); }
@@ -143,19 +143,19 @@ export async function open(box: HTMLDialogElement, file: string, make: (side: Si
   const quit = () => { if (rec) { rec.onstop = null; stop(); } if (live) halt(); box.close(); };
   // 찍은 것이 있으면 한 번 더 물어본다. 3초 안에 다시 눌러야 버린다
   const sure = (b: HTMLButtonElement, ask: string, risky: () => boolean, then: () => void) => { const was = b.textContent!; let armed = 0; return () => { if (!risky() || Date.now() - armed < 3000) { then(); return; } armed = Date.now(); b.textContent = ask; setTimeout(() => (b.textContent = was), 3000); }; };
-  const leave = sure(out, "한 번 더: 버리기", () => !!rec, quit); out.onclick = leave; box.oncancel = (e) => { e.preventDefault(); leave(); };
+  const leave = sure(out, "한 번 더 누르면 버려요", () => !!rec, quit); out.onclick = leave; box.oncancel = (e) => { e.preventDefault(); leave(); };
   const fail = (s: string) => { box.classList.add("after"); box.replaceChildren(el("div", { className: "got" }, six("flat", [0, 0.4]), el("p", { textContent: s }), el("button", { type: "button", className: "plain", textContent: "닫기", onclick: () => box.close() }))); };
 
   async function done(raw: Blob, sec: number) {
     const say = el("p", { className: "say", textContent: "다듬는 중" }); say.setAttribute("role", "status"); box.classList.add("after"); box.replaceChildren(el("div", { className: "got" }, six("o", [0, -0.5]), el("h2", { textContent: "영상을 다듬고 있어요" }), say));
     const blob = await tidyUp(raw, (k) => (say.textContent = `다듬는 중 ${Math.round(k * 100)}%`)), ext = blob.type.includes("mp4") ? "mp4" : "webm", url = URL.createObjectURL(blob);
     const clip = new File([blob], `${file}.${ext}`, { type: blob.type });
-    say.textContent = `${Math.round(sec)}초, ${(blob.size / 1e6).toFixed(1)}MB${ext === "webm" ? ". 이 브라우저는 webm으로만 저장합니다. 인스타그램에는 mp4가 필요할 수 있어요." : ""}`;
-    const v = el("video", { src: url, controls: true, playsInline: true }), again = el("button", { type: "button", className: "plain", textContent: "다시 찍기" }), text = el("button", { type: "button", className: "plain", textContent: "올릴 글 복사" }), save = el("button", { type: "button", className: "go", textContent: "저장하거나 바로 올리기" });
-    let kept = false; save.onclick = async () => { say.textContent = await hand(clip); kept ||= !/그만두었습니다/.test(say.textContent); }; text.onclick = async () => (say.textContent = await copy());
-    again.onclick = sure(again, "한 번 더: 버리고 다시", () => !kept, () => { URL.revokeObjectURL(url); box.close(); void open(box, file, make, hand, copy, watch, alone); });
-    const shut = el("button", { type: "button", className: "plain", textContent: "닫기" }), end = sure(shut, "한 번 더: 저장 안 함", () => !kept, () => box.close()); shut.onclick = end;
-    const url2 = document.createElement("input"), after = document.createElement("form"); url2.type = "text"; url2.inputMode = "url"; url2.placeholder = "올린 유튜브 주소"; after.className = "posted"; after.append(el("p", { textContent: "올린 뒤 주소를 넣어 두면, AI가 근거로 드는지 지켜봅니다." }), url2, el("button", { textContent: "지켜보기" })); url2.setAttribute("aria-label", "올린 유튜브 주소. AI가 근거로 드는지 지켜봅니다");
+    say.textContent = `${Math.round(sec)}초, ${(blob.size / 1e6).toFixed(1)}MB${ext === "webm" ? ". 이 브라우저는 webm으로만 저장해요. 인스타그램에는 mp4가 필요할 수 있어요." : ""}`;
+    const v = el("video", { src: url, controls: true, playsInline: true }), again = el("button", { type: "button", className: "plain", textContent: "다시 찍기" }), text = el("button", { type: "button", className: "plain", textContent: "올릴 글 복사하기" }), save = el("button", { type: "button", className: "go", textContent: "저장하거나 바로 올리기" });
+    let kept = false; save.onclick = async () => { say.textContent = await hand(clip); kept ||= !/그만뒀어요/.test(say.textContent); }; text.onclick = async () => (say.textContent = await copy());
+    again.onclick = sure(again, "한 번 더 누르면 버려요", () => !kept, () => { URL.revokeObjectURL(url); box.close(); void open(box, file, make, hand, copy, watch, alone); });
+    const shut = el("button", { type: "button", className: "plain", textContent: "닫기" }), end = sure(shut, "저장 없이 닫을까요?", () => !kept, () => box.close()); shut.onclick = end;
+    const url2 = document.createElement("input"), after = document.createElement("form"); url2.type = "text"; url2.inputMode = "url"; url2.placeholder = "올린 유튜브 주소"; after.className = "posted"; after.append(el("p", { textContent: "올린 뒤 주소를 넣어 두면, AI가 근거로 드는지 지켜봐요." }), url2, el("button", { textContent: "지켜보기" })); url2.setAttribute("aria-label", "올린 유튜브 주소. AI가 근거로 드는지 지켜봐요");
     after.onsubmit = (e) => { e.preventDefault(); const said = watch(url2.value); say.textContent = said ?? notice.notUrl; if (said) after.remove(); };
     box.oncancel = (e) => { e.preventDefault(); end(); }; box.onclose = () => URL.revokeObjectURL(url);
     box.replaceChildren(el("div", { className: "got" }, six("joy", [0, -0.5]), el("h2", { textContent: "잘 찍혔나요?" }), v, say, save, el("div", { className: "row" }, again, text, shut), after));
