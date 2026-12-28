@@ -19,6 +19,11 @@ export function upcoming(week: string, now: Date): Date {
   return d;
 }
 
+/** 오늘부터 그날까지 달력으로 며칠인지. 같은 날이면 0. 시각이 아니라 날짜로 센다(월요일 낮에 다음 월요일 저녁은 8일이 아니라 7일 뒤다) */
+export const daysTo = (at: Date, now: Date): number => Math.round((new Date(at.getFullYear(), at.getMonth(), at.getDate()).getTime() - new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) / DAY);
+/** 남은 날을 말로 */
+export const inDays = (left: number): string => (left > 1 ? `${left}일 뒤` : left === 1 ? "내일" : "곧");
+
 const stamp = (d: Date) => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
 const esc = (s: string) => s.replace(/([\\;,])/g, "\\$1").replace(/\n/g, "\\n");
 

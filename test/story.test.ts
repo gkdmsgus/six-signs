@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { ics } from "../src/calendar.ts";
+import { daysTo, ics, inDays } from "../src/calendar.ts";
 import { direct, readTime, schedule } from "../src/plan.ts";
 import { mix, SR, tidy } from "../src/sound.ts";
 import { clean, facts, josa, post, script, shape, sign, spice, week, vow, type Topic } from "../src/story.ts";
 import { notice } from "../src/notice.ts";
-import { beats, POP, same, sequel } from "../src/beats.ts";
+import { beats, POP, same, sequel, STAMP } from "../src/beats.ts";
 import { habit, judge, lapsed, moved, odds, type History } from "../src/oracle.ts";
 import { answers, empties, finding, lineup, render, shown, spot, usable, watchers } from "../src/view.ts";
-import { palm, Raise, UP, DOWN } from "../src/hand.ts";
+import { palm, Raise, thumb, Verdict, UP, DOWN } from "../src/hand.ts";
 import { headOf, metaFor } from "../src/meta.ts";
 import { first, second } from "../src/scene.ts";
 import { cited, gap, gaps, lead, recent, shelf, span, tally, videoId, type Videos } from "../src/videos.ts";
@@ -35,7 +35,7 @@ test("모든 주제의 영상 계획이 선다: 20~45초, 장면이 이어지고
 test("목소리가 길어지면 장면도 길어진다", () => { const d = direct(all[0]), base = d.cues.map(readTime); assert.ok(schedule(d, base.map((x) => x + 1)).dur > schedule(d, base).dur + d.cues.length - 1); });
 test("소리가 찌그러지지 않는다", () => { const x = mix(2, [], [{ type: "tada", t: 0.2 }, { type: "pop", t: 0.3 }], { key: 0, bpm: 100, bed: true, stops: [] }); assert.ok(x.every((v) => Math.abs(v) <= 1)); assert.ok(x.some((v) => Math.abs(v) > 0.05)); });
 test("무음만 녹음되면 빈 소리", () => assert.equal(tidy(new Float32Array(SR)).length, 0));
-test("발견 문장의 숫자가 자료와 같다", () => { const x = habit(past), seen = x.reduce((n, y) => n + y.seen, 0), ch = x.reduce((n, y) => n + y.moved, 0), h = finding(all, past); assert.ok(h.includes(`${seen}번 가운데 <b>${ch}번</b>`)); assert.ok(h.includes(`일주일 만에 ${Math.round((ch / seen) * 100)}%가 바뀌어요`)); assert.ok(h.includes(`질문은 ${all.filter((t) => shape(facts(t)) === "all").length}개`)); });
+test("발견 문장의 숫자가 자료와 같다", () => { const x = habit(past), seen = x.reduce((n, y) => n + y.seen, 0), ch = x.reduce((n, y) => n + y.moved, 0), h = finding(all, past); assert.ok(h.includes(`${seen.toLocaleString("ko-KR")}번 가운데 <b>${ch.toLocaleString("ko-KR")}번</b>`)); assert.ok(h.includes(`일주일 만에</span> ${Math.round((ch / seen) * 100)}%가 바뀌어요`)); assert.ok(h.includes(`질문은 ${all.filter((t) => shape(facts(t)) === "all").length}개`)); });
 test("첫 HTML에 주제, 답, 출처 링크가 있다", () => { const h = render(all, null, "/", videos, past); for (const t of usable(all)) assert.ok(h.includes(`/t/${t.slug}/`)); assert.match(h, /genrank\.com\/ko-kr\/q\//); assert.ok(!/undefined|NaN/.test(h)); });
 test("달력 알림", () => { const f = ics("2026-12-20", "https://example.com/"); assert.match(f, /DTSTART:20261228T110000Z/); assert.ok(!/[^\r]\n/.test(f)); });
 test("비밀과 문구: 키도 빈말도 이모지도 없다", () => { for (const f of ["src/main.ts", "src/view.ts", "src/film.ts", "src/duet.ts", "src/beats.ts", "src/scene.ts", "src/oracle.ts", "src/story.ts", "src/notice.ts", "src/style.css", "docs/design.md", "index.html", "README.md"]) { const s = readFileSync(f, "utf8"); assert.ok(!/Bearer |한눈에|인사이트|스마트한|심사위원/.test(s), f); assert.ok(!/\p{Extended_Pictographic}/u.test(s), f); } });
@@ -138,6 +138,36 @@ test("손바닥 자리: 손목과 손가락 뿌리 다섯 점의 가운데이고
   const pts = Array.from({ length: 21 }, () => ({ x: 0.5, y: 0.5 })); Object.assign(pts, { 0: { x: 0.8, y: 0.5 }, 5: { x: 0.76, y: 0.42 }, 9: { x: 0.8, y: 0.4 }, 13: { x: 0.84, y: 0.42 }, 17: { x: 0.88, y: 0.45 } });
   const p = palm(pts)!; assert.ok(Math.abs(p.x - 0.816 * 1080) < 1 && Math.abs(p.y - 0.438 * 1080) < 1); assert.ok(Math.abs(p.tilt) < 0.01); assert.equal(palm(pts.slice(0, 5)), null);
   pts[9] = { x: 0.9, y: 0.5 }; assert.ok(Math.abs(palm(pts)!.tilt - 90) < 0.01); assert.ok(DOWN < 1080, "내린 것으로 보는 높이가 보는 칸 안에 있다");
+});
+test("남은 날은 달력 날짜로 센다. 빈자리 칸의 뜻은 목록 위에 적고, 쉬는 주제는 까닭을 말한다", () => {
+  assert.equal(daysTo(new Date(2027, 0, 4, 20), new Date(2026, 11, 28, 14, 30)), 7, "월요일 낮에 다음 월요일 저녁은 7일 뒤"); assert.equal(daysTo(new Date(2027, 0, 4, 20), new Date(2027, 0, 3, 23, 50)), 1); assert.equal(daysTo(new Date(2027, 0, 4, 20), new Date(2027, 0, 4, 9)), 0);
+  assert.equal(inDays(7), "7일 뒤"); assert.equal(inDays(1), "내일"); assert.equal(inDays(0), "곧"); assert.doesNotMatch(readFileSync("src/main.ts", "utf8"), /Math\.ceil\(\(at\.getTime\(\)/);
+  const html = empties(videos, usable(all), "/"); if (html.includes('<ol class="gaps">')) { assert.ok(html.indexOf('class="small key"') > 0 && html.indexOf('class="small key"') < html.indexOf('<ol class="gaps">'), "칸 색의 뜻이 첫 줄보다 먼저 나온다"); assert.match(html, /<span class="nw"><a href="https:\/\/www\.genrank\.com\/ko-kr\/q\//); }
+  assert.match(notice.rest("2026-12-27", 3, true), /12월 27일 주에는 AI 여섯 중 3명만/); assert.match(notice.rest("2026-12-27", 6, false), /긴 상품 제목/); assert.match(readFileSync("scripts/pages.ts", "utf8"), /notice\.rest\(t\.week, f\.named, f\.named < 5\)/);
+  const f = finding(all, past), big = f.match(/1등을 댄 ([\d,]+)번/)![1]; assert.ok(Number(big.replace(/,/g, "")) < 1000 || big.includes(","), "천이 넘는 수에는 쉼표");
+});
+// 손 마디 21개를 손 모양대로 놓는다. 손목은 0, 엄지는 1~4, 나머지 손가락은 뿌리·가운데 마디·끝 마디·끝 차례다
+const fistWith = (thumbTip: { x: number; y: number } | null) => {
+  const p = Array.from({ length: 21 }, () => ({ x: 0.5, y: 0.5 })); p[0] = { x: 0.62, y: 0.5 }; // 손목이 오른쪽, 주먹이 왼쪽으로 누운 손
+  [5, 9, 13, 17].forEach((m, i) => { const y = 0.42 + i * 0.04; p[m] = { x: 0.48, y }; p[m + 1] = { x: 0.42, y }; p[m + 2] = { x: 0.45, y: y + 0.005 }; p[m + 3] = { x: 0.5, y: y + 0.005 }; }); // 네 손가락을 접었다
+  p[1] = { x: 0.58, y: 0.45 }; p[2] = { x: 0.54, y: 0.42 }; p[3] = thumbTip ? { x: (0.54 + thumbTip.x) / 2, y: (0.42 + thumbTip.y) / 2 } : { x: 0.5, y: 0.43 }; p[4] = thumbTip ?? { x: 0.47, y: 0.45 };
+  return p;
+};
+test("엄지 판정: 네 손가락을 접고 엄지만 위나 아래로 내밀어야 하고, 편 손과 그냥 쥔 주먹은 아니다", () => {
+  assert.equal(thumb(fistWith({ x: 0.53, y: 0.3 })), "up"); assert.equal(thumb(fistWith({ x: 0.53, y: 0.68 })), "down"); assert.equal(thumb(fistWith(null)), null, "엄지를 감싼 주먹");
+  assert.equal(thumb(fistWith({ x: 0.53, y: 0.4 })), null, "엄지가 손가락 마디보다 충분히 위로 나오지 않았다");
+  const open = Array.from({ length: 21 }, () => ({ x: 0.5, y: 0.5 })); open[0] = { x: 0.5, y: 0.7 }; [5, 9, 13, 17].forEach((m, i) => { const x = 0.44 + i * 0.04; open[m] = { x, y: 0.55 }; open[m + 1] = { x, y: 0.47 }; open[m + 2] = { x, y: 0.42 }; open[m + 3] = { x, y: 0.38 }; }); open[2] = { x: 0.4, y: 0.6 }; open[4] = { x: 0.33, y: 0.5 };
+  assert.equal(thumb(open), null, "편 손"); assert.equal(thumb(open.slice(0, 10)), null); assert.equal(palm(fistWith({ x: 0.53, y: 0.3 }))!.thumb, "up"); assert.equal(palm(fistWith(null))!.thumb, null);
+});
+test("엄지 판정: 0.35초 이어져야 굳고, 굳은 뒤에는 손을 내려야 다시 든 것으로 친다. 판정은 결과를 말하는 줄에서만 받는다", () => {
+  const v = new Verdict(), h = (thumb: "up" | "down" | null, y = 600) => ({ x: 800, y, tilt: 80, thumb });
+  assert.equal(v.see(h("up"), 0), null); assert.equal(v.see(h("up"), 200), null); assert.ok(!v.free(h("up")), "엄지를 내민 손은 손 들기가 아니다"); assert.equal(v.see(h("up"), 360), "up"); assert.equal(v.said, "up"); assert.equal(v.see(h("up"), 800), null, "같은 판정을 거듭 내지 않는다");
+  assert.equal(v.see(h(null), 900), null); assert.ok(!v.free(h(null)), "엄지를 편 손으로 바꿔도 아직 내리지 않았다"); assert.equal(v.see(null, 1000), null); assert.ok(!v.free(null)); v.see(null, 1250); assert.ok(v.free(h(null)), "0.3초 내려 두면 풀린다");
+  assert.equal(v.see(h("down"), 1300), null); assert.equal(v.see(h(null), 1400), null); assert.equal(v.see(h("down"), 1500), null); assert.equal(v.see(h("down"), 1700), null, "끊기면 처음부터 다시 센다"); assert.equal(v.see(h("down"), 1860), "down", "판정을 바꿀 수 있다");
+  const t = usable(all)[0], s = first(t, "", "me", null), c = s.list.findIndex((b) => b.kind === "count"); s.list.forEach((_, i) => assert.equal(s.judge(i), i === c));
+  for (const w of [STAMP.up, STAMP.down]) for (const ch of w) assert.ok(s.text.includes(ch), "도장 글자의 글꼴을 미리 받는다");
+  const v0 = { slug: t.slug, week: t.before, pick: 0 }, two = second(t.label, v0, judge(past, v0)!, { all: 1, hit: 1 }, null); two.list.forEach((_, i) => assert.equal(two.judge(i), false));
+  const d = readFileSync("src/duet.ts", "utf8"); assert.match(d, /raise\.see\(asking && !verdict\.free\(h\) \? null : h, now\)/); assert.match(d, /yes\.onclick = \(\) => judge\("up"\); no\.onclick = \(\) => judge\("down"\)/, "엄지 대신 단추로도 판정한다");
 });
 test("손에 쥐는 팻말: 줄마다 짧은 말이 있고, 예언과 내 1등은 그 말이 그대로 들어간다", () => {
   for (const t of usable(all)) { const s = first(t, "", "me", null, lead(videos, t)); s.list.forEach((b, i) => { const w = s.prop(i); assert.ok(w.length > 1 && w.length <= 24, `${t.label} ${b.kind} ${w}`); }); }

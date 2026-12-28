@@ -5,6 +5,9 @@ import { AIS, clean, day, facts, josa, script, vow, type Line, type Topic } from
 /** 앞 카메라, 뒤 카메라, 카메라 없이 */
 export type Side = "me" | "place" | "film";
 export type Beat = { kind: Line["kind"] | "mine" | "vow" | "recall" | "before" | "after" | "verdict" | "others"; say: string; do: string };
+/** 엄지 판정. 결과를 말하는 줄에서 엄지를 올리거나 내리면 이 글이 도장으로 찍히고 여섯이 반응한다. u0은 그 줄이 시작된 뒤 판정한 때(초) */
+export type Vote = { way: "up" | "down"; u0: number };
+export const STAMP = { up: "인정!", down: "난 반대" } as const;
 const N = ["", "한", "두", "세", "네", "다섯", "여섯"];
 const plain = (s: string) => clean(s).replace(/\s/g, "").toLowerCase();
 /** 나와 같은 1등을 부른 AI */
@@ -18,7 +21,7 @@ export function beats(t: Topic, mine: string, side: Side, pick: number | null = 
     { kind: "hook", say: lead ?? by("hook"), do: me ? "카메라를 보고 말하세요. 여섯이 나를 올려다봐요" : "가게나 물건을 비추고 말하세요" },
     { kind: "ask", say: by("ask"), do: "질문을 그대로 읽으세요" },
     { kind: "reveal", say: "", do: me ? "여섯이 차례로 팻말을 들어요. 손을 든 채로 표정을 지어 주세요" : "여섯이 차례로 팻말을 들어요. 천천히 다가가 보세요" },
-    { kind: "count", say: by("count"), do: "결과를 말하세요" },
+    { kind: "count", say: by("count"), do: "결과를 말하고, 엄지를 올리거나 내려 보세요" },
     { kind: "twist", say: by("twist"), do: "답이 바뀐 AI가 지난주 팻말을 보여 줘요" },
     ...(mine ? [{ kind: "mine" as const, say: n ? `저랑 같은 AI는 ${N[n]} 명입니다.` : "저랑 같은 답은 하나도 없네요.", do: "내 1등을 말하고 이유를 한마디 붙이세요" }] : []),
     ...(pick !== null ? [{ kind: "vow" as const, say: vow(pick), do: "예언을 말하세요. 다음 주에 맞았는지 알려 드려요" }] : []),

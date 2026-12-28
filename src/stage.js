@@ -303,6 +303,12 @@ export function held(text, x, y, k, tilt, t, grip = "") {
   const face = `<rect x="${-w / 2}" y="${-h / 2 + 10}" width="${w}" height="${h}" rx="28" fill="${INK}" opacity=".18"/><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="28" fill="#fffdf8" stroke="${INK}" stroke-width="7"/><rect x="${-w / 2 + 13}" y="${-h / 2 + 13}" width="${w - 26}" height="${h - 26}" rx="18" fill="none" stroke="#c4482f" stroke-width="5"/>`;
   return G(wood + G(face + lines(0, 4, fit(text, w - 60, 74, 34, 2), {}, 1.08), bx, by) + grip, x, y, k, k, turn);
 }
+/** 엄지 판정 도장. (x, y)는 주먹 가운데, k는 찍힌 정도. 엄지가 가리키는 반대쪽(손목 자리)에 찍혀서 엄지와 자막을 가리지 않고, 여섯의 팻말 위에서 멈춘다 */
+export function stamp(text, x, y, k, good, t) {
+  if (k <= 0) return ""; const r = 108, c = good ? "#2f8a66" : "#c4482f", cx = cl(x, 48 + r, 1056 - r), cy = cl(y + (good ? 215 : -215), 470 + r, 760), press = 1 + 0.55 * (1 - eo(k));
+  const ring = `<circle r="${r}" cy="9" fill="${INK}" opacity=".18"/><circle r="${r}" fill="#fffdf8" stroke="${INK}" stroke-width="7"/><circle r="${r - 15}" fill="none" stroke="${c}" stroke-width="9"/><circle r="${r - 30}" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/>`;
+  return G(ring + lines(0, 4, fit(text, r * 1.5, 70, 36, 1), { fill: c }), cx, cy, press, press, -11 + Math.sin(t * 2.2) * 1.5, cl(k * 1.6));
+}
 /** 카메라 없이 찍을 때의 바탕 */
 export function room(look, t) {
   const d = n1((t * 14) % 96);
@@ -319,7 +325,7 @@ const ROOM = `<rect width="${W}" height="${H}" fill="#e9dec9"/><rect y="1270" wi
   + `<rect x="64" y="150" width="310" height="450" rx="18" fill="#fbf6ea" stroke="#cdbb9c" stroke-width="8"/><rect x="88" y="174" width="262" height="402" rx="8" fill="#c3dbe6"/><path d="M88 420L350 220V300L88 500Z" fill="#d9eaf1"/><path d="M219 174V576M88 375H350" fill="none" stroke="#fbf6ea" stroke-width="12"/>`
   + `<rect x="50" y="596" width="338" height="22" rx="8" fill="#cdbb9c"/><rect x="118" y="540" width="62" height="58" rx="10" fill="#d98f6b"/><path d="M149 544C120 500 124 470 138 452 160 480 160 510 149 544ZM149 544C170 498 190 488 206 486 200 520 180 536 149 544Z" fill="#7fae8a"/>`
   + `<rect x="742" y="356" width="300" height="20" rx="8" fill="#b08e68"/><rect x="772" y="262" width="78" height="94" rx="10" fill="#f1c65a" stroke="#c99f3c" stroke-width="5"/><rect x="790" y="292" width="42" height="14" rx="7" fill="#fbf6ea"/><rect x="866" y="222" width="64" height="134" rx="10" fill="#79a4ec" stroke="#5b80c2" stroke-width="5"/><circle cx="898" cy="262" r="14" fill="#fbf6ea"/><rect x="946" y="286" width="72" height="70" rx="10" fill="#ee9b6b" stroke="#c97a4e" stroke-width="5"/>`;
-export function guest(t, up = 0, text = "") {
+export function guest(t, up = 0, text = "", ok = 0, okText = "") {
   const d = 12 * Math.sin(t * 1.1), nod = 4 * Math.sin(t * 2.3), tilt = 1.8 * Math.sin(t * 0.9), shut = t % 3.4 < 0.13, talk = 4 + 11 * Math.abs(Math.sin(t * 6.5)), brow = -5 * Math.max(0, Math.sin(t * 1.7));
   const hi = bump((t - 0.15) / 1.5), E = (x, y, a, b, f, more = "") => `<ellipse cx="${n1(x)}" cy="${n1(y)}" rx="${a}" ry="${n1(b)}" fill="${f}"${more}/>`;
   const eye = (x) => (shut ? `<path d="M${x - 17} 2q17 12 34 0" stroke="${HAIR}" stroke-width="8" fill="none" stroke-linecap="round"/>` : E(x, 0, 15, 19, HAIR) + `<circle cx="${x + 5}" cy="-7" r="5.500" fill="#fff"/>`);
@@ -333,8 +339,10 @@ export function guest(t, up = 0, text = "") {
   // 처음 한 번 손을 흔든다. 팻말이 올라오기 전에 내린다
   const hand = hi > 0.02 ? G(`<path d="M0 0V-250" fill="none" stroke="${HOOD}" stroke-width="120" stroke-linecap="round"/><path d="M0 -250V-262" fill="none" stroke="${HOOD_D}" stroke-width="124" stroke-linecap="butt"/>` + E(0, -330, 56, 62, SKIN, ` stroke="${SKIN_D}" stroke-width="6"`) + `<path d="M-34 -372V-410M-11 -384V-428M12 -384V-426M35 -372V-408" fill="none" stroke="${SKIN}" stroke-width="22" stroke-linecap="round"/>`, 902 + d * 0.5, 1580 - hi * 430, 1, 1, -10 + 14 * Math.sin(t * 11) * hi) : "";
   // 줄이 바뀔 때마다 손을 들면 그 줄의 팻말이 쥐어진다. 팻말은 손이 다 올라올 때 나온다
-  const px = 884 + d * 0.5, py = 1900 - eo(up) * 1080, fist = E(0, 0, 66, 60, SKIN, ` stroke="${SKIN_D}" stroke-width="6"`) + `<path d="M-52 -20H40M-56 6H42M-50 31H36" stroke="${SKIN_D}" stroke-width="6" stroke-linecap="round" fill="none"/>` + E(30, 14, 26, 36, SKIN, ` stroke="${SKIN_D}" stroke-width="6" transform="rotate(24 30 14)"`);
-  const raised = up > 0.02 ? G(`<path d="M0 60L52 560" fill="none" stroke="${HOOD_D}" stroke-width="136" stroke-linecap="round"/><path d="M0 60L52 560" fill="none" stroke="${HOOD}" stroke-width="122" stroke-linecap="round"/><path d="M-4 44V84" fill="none" stroke="${SKIN}" stroke-width="88" stroke-linecap="round"/>`, px, py) + (up > 0.6 ? held(text, px, py, back((up - 0.6) / 0.4), 0, t, fist) : G(fist, px, py)) : "";
+  const px = 884 + d * 0.5, py = 1900 - eo(up) * 1080 - 200 * cl(ok * 3), fist = E(0, 0, 66, 60, SKIN, ` stroke="${SKIN_D}" stroke-width="6"`) + `<path d="M-52 -20H40M-56 6H42M-50 31H36" stroke="${SKIN_D}" stroke-width="6" stroke-linecap="round" fill="none"/>` + E(30, 14, 26, 36, SKIN, ` stroke="${SKIN_D}" stroke-width="6" transform="rotate(24 30 14)"`);
+  // ok면 팻말 대신 엄지를 세우고, 그 위에 판정 도장이 찍힌다
+  const thumbUp = `<path d="M-30 -30V-112" fill="none" stroke="${SKIN_D}" stroke-width="56" stroke-linecap="round"/><path d="M-30 -30V-112" fill="none" stroke="${SKIN}" stroke-width="44" stroke-linecap="round"/>` + fist;
+  const raised = up > 0.02 ? G(`<path d="M0 60L52 560" fill="none" stroke="${HOOD_D}" stroke-width="136" stroke-linecap="round"/><path d="M0 60L52 560" fill="none" stroke="${HOOD}" stroke-width="122" stroke-linecap="round"/><path d="M-4 44V84" fill="none" stroke="${SKIN}" stroke-width="88" stroke-linecap="round"/>`, px, py) + (ok > 0 ? G(thumbUp, px, py) + stamp(okText, px, py, ok, true, t) : up > 0.6 ? held(text, px, py, back((up - 0.6) / 0.4), 0, t, fist) : G(fist, px, py)) : "";
   return ROOM + G(body, 540 + d * 0.5, 960) + G(head, 540 + d, 700 + nod, 1, 1, tilt) + (raised || hand);
 }
 export const ease = { back, out: eo, bump };

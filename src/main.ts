@@ -2,7 +2,7 @@ import raw from "./topics.json";
 import book from "./videos.json";
 import ledger from "./history.json";
 import { Cancelled, draw, Mic, Player, reel, save, shoot, type Film } from "./film.ts";
-import { ics, late, nextLook, upcoming } from "./calendar.ts";
+import { daysTo, ics, inDays, late, nextLook, upcoming } from "./calendar.ts";
 import { notice } from "./notice.ts";
 import { judge, lapsed, moved, type History, type Judged, type Vow } from "./oracle.ts";
 import { applyMeta, metaFor } from "./meta.ts";
@@ -139,7 +139,7 @@ function drawVow() {
 }
 /** 첫 화면의 내기 칸: 건 것, 남은 날, 맞힌 기록 */
 function drawWager() {
-  const at = upcoming(topic.week, new Date()), left = Math.ceil((at.getTime() - Date.now()) / 86_400_000), when = left > 1 ? `${left}일 뒤` : "곧", pick = mineFor(topic), s = score(), wait = vows().filter((v) => !judge(past, v) && !lapsed(past, v)).length, n = $("wager-note");
+  const at = upcoming(topic.week, new Date()), when = inDays(daysTo(at, new Date())), pick = mineFor(topic), s = score(), wait = vows().filter((v) => !judge(past, v) && !lapsed(past, v)).length, n = $("wager-note");
   $("wager-h").textContent = pick === null ? "1등을 바꿀 AI는?" : pick < 0 ? "아무도 안 바꾼다" : `${AIS[pick][1]}에 걸었어요`;
   const tally = s.all ? `지금까지 ${s.all}번 중 ${s.hit}번 맞힘` : "";
   if (pick === null) { n.textContent = [wait ? `기다리는 예언 ${wait}개, ${when} 공개` : `걸어 두면 ${when} 맞았는지 알려 드려요`, tally].filter(Boolean).join(". "); return; }
@@ -171,10 +171,10 @@ function drawPart() {
 }
 /** 늘 보이는 약속: 다음 답이 열리는 날과, 그날 결과가 나올 내 예언 */
 function drawNext() {
-  const at = upcoming(topic.week, new Date()), left = Math.ceil((at.getTime() - Date.now()) / 86_400_000), wait = vows().filter((v) => !judge(past, v) && !lapsed(past, v)), s = score(), when = day(at.toISOString().slice(0, 10));
+  const at = upcoming(topic.week, new Date()), left = daysTo(at, new Date()), wait = vows().filter((v) => !judge(past, v) && !lapsed(past, v)), s = score(), when = day(at.toISOString().slice(0, 10));
   const tab = $("next-look"); tab.classList.toggle("due", wait.length > 0); tab.querySelector("b")!.textContent = `${at.toISOString().slice(8, 10).replace(/^0/, "")}일 ${wait.length ? "결과" : "새 답"}`;
   tab.setAttribute("aria-label", `예언. ${when} 월요일에 새 답이 들어와요${wait.length ? `. 기다리는 내 예언 ${wait.length}개` : ""}`);
-  $("next-note").textContent = `${wait.length ? `내 예언 ${wait.length}개의 결과가 ${left > 1 ? `${left}일 뒤` : "곧"} 나와요.` : "새 답이 들어오는 날이에요. 예언을 걸어 두면 이날 맞았는지 알려 드리고, 그 결과로 2편을 찍어요."}${s.all ? ` 지금까지 ${s.all}번 중 ${s.hit}번 맞혔어요.` : ""}`;
+  $("next-note").textContent = `${wait.length ? `내 예언 ${wait.length}개의 결과가 ${inDays(left)} 나와요.` : "새 답이 들어오는 날이에요. 예언을 걸어 두면 이날 맞았는지 알려 드리고, 그 결과로 2편을 찍어요."}${s.all ? ` 지금까지 ${s.all}번 중 ${s.hit}번 맞혔어요.` : ""}`;
   for (const b of document.querySelectorAll(".sign")) b.textContent = `${when} 월요일`;
 }
 function drawRecord() {

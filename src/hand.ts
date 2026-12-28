@@ -1,9 +1,10 @@
 // 빈손을 들었는지 알아본다. 카메라 화면은 이 기기 안에서만 보고, 어디로도 보내지 않는다.
-// 손을 찾는 일은 MediaPipe(Apache-2.0)가 하고, 들었다 내렸다를 가리는 일은 Raise가 한다. 모두 1080×1920 자리로 셈한다.
+// 손을 찾는 일은 MediaPipe(Apache-2.0)가 하고, 들었다 내렸다를 가리는 일은 Raise가, 엄지 판정을 굳히는 일은 Verdict가 한다. 모두 1080×1920 자리로 셈한다.
 import type { Side } from "./beats.ts";
 
-/** 손바닥 가운데 자리와, 손목에서 가운뎃손가락 쪽으로 기운 각도(도). 곧게 세우면 0 */
-export type Hand = { x: number; y: number; tilt: number };
+/** 손바닥 가운데 자리와, 손목에서 가운뎃손가락 쪽으로 기운 각도(도). 곧게 세우면 0. 엄지만 세우거나 내렸으면 thumb이 붙는다 */
+export type Way = "up" | "down";
+export type Hand = { x: number; y: number; tilt: number; thumb?: Way | null };
 type Point = { x: number; y: number };
 
 /** 손을 드는 곳은 화면 위쪽뿐이라 위쪽 네모 칸(1080×1080)만 본다. 같은 손이 두 배 크게 보여, 멀리 서도 찾는다 */
@@ -12,7 +13,16 @@ export const SEEN = 1080;
 export function palm(p: Point[]): Hand | null {
   if (p.length < 18) return null;
   const at = [0, 5, 9, 13, 17].map((i) => p[i]), x = (at.reduce((n, q) => n + q.x, 0) / 5) * SEEN, y = (at.reduce((n, q) => n + q.y, 0) / 5) * SEEN;
-  return { x, y, tilt: (Math.atan2(p[9].x - p[0].x, p[0].y - p[9].y) * 180) / Math.PI };
+  return { x, y, tilt: (Math.atan2(p[9].x - p[0].x, p[0].y - p[9].y) * 180) / Math.PI, thumb: thumb(p) };
+}
+const far = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+/** 엄지만 세웠는지, 내렸는지. 네 손가락 중 셋 넘게 접혀 있고, 엄지 끝이 나머지 손가락 마디 모두보다 위(아래)로 튀어나와야 한다. 편 손과 그냥 쥔 주먹은 아니다 */
+export function thumb(p: Point[]): Way | null {
+  if (p.length < 21) return null; const size = far(p[0], p[9]); if (size < 0.02) return null;
+  const folded = [[8, 6], [12, 10], [16, 14], [20, 18]].filter(([tip, mid]) => far(p[tip], p[0]) < far(p[mid], p[0]) * 1.1).length;
+  if (folded < 3 || far(p[4], p[2]) < size * 0.45) return null;
+  const ys = p.slice(5).map((q) => q.y), gap = size * 0.15;
+  return p[4].y < Math.min(...ys) - gap ? "up" : p[4].y > Math.max(...ys) + gap ? "down" : null;
 }
 
 /** 턱 높이보다 위로 올려야 든 것이고, 가슴 아래로 내려야 내린 것이다. 말하면서 하는 손짓에는 넘어가지 않는다 */
@@ -27,6 +37,21 @@ export class Raise {
     if (now - this.since < (this.up ? LOSE : HOLD)) return null;
     this.up = high; this.since = now; return high ? "up" : "down";
   }
+}
+
+/** 엄지 판정. 같은 쪽으로 0.35초 이어져야 굳는다. 굳은 뒤에는 손을 한 번 내려야 다시 든 것으로 친다(엄지를 편 손으로 바꿔도 줄이 넘어가지 않는다) */
+const SURE = 350, REST = 300;
+export class Verdict {
+  said: Way | null = null; private way: Way | null = null; private since = 0; private hold = false; private low = 0;
+  /** 새로 잰 손을 넣는다. 판정이 굳거나 바뀐 순간에만 그 쪽을 돌려준다 */
+  see(h: Hand | null, now: number): Way | null {
+    if (this.hold) { if (h && h.y < DOWN) this.low = now; else if (now - this.low >= REST) this.hold = false; }
+    const w = h?.thumb ?? null; if (w !== this.way) { this.way = w; this.since = now; return null; }
+    if (!w || w === this.said || now - this.since < SURE) return null;
+    this.said = w; this.hold = true; this.low = now; return w;
+  }
+  /** 이 손을 '손 들기'로 쳐도 되는지. 엄지를 내민 손과, 판정한 뒤 아직 내리지 않은 손은 아니다 */
+  free(h: Hand | null): boolean { return !this.hold && !h?.thumb; }
 }
 
 const MODEL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";

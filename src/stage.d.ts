@@ -9,6 +9,7 @@ export function words(s: string, y: number, o?: { size?: number; fill?: string; 
 export function myBoard(name: string, y: number, k: number, t: number): string;
 export function credit(s: string, y: number): string;
 export function room(look: { bg: string; soft: string }, t: number): string;
-export function guest(t: number, up?: number, text?: string): string;
+export function guest(t: number, up?: number, text?: string, ok?: number, okText?: string): string;
+export function stamp(text: string, x: number, y: number, k: number, good: boolean, t: number): string;
 export function held(text: string, x: number, y: number, k: number, tilt: number, t: number): string;
 export const ease: { back(k: number): number; out(k: number): number; bump(k: number): number };

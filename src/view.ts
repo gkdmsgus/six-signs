@@ -47,7 +47,7 @@ export function answers(t: Topic): string {
 export function finding(all: Topic[], h: History): string {
   const by = habit(h).sort((a, b) => b.moved / b.seen - a.moved / a.seen), [most] = by, calm = by.at(-1)!, pct = (x: { seen: number; moved: number }) => Math.round((x.moved / x.seen) * 100), w = { seen: by.reduce((n, x) => n + x.seen, 0), changed: by.reduce((n, x) => n + x.moved, 0) };
   const weeks = [...new Set(Object.values(h).flatMap((x) => Object.keys(x)))].sort();
-  return `<h2>AI의 1등은 일주일 만에 ${Math.round((w.changed / w.seen) * 100)}%가 바뀌어요</h2>` + `<p>질문 ${Object.keys(h).length}개를 ${day(weeks[0])} 주부터 ${day(weeks.at(-1)!)} 주까지 매주 똑같이 던진 기록이에요. 이어진 두 주에 모두 1등을 댄 ${w.seen}번 가운데 <b>${w.changed}번</b>은 이름이 완전히 달라졌어요. 가장 자주 바꾼 곳은 ${most.ai}(${pct(most)}%), 가장 덜 바꾼 곳은 ${calm.ai}(${pct(calm)}%)예요. 이번 주에 여섯이 모두 같은 1등을 부른 질문은 ${week(all).shapes.all}개예요.</p>
+  return `<h2>AI의 1등은 <span class="nw">일주일 만에</span> ${Math.round((w.changed / w.seen) * 100)}%가 바뀌어요</h2>` + `<p>질문 ${Object.keys(h).length}개를 ${day(weeks[0])} 주부터 ${day(weeks.at(-1)!)} 주까지 매주 똑같이 던진 기록이에요. 이어진 두 주에 모두 1등을 댄 ${w.seen.toLocaleString("ko-KR")}번 가운데 <b>${w.changed.toLocaleString("ko-KR")}번</b>은 이름이 완전히 달라졌어요. 가장 자주 바꾼 곳은 ${most.ai}(${pct(most)}%), 가장 덜 바꾼 곳은 ${calm.ai}(${pct(calm)}%)예요. 이번 주에 여섯이 모두 같은 1등을 부른 질문은 ${week(all).shapes.all}개예요.</p>
 <p class="small">가장 자주 바뀐 질문: ${restless(all, h).map((t) => link(t, t.label)).join(", ")}. 링크는 그 질문의 GenRank.com 페이지예요. 출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a></p>`;
 }
 
@@ -72,10 +72,10 @@ export function spot(v: Videos, t: Topic): string {
 /** 구글 AI가 영상을 찾는데 숏츠는 없는 주제. 줄을 누르면 그 주제로 찍으러 간다. tag는 제목의 단계 */
 export function empties(v: Videos, list: Topic[], base: string, tag = "h2"): string {
   const all = gaps(v, list.map((t) => t.slug)), open = all.filter((g) => g.empty), w = tally(v), films = new Set(Object.values(v.log).flat(2).filter((x) => x !== null)), shorts = [...films].filter((x) => x.startsWith("s:")).length;
-  const row = (g: Gap) => { const t = list.find((x) => x.slug === g.slug)!; return `<li><a class="go" href="${base}t/${t.slug}/"><strong>${esc(t.label)}</strong><em>이걸로 찍기</em></a>${reel(g)}<span>답 ${g.asked}개 중 ${g.cited}개가 유튜브를 인용. 나온 영상 ${g.films}편, 숏츠 ${g.shorts}편${g.old ? `, 제목이 작년인 영상 ${g.old}편` : ""}. ${link(t, `${day(w.to)} 주 질문`)}${shelfLink(t, "카테고리")}</span></li>`; };
+  const row = (g: Gap) => { const t = list.find((x) => x.slug === g.slug)!; return `<li><a class="go" href="${base}t/${t.slug}/"><strong>${esc(t.label)}</strong><em>이걸로 찍기</em></a>${reel(g)}<span>답 ${g.asked}개 중 ${g.cited}개가 유튜브를 인용. 나온 영상 ${g.films}편, 숏츠 ${g.shorts}편${g.old ? `, 제목이 작년인 영상 ${g.old}편` : ""}. <span class="nw">${link(t, `${day(w.to)} 주 질문`)}${shelfLink(t, "카테고리")}</span></span></li>`; };
   return `<${tag}>구글 AI는 영상을 찾는데 숏츠가 없는 주제 ${open.length}개</${tag}>
 <p class="lede">AI가 답의 근거로 든 유튜브 영상 ${films.size}편 가운데 <b>숏츠는 ${shorts}편뿐</b>이에요. 아래 주제에서는 구글 AI가 영상을 거듭 찾았는데, 근거로 나온 숏츠가 한 편도 없었어요.</p>
-${open.length ? `<ol class="gaps">${open.slice(0, 6).map(row).join("")}</ol>${open.length > 6 ? `<details><summary>빈자리 ${open.length - 6}개 더</summary><ol class="gaps" start="7">${open.slice(6).map(row).join("")}</ol></details>` : ""}` : `<p class="empty">${notice.noGap}</p>`}
+${open.length ? `<p class="small key"><b></b> 유튜브를 인용한 답 <b class="off"></b> 인용하지 않은 답</p><ol class="gaps">${open.slice(0, 6).map(row).join("")}</ol>${open.length > 6 ? `<details><summary>빈자리 ${open.length - 6}개 더</summary><ol class="gaps" start="7">${open.slice(6).map(row).join("")}</ol></details>` : ""}` : `<p class="empty">${notice.noGap}</p>`}
 <p class="small">한 칸이 답 하나예요. ${day(w.from)} ~ ${day(w.to)} ${span(v)}, 구글 AI 개요와 Gemini의 답을 셌어요. 영상을 근거로 든 답이 세 개 이상이고 숏츠가 없으면 빈자리로 봐요. 유튜브에 숏츠가 아예 없다는 뜻은 아니고, 여기 올린다고 AI가 꼭 근거로 드는 것도 아니에요. 출처: <a href="https://www.genrank.com/ko-kr/sources">GenRank.com</a></p>`;
 }
 /** 여섯 얼굴 가운데 하나를 고르는 판. 아래에는 그 AI의 버릇이나 지난 팻말을 적는다 */

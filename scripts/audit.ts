@@ -4,7 +4,7 @@ import { existsSync, globSync, readFileSync } from "node:fs";
 const BASE = "/six-signs/", SITE = `https://gkdmsgus.github.io${BASE}`;
 const pages = globSync("dist/**/index.html").map((p) => p.replaceAll("\\", "/"));
 const bad: string[] = [];
-const seen = new Map<string, string>();
+const seen = new Map<string, string>(); let rested = 0;
 for (const p of pages) {
   const t = readFileSync(p, "utf8"), no = (why: string) => bad.push(`${p}: ${why}`);
   const pick = (re: RegExp) => t.match(re)?.[1] ?? "";
@@ -24,6 +24,12 @@ for (const p of pages) {
   if (/undefined|NaN|\[object/.test(text)) no("깨진 글자");
   if (!/https:\/\/www\.genrank\.com\/ko-kr\/q\//.test(t) && !/최근 9주 답에서는 나오지 않았습니다/.test(t)) no("GenRank 질문 링크 없음");
   if (/noindex/.test(t)) no("검색을 막음");
+  // 이번 주에 쉬는 주제의 쪽: 영상 도구가 없고, 쉬는 까닭과 측정 주, 그 질문의 GenRank 링크, 이번 주에 찍을 주제가 있다
+  if (!t.includes('id="save"')) {
+    if (!id || !/이번 주에 쉬어요/.test(text) || !/\d+월 \d+일 주에는/.test(text) || !/출처: GenRank\.com \d+월 \d+일 주 질문/.test(text) || !t.includes('<html class="fonts"') || (t.match(/href="\/six-signs\/t\//g)?.length ?? 0) < 8) no("쉬는 주제의 안내가 모자람");
+    for (const [, h] of t.matchAll(/(?:href|src)="(\/six-signs\/[^"#?]*)/g)) { const f = `dist/${decodeURIComponent(h.slice(BASE.length))}`; if (!existsSync(f.endsWith("/") ? `${f}index.html` : f)) no(`끊긴 링크 ${h}`); }
+    rested++; continue;
+  }
   // 찍기 방: 영상 바로 아래 주제를 고르는 자리에, 발견 한 문장과 그 질문의 GenRank 링크와 측정 주가 붙어 있다
   const pickAt = t.indexOf('<div class="pick">'), spotAt = t.slice(pickAt, t.indexOf('<div class="about">'));
   const chosen = id ?? t.match(/data-slug="([^"]+)" aria-current="true"/)?.[1] ?? "";
@@ -65,7 +71,7 @@ if (!/noindex/.test(gone) || !/찾는 쪽이 없어요/.test(gone) || (gone.matc
 for (const need of ["dist/index.html", "dist/gaps/index.html", "dist/oracle/index.html"]) if (!pages.includes(need)) bad.push(`${need} 없음`);
 if (pages.length < 12) bad.push(`페이지가 ${pages.length}개뿐`);
 const map = readFileSync("dist/sitemap.xml", "utf8").match(/<loc>/g)?.length ?? 0;
-if (map !== pages.length) bad.push(`사이트맵 ${map}개, 페이지 ${pages.length}개`);
+if (map !== pages.length - rested) bad.push(`사이트맵 ${map}개, 영상을 만드는 페이지 ${pages.length - rested}개`); // 쉬는 주제의 안내는 사이트맵에 넣지 않는다
 for (const f of globSync("dist/assets/*.js")) if (/api\/v2|Bearer |GENRANK/.test(readFileSync(f, "utf8"))) bad.push(`${f}: 화면 코드에 API 흔적`);
 if (bad.length) { console.error(`이상 ${bad.length}건\n${bad.slice(0, 20).join("\n")}`); process.exit(1); }
-console.log(`페이지 ${pages.length}개 점검, 이상 없음`);
+console.log(`페이지 ${pages.length}개 점검(쉬는 주제 안내 ${rested}개 포함), 이상 없음`);
