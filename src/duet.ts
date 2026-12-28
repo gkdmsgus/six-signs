@@ -36,7 +36,7 @@ export async function open(box: HTMLDialogElement, file: string, make: (side: Si
   let S = make(side), list = S.list;
   const video = el("video", { muted: true, playsInline: true }), cv = el("canvas", { width: W, height: H }), g = cv.getContext("2d", { alpha: false })!, over = el("canvas", { width: W, height: H }), og = over.getContext("2d")!;
   const time = el("span", { className: "time", textContent: "연습 중, 아직 녹화 전" }), dots = el("ol", { className: "dots" }), guide = el("div", { className: "guide", hidden: true }, el("span", { textContent: "얼굴은 여기" }));
-  const hint = el("p", { className: "hint", textContent: "화면을 누르면 다음 줄" }), handy = el("button", { type: "button", className: "handy", hidden: true }), cue = el("p", { className: "cue" }), next = el("p", { className: "after" }), msg = el("div", { className: "wrong", hidden: true });
+  const hint = el("p", { className: "hint", textContent: "화면을 누르면 다음 줄" }), handy = el("button", { type: "button", className: "handy", hidden: true }, el("span")), cue = el("p", { className: "cue" }), next = el("p", { className: "after" }), msg = el("div", { className: "wrong", hidden: true });
   const out = el("button", { type: "button", className: "side", textContent: "나가기" }), shot = el("button", { type: "button", className: "rec", disabled: true }), flip = el("button", { type: "button", className: "side", textContent: "뒤 카메라" });
   shot.setAttribute("aria-label", "녹화 시작"); cv.setAttribute("aria-label", "누르면 다음 줄로 넘어갑니다"); cv.tabIndex = 0; dots.setAttribute("aria-hidden", "true"); msg.setAttribute("role", "alert");
   const begin = el("button", { type: "button", className: "go", textContent: "카메라 켜기" });
@@ -65,7 +65,7 @@ export async function open(box: HTMLDialogElement, file: string, make: (side: Si
   };
   // ── 손: 들면 다음 줄로 넘어가고, 들고 있는 동안 손에 팻말이 있다 ──
   let eye: Eye | null = null, asked = false, seen = 0, work = 0, grew = 0, looks = 0, forced = false, shut = false; /* shut: 껐거나 꺼졌다. 카메라를 바꿔도 다시 켜지 않는다 */ let raise = new Raise(); const spot = { x: 0, y: 0, tilt: 0 };
-  const label = (s: string, on: boolean) => { handy.textContent = s; handy.setAttribute("aria-pressed", String(on)); };
+  const label = (s: string, on: boolean) => { handy.firstElementChild!.textContent = s; handy.setAttribute("aria-pressed", String(on)); handy.classList.toggle("quiet", on); }; // 켜진 뒤에는 스위치만 남겨 자막을 가리지 않는다
   const handsOff = (s = "손으로 넘기기 켜기") => { eye?.close(); eye = null; asked = false; shut = true; raise = new Raise(); label(s, false); handy.disabled = false; hint.textContent = "화면을 누르면 다음 줄"; show(); };
   const handsOn = async () => {
     if (asked) return; asked = true; handy.hidden = false; handy.disabled = true; label("손 인식 받는 중", false);
