@@ -7,7 +7,8 @@ import { AIS, ask, day, facts, hook, josa, pageOf, shape, shelfOf, sign, source,
 import { habit, odds, type History } from "./oracle.ts";
 import { gap, gaps, shelf, span, tally, type Gap, type Videos } from "./videos.ts";
 
-export type Room = "studio" | "gaps" | "oracle";
+export type { Room } from "./meta.ts";
+import type { Room } from "./meta.ts";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const link = (t: Topic, text: string) => `<a href="${ask(t)}">${esc(text)}</a>`;
 /** AI가 부른 이름. 그 이름의 GenRank.com 페이지가 있으면 링크로 */
@@ -83,6 +84,9 @@ const board = (id: string, note: (i: number) => string, mood = "smile") => `<div
 const SHORT = ["GPT", "Claude", "Gemini", "구글", "브리핑", "AI탭"];
 export const wager = (next: string) => `<section class="wager" id="wager" aria-labelledby="wager-h"><div class="head"><b class="sign">${day(next)} 월요일</b><h2 id="wager-h">1등을 바꿀 AI는?</h2></div>
 <div class="faces" id="faces" role="group" aria-label="다음 주에 1등을 바꿀 AI 고르기">${AIS.map(([, ai], i) => `<button type="button" data-pick="${i}" aria-pressed="false" aria-label="${ai}">${portrait(i, [0, 0.2], "smile")}<b>${SHORT[i]}</b></button>`).join("")}</div><p id="wager-note" role="status">한 명 걸어 두면 월요일에 맞았는지 알려 드려요.</p></section>`;
+/** 내 수첩: 찍거나 예언을 건 주제가 이 기기에 남고, 새 답이 들어오면 그 주제의 1등이 바뀌었는지 알려 준다. 목록은 main.ts가 채운다 */
+export const MINE_EMPTY = "찍거나 예언을 건 주제가 여기 남습니다. 월요일에 새 답이 들어오면, 그 주제의 1등이 바뀌었는지 여기서 먼저 알려 드려요.";
+export const notebook = () => `<section class="book" id="book" aria-labelledby="book-h"><h2 id="book-h">내 수첩</h2><p id="book-note" role="status">${MINE_EMPTY}</p><ul id="book-list"></ul></section>`;
 /** 예언 걸기: AI마다 이 질문에서 몇 번 답을 바꿨는지 보고 고른다 */
 export function bets(h: History, t: Topic): string { const o = odds(h, t.slug); return board("bets", (i) => (o[i].seen ? `${o[i].seen}번 중 ${o[i].moved}번 바꿈` : "기록 없음")) + `<p class="small">이 질문에서 일주일 만에 1등 이름을 모두 바꾼 횟수입니다. ${link(t, `${day(t.week)} 주까지, GenRank.com 질문 보기`)}</p>`; }
 /** 지난주 팻말을 보고 지금 맞혀 보는 판. 답은 누른 뒤에 연다 */
@@ -119,6 +123,7 @@ export function render(all: Topic[], slug: string | null, base: string, v: Video
 <div class="about"><p id="hook">${esc(hook(facts(t), t.label))}</p></div>
 <div class="make"><p id="note" role="status"></p><div id="bar" hidden><progress max="1" value="0"></progress><button type="button" id="cancel">그만두기</button></div><button type="button" id="shoot">${ICON.cam}<span>AI 여섯이랑 같이 찍기</span></button><button type="button" id="save">영상만 받기</button></div>
 ${wager(next)}
+${notebook()}
 <section class="vow" id="vow"><div class="head"><h2>버릇을 보고 걸기</h2><b class="sign">${day(next)} 월요일</b></div><p>다음 주에 답을 바꿀 AI를 한 명 고르세요. 영상 끝에 들어가고, 새 답이 들어오면 맞았는지 알려 드려요. 그 결과로 2편을 찍습니다.</p><div id="betting">${bets(h, t)}</div><p class="small" id="vow-note" role="status">고르면 마지막 장면에 들어가요.</p></section>
 <section class="extra"><h2>내 것 넣기</h2>
 <div class="field"><label for="mine">내 1등</label><input id="mine" maxlength="14" autocomplete="off" placeholder="예: ${esc(facts(t).groups[0][0])}"><p class="small">적으면 여섯 가운데 누가 나와 같은지 영상에서 말해요.</p></div>
@@ -143,7 +148,7 @@ ${wager(next)}
 <footer>${row6("smile")}<p>AI 답변 출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a>. ${source(t).replace("출처: GenRank.com ", "")}에 잰 답입니다. 영상에는 출처가 자동으로 들어갑니다.</p><p>캐릭터와 효과음은 이 작품을 위해 코드로 만들었습니다. 만든 영상은 자유롭게 올려도 됩니다. 카메라 화면, 목소리, 예언은 이 기기를 떠나지 않습니다. <button type="button" class="plain" id="privacy-open">개인정보: 이 기기에 남는 것과 지우기</button></p></footer>
 <dialog id="privacy" aria-labelledby="privacy-h"><div class="bar"><h2 id="privacy-h">개인정보</h2><button type="button" class="x" id="privacy-x" aria-label="닫기">${ICON.x}</button></div>
 <p>카메라 화면과 목소리는 이 기기 안에서만 영상이 됩니다. 손을 들었는지도 이 기기 안에서 알아봅니다. 어디로도 보내지 않고, 저장하거나 공유하는 것은 직접 누를 때뿐입니다. 계정도 없고 방문 기록도 모으지 않습니다.</p>
-<h3>이 브라우저에 적어 두는 것</h3><ul class="kept"><li>건 예언: 주제, 주, 고른 AI</li><li>지켜보기에 넣은 영상 주소</li><li>영상을 저장한 주제 표시</li><li>연습에서 고른 AI</li></ul>
+<h3>이 브라우저에 적어 두는 것</h3><ul class="kept"><li>건 예언: 주제, 주, 고른 AI</li><li>지켜보기에 넣은 영상 주소</li><li>수첩: 찍거나 저장한 주제와 그 주</li><li>연습에서 고른 AI</li></ul>
 <p class="small">브라우저의 저장 공간(localStorage)에만 있고, 아래 단추로 모두 지울 수 있습니다. 글꼴은 Google Fonts에서, 손을 알아보는 모델은 Google의 MediaPipe 저장소에서 받아 옵니다. 받아 오기만 하고 카메라 화면은 보내지 않습니다.</p>
 <p><button type="button" id="wipe">기록 지우기</button></p><p id="wipe-note" role="status"></p></dialog>
 <dialog id="sheet" aria-labelledby="sheet-h"><div class="bar"><h2 id="sheet-h">이번 주 주제 ${list.length}개</h2><button type="button" class="x" id="sheet-x" aria-label="닫기">${ICON.x}</button></div><p class="small">${day(t.week)} 주에 잰 답으로 만듭니다. 붉은 점은 숏츠 빈자리예요. 출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a></p>

@@ -10,6 +10,7 @@ import { beats, POP, same, sequel } from "../src/beats.ts";
 import { habit, judge, lapsed, moved, odds, type History } from "../src/oracle.ts";
 import { answers, empties, finding, lineup, render, shown, spot, usable, watchers } from "../src/view.ts";
 import { palm, Raise, UP, DOWN } from "../src/hand.ts";
+import { headOf, metaFor } from "../src/meta.ts";
 import { first, second } from "../src/scene.ts";
 import { cited, gap, gaps, lead, recent, shelf, span, tally, videoId, type Videos } from "../src/videos.ts";
 
@@ -162,4 +163,17 @@ test("자료 옆 링크: 질문, 카테고리, 그리고 AI가 부른 이름마�
   assert.match(find, /\/ko-kr\/q\/[^"]+"[\s\S]*\/ko-kr\/c\/[^"]+"/); assert.match(first, /<details class="proof" id="answers" open>/);
   for (const [, li] of first.match(/<ol class="gaps">([\s\S]*?)<\/ol>/)![1].matchAll(/<li>([\s\S]*?)<\/li>/g)) assert.match(li, /\/ko-kr\/q\/[\s\S]*\/ko-kr\/c\//);
   assert.match(readFileSync("scripts/fetch.ts", "utf8"), /cat: now\.question!\.categories\?\.\[0\], pages: pages\(slug, now, was\)/);
+});
+test("주소마다 제목, 설명, 공유 그림이 다르고, 빌드와 화면 이동이 같은 것을 쓴다", () => {
+  const list = usable(all), metas = [metaFor(list, videos, past, "studio", null), metaFor(list, videos, past, "gaps", null), metaFor(list, videos, past, "oracle", null), ...list.map((t) => metaFor(list, videos, past, "studio", t.slug))];
+  for (const k of ["path", "title", "about", "image"] as const) assert.equal(new Set(metas.map((m) => m[k])).size, metas.length, k);
+  const t = list[0], m = metaFor(list, videos, past, "studio", t.slug), head = headOf(m, "https://example.test/x/");
+  assert.equal(m.path, `t/${t.slug}/`); assert.ok(m.title.startsWith(t.label)); assert.match(m.about, /출처: GenRank\.com$/);
+  assert.ok(head.includes(`<meta property="og:image" content="https://example.test/x/og/${t.slug}.png" />`) && head.includes(`<link rel="canonical" href="https://example.test/x/t/${t.slug}/" />`));
+  assert.match(readFileSync("scripts/pages.ts", "utf8"), /headOf\(m, SITE\)/); assert.match(readFileSync("src/main.ts", "utf8"), /applyMeta\(metaFor\(list, videos, past, room,/);
+});
+test("내 수첩: 첫 HTML에 있고, 찍거나 건 주제마다 그 뒤로 답을 바꾼 AI를 센다", () => {
+  const html = render(all, null, "/", videos, past); assert.match(html, /<section class="book" id="book"[^>]*><h2 id="book-h">내 수첩<\/h2><p id="book-note" role="status">[^<]*1등이 바뀌었는지[^<]*<\/p><ul id="book-list"><\/ul>/);
+  assert.equal(html.match(/id="mine"/g)!.length, 1, "내 1등 입력 칸과 이름이 겹치지 않는다");
+  const m = readFileSync("src/main.ts", "utf8"); assert.match(m, /function remember\(t: Topic\)/); assert.match(m, /moved\(weeks\[m\.week\]\[i\], weeks\[newest\]\[i\]\)/); assert.match(m, /\(f\) => \{ remember\(t\); return give\(f\); \}/); assert.match(m, /"tracks", "done", "tried"/);
 });

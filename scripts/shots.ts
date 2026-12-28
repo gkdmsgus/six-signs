@@ -47,9 +47,10 @@ await click('nav [data-room="studio"]'); await click('#bets [data-pick="5"]'); a
 await click('#trial [data-pick="5"]'); await click(".go2"); await wait(4600); await run(`scrollTo(0,0)`); await wait(200); await shot("mobile-6-part2"); await click("#part button"); await wait(500);
 await run(stand + `document.getElementById("shoot").click()`); await wait(2000); await click(".intro .go"); await wait(1500); await click(".rec"); await wait(3600); await run(tap); await wait(300); await run("window.__up=true"); await wait(7900); await shot("mobile-3-together");
 for (let i = 0; i < 9 && (await run(`return !!document.querySelector(".frame canvas")`)); i++) { await run(tap); await wait(600); } await wait(5000); await shot("mobile-4-result"); await click(".got .row button:last-child");
+for (const w of [320, 430]) { await size(w, w < 360 ? 640 : 860); await click('nav [data-room="studio"]'); await run("scrollTo(0,0)"); await wait(900); await shot(`mobile-w${w}`); } // 가장 좁은 폭과 넓은 폭의 첫 화면
 const wide: string[] = []; for (const w of [320, 360, 375, 390, 412, 430, 768, 1024, 1280]) { await size(w, 812); await wait(250); for (const r of ["gaps", "oracle", "studio"]) { await click(`nav [data-room="${r}"]`); await wait(320); const s = await run(`return document.documentElement.scrollWidth`); if (s > w) wide.push(`${r} ${w}→${s} ${await run(`return [...document.querySelectorAll("body *")].filter(e=>e.getBoundingClientRect().right>innerWidth+0.5&&e.getBoundingClientRect().width>0).map(e=>e.tagName+"."+e.className+"#"+e.id).slice(0,4).join(" ")`)}`); } }
 if (wide.length) throw new Error(`옆으로 넘침: ${wide}`); console.log("방 셋이 폭 320~1280 아홉 가지에서 옆으로 넘치지 않음");
 await size(1280, 860); await send("Page.navigate", { url: `${URL0}t/${rank[0]}/` }); await wait(9500); await shot("desktop");
-console.log("설명서 사진 7장");
+console.log("설명서 사진 9장");
 }
  await send("Browser.close"); chrome.kill();

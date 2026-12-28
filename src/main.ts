@@ -4,10 +4,11 @@ import ledger from "./history.json";
 import { Cancelled, draw, Mic, Player, reel, save, shoot, type Film } from "./film.ts";
 import { ics, late, nextLook, upcoming } from "./calendar.ts";
 import { notice } from "./notice.ts";
-import { judge, lapsed, type History, type Judged, type Vow } from "./oracle.ts";
+import { judge, lapsed, moved, type History, type Judged, type Vow } from "./oracle.ts";
+import { applyMeta, metaFor } from "./meta.ts";
 import { first, second } from "./scene.ts";
 import { cited, lead, recent, tally, videoId, type Videos } from "./videos.ts";
-import { answers, bets, from, headline, lineup, render, shown, spot, trial, type Room } from "./view.ts";
+import { answers, bets, from, headline, lineup, MINE_EMPTY, render, shown, spot, trial, type Room } from "./view.ts";
 import { AIS, ask, day, facts, hook, josa, post, vow, type Topic } from "./story.ts";
 import "./style.css";
 
@@ -36,7 +37,8 @@ const say = (s: string) => (note.textContent = s);
 const top = () => scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
 
 // ── 방: 찍기, 빈자리, 예언. 주소가 따로 있고, 옮겨 다녀도 고른 주제와 만들던 영상은 그대로다 ──
-const TITLE: Record<Room, () => string> = { studio: () => (chosen ? `${topic.label} 숏츠 만들기 | 팻말 들어` : "팻말 들어: 숏츠 빈자리를 찾아 AI 여섯과 같이 찍기"), gaps: () => "숏츠 빈자리 | 팻말 들어", oracle: () => "다음 주 예언 | 팻말 들어" };
+/** 방이나 주제를 옮길 때마다 그 주소의 제목, 설명, 공유 그림으로 바꾼다 */
+const retitle = () => applyMeta(metaFor(list, videos, past, room, room === "studio" && chosen ? topic.slug : null), location.origin + BASE);
 const visit = (path: string) => { if (location.pathname !== path) history.pushState(null, "", path); };
 let room: Room = roomOf(), chosen = !!slugOf(); // chosen: 주제를 직접 골랐거나 주제 주소로 들어왔다
 function go(r: Room, push = true) {
@@ -45,7 +47,7 @@ function go(r: Room, push = true) {
   for (const x of ["studio", "gaps", "oracle"] as Room[]) $(x).hidden = x !== r;
   for (const a of document.querySelectorAll<HTMLAnchorElement>("nav a[data-room]")) if (a.dataset.room === r) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   if (push) visit(r === "studio" ? (chosen ? `${BASE}t/${topic.slug}/` : BASE) : `${BASE}${r}/`);
-  document.title = TITLE[r]();
+  retitle();
   if (r === "studio") { if (!player.playing && film && !calm) loop(); } else player.stop();
   if (was !== r) scrollTo(0, 0);
 }
@@ -76,7 +78,7 @@ function pick(t: Topic, push = true) {
   $("studio").querySelector("h1")!.innerHTML = headline(t.label); stage.setAttribute("aria-label", `${t.label} 영상 미리 보기`);
   mine.placeholder = `예: ${facts(t).groups[0][0]}`; $("hook").textContent = hook(facts(t), t.label); $("said").innerHTML = answers(t); $("shown").innerHTML = shown(videos, t); $("spot").innerHTML = spot(videos, t); $("betting").innerHTML = bets(past, t); drawTrial(); drawVow(); drawPart(); $("from").innerHTML = from(t);
   Object.assign($<HTMLAnchorElement>("to-vow"), { href: `${BASE}t/${t.slug}/`, textContent: `${t.label} 예언하러 가기` });
-  if (push) visit(`${BASE}t/${t.slug}/`); if (room === "studio") document.title = TITLE.studio(); void build();
+  if (push) visit(`${BASE}t/${t.slug}/`); if (room === "studio") retitle(); void build();
 }
 document.addEventListener("click", (e) => {
   const el = e.target as Element, a = el.closest<HTMLAnchorElement>("a[href]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || a.target) return;
@@ -84,7 +86,7 @@ document.addEventListener("click", (e) => {
   if (!a.pathname.startsWith(`${BASE}t/`)) return;
   const t = list.find((x) => a.pathname.includes(`/t/${x.slug}/`)); if (!t) return; e.preventDefault(); if (busy) return;
   const sheet = $<HTMLDialogElement>("sheet"); if (sheet.open) sheet.close();
-  chosen = true; pick(t, false); go("studio", false); visit(`${BASE}t/${t.slug}/`); document.title = TITLE.studio();
+  chosen = true; pick(t, false); go("studio", false); visit(`${BASE}t/${t.slug}/`); retitle();
   if (a.id === "to-vow") $("vow").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" }); else if (!a.closest("#topics")) top();
 });
 addEventListener("popstate", () => {
@@ -100,7 +102,7 @@ addEventListener("popstate", () => {
 }
 { // 개인정보: 이 기기에 남는 것을 보여 주고, 한 번에 지운다
   const box = $<HTMLDialogElement>("privacy"); $("privacy-open").onclick = () => { $("wipe-note").textContent = ""; box.showModal(); }; $("privacy-x").onclick = () => box.close(); box.onclick = (e) => { if (e.target === box) box.close(); };
-  $("wipe").onclick = () => { for (const k of ["vows", "tracks", "done", "tried"]) localStorage.removeItem(k); part = null; drawPart(); drawVow(); drawRecord(); drawTracks(); drawTrial(); mark(); $("banner").hidden = true; $("wipe-note").textContent = "예언, 지켜보던 영상, 저장 표시를 모두 지웠습니다."; if (!busy) void build(); };
+  $("wipe").onclick = () => { for (const k of ["vows", "tracks", "done", "tried"]) localStorage.removeItem(k); part = null; drawPart(); drawVow(); drawRecord(); drawTracks(); drawTrial(); mark(); drawMine(); $("banner").hidden = true; $("wipe-note").textContent = "예언, 지켜보던 영상, 저장 표시를 모두 지웠습니다."; if (!busy) void build(); };
 }
 let wait = 0; mine.oninput = () => { voices = null; voice(); clearTimeout(wait); wait = window.setTimeout(() => void build("end"), 350); };
 
@@ -146,7 +148,7 @@ function drawWager() {
 const toCalendar = () => { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([ics(topic.week, `${location.origin}${BASE}`, upcoming(topic.week, new Date()), `예언 확인: ${topic.label}`)], { type: "text/calendar" })), download: "oracle.ics" }); a.click(); };
 $("faces").onclick = $("betting").onclick = (e: Event) => {
   const b = (e.target as Element).closest<HTMLElement>("[data-pick]"); if (!b || busy) return; const pick = Number(b.dataset.pick), rest = vows().filter((v) => v.slug !== topic.slug || v.week !== topic.week);
-  keepVows(mineFor(topic) === pick ? rest : [{ slug: topic.slug, week: topic.week, pick, ep: nextEp(), label: topic.label }, ...rest]); voices = null; voice(); drawVow(); drawRecord(); void build("end");
+  keepVows(mineFor(topic) === pick ? rest : [{ slug: topic.slug, week: topic.week, pick, ep: nextEp(), label: topic.label }, ...rest]); voices = null; voice(); drawVow(); drawRecord(); drawMine(); void build("end");
 };
 /** 이 주제에서 앞서 건 예언이 있으면 그다음 편이다 */
 const nextEp = () => { const before = vows().filter((v) => v.slug === topic.slug && v.week < topic.week && !lapsed(past, v)); return before.length ? Math.max(...before.map((v) => v.ep ?? 1)) + 1 : 1; };
@@ -198,7 +200,7 @@ function openResults() {
 // ── 카메라로 같이 찍기 ──
 $("shoot").onclick = async () => {
   if (busy) return; player.stop(); const b = $<HTMLButtonElement>("shoot"), box = $<HTMLDialogElement>("duet"); b.disabled = true;
-  try { const { open } = await import("./duet.ts"); const p = part, t = topic, m = mine.value.trim(), pick = mineFor(t); await open(box, name(p ? "part2" : "with-me"), (side) => (p ? sequelShow(p) : first(t, m, side, pick, lead(videos, t))), give, copy, watchThis, () => setTimeout(() => $("save").click(), 80)); box.addEventListener("close", () => { if (!busy && !calm) loop(); }, { once: true }); } catch { say(navigator.onLine ? notice.broken : notice.offline); loop(); }
+  try { const { open } = await import("./duet.ts"); const p = part, t = topic, m = mine.value.trim(), pick = mineFor(t); await open(box, name(p ? "part2" : "with-me"), (side) => (p ? sequelShow(p) : first(t, m, side, pick, lead(videos, t))), (f) => { remember(t); return give(f); }, copy, watchThis, () => setTimeout(() => $("save").click(), 80)); box.addEventListener("close", () => { if (!busy && !calm) loop(); }, { once: true }); } catch { say(navigator.onLine ? notice.broken : notice.offline); loop(); }
   b.disabled = false;
 };
 
@@ -210,7 +212,7 @@ $("save").onclick = async () => {
   try {
     const made = await save(film!, (k, slow) => { bar.value = k; draw(g, film!, k * film!.dur); say(slow ? `영상 길이만큼 걸립니다. 화면을 켜 두세요. ${Math.round(k * 100)}%` : `만드는 중 ${Math.round(k * 100)}%`); }, stop);
     Object.assign(window, { made: made.blob }); await hand(new File([made.blob], `${name(part ? "part2" : "signs")}.${made.ext}`, { type: made.blob.type }));
-    const done = new Set<string>(JSON.parse(localStorage.getItem("done") ?? "[]")); done.add(topic.slug + topic.week); localStorage.setItem("done", JSON.stringify([...done])); mark();
+    remember(topic);
   } catch (e) { say(e instanceof Cancelled ? "그만두었습니다." : notice.notSaved((e as Error).message)); }
   busy = false; for (const x of off) x.disabled = false; $("bar").hidden = true; document.body.classList.remove("saving"); $("play").hidden = false; if (calm) player.still(film!.cover); else loop();
 };
@@ -224,6 +226,23 @@ async function hand(file: File) {
   const text = button("올릴 글 복사", async () => say(await copy()), "plain");
   if (!matchMedia("(pointer: coarse)").matches || !navigator.canShare?.({ files: [file] })) { note.replaceChildren(await give(file), " ", text); return; }
   const b = Object.assign(document.createElement("button"), { textContent: "사진첩에 넣거나 바로 올리기" }); note.replaceChildren("영상이 완성됐습니다. ", b, text); b.onclick = () => void give(file); // 다 만든 뒤 단추를 한 번 더 누르게 한다
+}
+/** 찍거나 저장한 주제를 수첩에 적는다 */
+function remember(t: Topic) { const done = new Set<string>(read<string[]>("done", [])); done.add(t.slug + t.week); localStorage.setItem("done", JSON.stringify([...done].slice(-60))); mark(); drawMine(); }
+/** 내 수첩: 찍거나 예언을 건 주제마다, 그 뒤로 들어온 답에서 1등을 바꾼 AI가 몇인지 */
+function drawMine() {
+  const mine = new Map<string, { week: string; how: string }>(), put = (slug: string, week: string, how: string) => { const was = mine.get(slug); if (!was || week >= was.week) mine.set(slug, { week, how: was && was.week === week && was.how !== how ? "찍고 예언함" : how }); };
+  for (const x of read<string[]>("done", [])) put(x.slice(0, -10), x.slice(-10), "찍음"); for (const v of vows()) put(v.slug, v.week, "예언함");
+  const at = upcoming(topic.week, new Date()).toISOString().slice(0, 10); let changed = 0;
+  const rows = [...mine].sort((a, b) => b[1].week.localeCompare(a[1].week)).slice(0, 4).map(([slug, m]) => {
+    const t = all.find((x) => x.slug === slug), weeks = past[slug] ?? {}, newest = Object.keys(weeks).sort().at(-1), li = document.createElement("li"), text = document.createElement("span");
+    text.append(Object.assign(document.createElement("b"), { textContent: tellOf({ slug }) }));
+    if (newest && newest > m.week && weeks[m.week]) { const n = AIS.filter((_, i) => moved(weeks[m.week][i], weeks[newest][i])).length; if (n) changed++; text.append(Object.assign(document.createElement("span"), { className: n ? "new" : "", textContent: n ? `${day(m.week)} 주 뒤로 ${n}명이 1등을 바꿨어요` : `${day(newest)} 주에도 1등이 그대로예요` })); }
+    else text.append(`${day(m.week)} 주에 ${m.how}. 새 답은 ${day(at)} 월요일`);
+    li.append(text); if (t && list.includes(t)) li.append(Object.assign(document.createElement("a"), { href: `${BASE}t/${slug}/`, textContent: newest && newest > m.week ? "새 답으로 찍기" : "열기" })); return li;
+  });
+  $("book-list").replaceChildren(...rows);
+  $("book-note").textContent = !rows.length ? MINE_EMPTY : changed ? `수첩의 주제 ${changed}개에서 1등이 바뀌었습니다. 새 답으로 한 편 더 찍을 수 있어요.` : `찍거나 건 주제 ${mine.size}개. 새 답이 들어오면 1등이 바뀌었는지 여기서 먼저 알려 드려요.`;
 }
 const mark = () => { const done = new Set<string>(JSON.parse(localStorage.getItem("done") ?? "[]")); for (const a of document.querySelectorAll<HTMLElement>("#topics a, #sheet .go")) a.classList.toggle("done", done.has(a.dataset.slug! + topic.week)); };
 async function copy(): Promise<string> { const p = part ? sequelPost(part) : post(topic, mine.value.trim(), mineFor(topic)); try { await navigator.clipboard.writeText(`${p.title}\n\n${p.body}\n\n${p.tags.map((x) => `#${x}`).join(" ")}`); return "제목과 설명을 복사했습니다. 출처도 들어 있어요."; } catch { return notice.notCopied; } }
@@ -251,7 +270,7 @@ const days = late(topic.week, new Date()); if (days) banner(notice.stale(topic.w
 const waiting = tracks().filter((x) => x.seen < newest); // 지난번에 온 뒤로 새 답이 들어왔다
 if (waiting.length) { const found = waiting.filter((x) => hits(x.id).some((h) => h.week > x.seen)); banner(found.length ? `지켜보던 영상 ${found.length}편을 AI가 근거로 들었습니다. ${told(found[0].id)}.` : `${day(newest)} 주의 새 답이 들어왔습니다. 지켜보던 영상 ${waiting.length}편은 아직 나오지 않았습니다.`); keep(tracks().map((x) => ({ ...x, seen: newest }))); }
 addEventListener("offline", () => say(notice.offline));
-if (vows().length) $("studio").classList.add("back"); // 다시 온 사람에게는 내기 칸이 영상보다 먼저 나온다
-drawTracks(); drawVow(); drawRecord(); drawTrial(); openResults();
+if (vows().length || read<string[]>("done", []).length) $("studio").classList.add("back"); // 다시 온 사람에게는 내기와 수첩이 영상보다 먼저 나온다
+drawTracks(); drawVow(); drawRecord(); drawTrial(); drawMine(); openResults();
 $("topics").querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
 mark(); void build();
