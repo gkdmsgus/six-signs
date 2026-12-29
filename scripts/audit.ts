@@ -48,7 +48,9 @@ for (const p of pages) {
   // 첫 화면의 한 줄 목적과 다시 올 까닭
   if (!/<h1>(빈손을 들면 팻말이 쥐어져요<br>AI 여섯과 숏츠 찍기|[^<]+ 숏츠,<br>AI 여섯이랑 찍기)</.test(t)) no("찍기 방의 제목이 없음");
   if (!/id="next-look"[^>]*>예언<b>\d+일 새 답<\/b>/.test(t)) no("메뉴에 다음 답이 들어오는 날이 없음");
-  if (!/id="wager"[\s\S]*?\d+월 \d+일 월요일[\s\S]*?1등을 바꿀 AI는\?/.test(t)) no("첫 화면에 다음 결과 날짜와 내기가 없음");
+  if (!/id="wager"><b class="sign">\d+월 \d+일 월요일<\/b>[\s\S]*?id="to-bet"/.test(t)) no("첫 화면에 다음 답이 들어오는 날과 예언으로 가는 길이 없음");
+  if (!/<ol class="how"[^>]*>(<li>[^<]+<\/li>){3}<\/ol>/.test(t) || !/id="more"[^>]*><b id="topic-name">[^<]+<\/b>/.test(t)) no("첫 화면에 쓰는 순서나 골라 둔 주제가 없음");
+  { const s = t.slice(t.indexOf('id="studio"'), t.indexOf('id="gaps"')); if ((s.match(/class="bets"/g)?.length ?? 0) !== 1 || s.indexOf('id="shoot"') > s.indexOf('id="vow"') || s.indexOf('id="vow"') > s.indexOf('id="book"')) no("찍기 방의 차례가 다름: 찍기 단추, 예언 판 하나, 수첩"); }
   if (!/id="book"[\s\S]*?내 수첩[\s\S]*?1등이 바뀌었는지/.test(t)) no("첫 화면에 내 수첩이 없음");
   // 방 셋 가운데 그 주소의 방 하나만 열려 있다
   const want = p === "dist/gaps/index.html" ? "gaps" : p === "dist/oracle/index.html" ? "oracle" : "studio", shownRooms = [...t.matchAll(/<div class="room[^"]*" id="(\w+)"( hidden)?>/g)].filter((m) => !m[2]).map((m) => m[1]);

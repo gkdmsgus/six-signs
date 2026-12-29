@@ -177,7 +177,12 @@ test("손에 쥐는 팻말: 줄마다 짧은 말이 있고, 예언과 내 1등�
   const d = readFileSync("src/duet.ts", "utf8"); assert.match(d, /did === "up" && !frame\.classList\.contains\("counting"\)/); assert.match(d, /saveData/); assert.match(d, /손으로 넘기기 켜기/);
 });
 test("첫 화면: 다음 결과가 나오는 날과 내기가 첫 HTML에 있고, 얼굴마다 누가 누구인지 읽힌다", () => {
-  const html = render(all, null, "/", videos, past); assert.match(html, /id="wager"[\s\S]*?<b class="sign">\d+월 \d+일 월요일<\/b><h2 id="wager-h">1등을 바꿀 AI는\?<\/h2>/); assert.equal(html.match(/id="faces"[\s\S]*?<\/div>/)![0].match(/data-pick="\d" aria-pressed="false" aria-label="[^"]+"/g)!.length, 6);
+  const html = render(all, null, "/", videos, past); assert.match(html, /id="wager"><b class="sign">\d+월 \d+일 월요일<\/b><span id="wager-note" role="status">새 답이 와요\.<\/span> <a href="#vow" id="to-bet">누가 바꿀지 걸기<\/a>/);
+  // 첫 화면은 하나씩만: 쓰는 순서 세 걸음, 골라 둔 주제 하나, 찍기 단추, 약속 한 줄. 고르는 판은 아래 한 곳뿐이고 수첩은 그 뒤다
+  const studio = html.slice(html.indexOf('id="studio"'), html.indexOf('id="gaps"')), at = (s: string) => studio.indexOf(s); assert.equal(studio.match(/class="bets"/g)!.length, 1); assert.ok(!studio.includes('id="faces"') && !studio.includes('class="chips"'));
+  assert.match(studio, /<ol class="how" aria-label="쓰는 순서"><li>찍기 누르기<\/li><li>빈손 들기<\/li><li>올리기<\/li><\/ol>/); assert.match(studio, /<span>오늘 찍을 주제<\/span><button type="button" id="more" aria-haspopup="dialog"><b id="topic-name">[^<]+<\/b><em>바꾸기<\/em><\/button>/);
+  const order = ['class="how"', 'class="screen"', 'id="topics"', 'id="shoot"', 'id="wager"', 'id="vow"', 'id="book"', 'id="mine"'].map(at); assert.deepEqual(order, [...order].sort((a, b) => a - b)); assert.ok(order[0] > 0);
+  assert.equal(html.match(/data-slug="[^"]+" aria-current="true"/g)!.length, 1, "주제 판에 지금 주제 하나만 표시");
   assert.ok(html.indexOf('id="wager"') < html.indexOf('id="vow"')); assert.match(html, /<h1>빈손을 들면 팻말이 쥐어져요<br>AI 여섯과 숏츠 찍기<\/h1>/);
   const m = readFileSync("src/main.ts", "utf8"); assert.match(m, /classList\.add\("back"\)/); assert.match(m, /지금까지 \$\{s\.all\}번 중 \$\{s\.hit\}번 맞힘/);
 });

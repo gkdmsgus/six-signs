@@ -8,7 +8,7 @@ import { judge, lapsed, moved, type History, type Judged, type Vow } from "./ora
 import { applyMeta, metaFor } from "./meta.ts";
 import { first, second } from "./scene.ts";
 import { cited, lead, recent, tally, videoId, type Videos } from "./videos.ts";
-import { answers, bets, from, headline, lineup, MINE_EMPTY, render, shown, spot, trial, type Room } from "./view.ts";
+import { answers, bets, from, headline, lineup, MINE_EMPTY, render, shown, spot, trial, WAGER, type Room } from "./view.ts";
 import { AIS, ask, day, facts, hook, josa, post, vow, type Topic } from "./story.ts";
 import "./style.css";
 
@@ -73,8 +73,8 @@ $("play").onclick = () => { if (player.playing && !player.muted) { player.stop()
 
 function pick(t: Topic, push = true) {
   if (busy || (t === topic && !part)) return; topic = t; part = null; voices = null; voice(); mine.value = ""; say("");
-  for (const a of document.querySelectorAll<HTMLElement>("#topics a, #sheet .go")) if (a.dataset.slug === t.slug) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
-  $("topics").querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
+  for (const a of document.querySelectorAll<HTMLElement>("#sheet .go")) if (a.dataset.slug === t.slug) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+  $("topic-name").textContent = t.label;
   $("studio").querySelector("h1")!.innerHTML = headline(t.label); stage.setAttribute("aria-label", `${t.label} 영상 미리 보기`);
   mine.placeholder = `예: ${facts(t).groups[0][0]}`; $("hook").textContent = hook(facts(t), t.label); $("said").innerHTML = answers(t); $("shown").innerHTML = shown(videos, t); $("spot").innerHTML = spot(videos, t); $("betting").innerHTML = bets(past, t); drawTrial(); drawVow(); drawPart(); $("from").innerHTML = from(t);
   Object.assign($<HTMLAnchorElement>("to-vow"), { href: `${BASE}t/${t.slug}/`, textContent: `${t.label} 예언하러 가기` });
@@ -87,7 +87,7 @@ document.addEventListener("click", (e) => {
   const t = list.find((x) => a.pathname.includes(`/t/${x.slug}/`)); if (!t) return; e.preventDefault(); if (busy) return;
   const sheet = $<HTMLDialogElement>("sheet"); if (sheet.open) sheet.close();
   chosen = true; pick(t, false); go("studio", false); visit(`${BASE}t/${t.slug}/`); retitle();
-  if (a.id === "to-vow") $("vow").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" }); else if (!a.closest("#topics")) top();
+  if (a.id === "to-vow") $("vow").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" }); else top();
 });
 addEventListener("popstate", () => {
   const r = roomOf(), s = slugOf();
@@ -133,20 +133,23 @@ function sequelPost(p: Part) { const l = sequelShow(p).list.map((b) => b.say), t
 const press = (box: HTMLElement, pick: number | null) => { for (const b of box.querySelectorAll<HTMLElement>("[data-pick]")) b.setAttribute("aria-pressed", String(pick !== null && Number(b.dataset.pick) === pick)); };
 const button = (text: string, go: () => void, cls = "") => Object.assign(document.createElement("button"), { type: "button", textContent: text, className: cls, onclick: go });
 function drawVow() {
-  const pick = mineFor(topic), n = $("vow-note"); press($("betting"), pick); press($("faces"), pick); drawWager();
+  const pick = mineFor(topic), n = $("vow-note"); press($("betting"), pick); drawWager();
   if (pick === null) { n.textContent = "고르면 마지막 장면에 들어가요."; return; }
   n.replaceChildren(`적어 뒀어요. ${vow(pick)} `, button("예언 지우기", () => $("betting").querySelector<HTMLElement>("[aria-pressed=true]")?.click(), "plain"), button("확인하는 날 달력에 넣기", toCalendar, "plain"));
 }
-/** 첫 화면의 내기 칸: 건 것, 남은 날, 맞힌 기록 */
+/** 첫 화면의 약속 한 줄. 급한 것부터 하나만 말한다: 수첩에서 바뀐 답, 건 예언, 기다리는 예언, 아니면 새 답이 들어오는 날 */
+let turned = 0;
 function drawWager() {
-  const at = upcoming(topic.week, new Date()), when = inDays(daysTo(at, new Date())), pick = mineFor(topic), s = score(), wait = vows().filter((v) => !judge(past, v) && !lapsed(past, v)).length, n = $("wager-note");
-  $("wager-h").textContent = pick === null ? "1등을 바꿀 AI는?" : pick < 0 ? "아무도 안 바꾼다" : `${AIS[pick][1]}에 걸었어요`;
-  const tally = s.all ? `지금까지 ${s.all}번 중 ${s.hit}번 맞힘` : "";
-  if (pick === null) { n.textContent = [wait ? `기다리는 예언 ${wait}개, ${when} 공개` : `걸어 두면 ${when} 맞았는지 알려 드려요`, tally].filter(Boolean).join(". "); return; }
-  n.replaceChildren(`${when} 공개. ${tally || "맞으면 2편을 찍어요"} `, button("달력에 넣기", toCalendar, "plain"));
+  const at = upcoming(topic.week, new Date()), when = inDays(daysTo(at, new Date())), pick = mineFor(topic), s = score(), wait = vows().filter((v) => !judge(past, v) && !lapsed(past, v)).length;
+  const tally = s.all ? ` 지금까지 ${s.all}번 중 ${s.hit}번 맞힘.` : "", to = $<HTMLAnchorElement>("to-bet"), set = (note: string, go: string, href = "#vow") => { $("wager-note").textContent = note; to.textContent = go; to.setAttribute("href", href); };
+  if (turned) set(`수첩의 주제 ${turned}개에서 1등이 바뀌었어요.`, "수첩 보기", "#book");
+  else if (pick !== null) set(`${pick < 0 ? "아무도 안 바꾼다" : AIS[pick][1]}에 걸었어요. ${when} 공개.${tally}`, "예언 보기");
+  else if (wait) set(`걸어 둔 예언 ${wait}개, ${when} 공개.${tally}`, "더 걸기");
+  else set(WAGER.note, WAGER.go);
 }
+$("to-bet").onclick = (e) => { e.preventDefault(); $($<HTMLAnchorElement>("to-bet").getAttribute("href")!.slice(1)).scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" }); };
 const toCalendar = () => { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([ics(topic.week, `${location.origin}${BASE}`, upcoming(topic.week, new Date()), `예언 확인: ${topic.label}`)], { type: "text/calendar" })), download: "oracle.ics" }); a.click(); };
-$("faces").onclick = $("betting").onclick = (e: Event) => {
+$("betting").onclick = (e: Event) => {
   const b = (e.target as Element).closest<HTMLElement>("[data-pick]"); if (!b || busy) return; const pick = Number(b.dataset.pick), rest = vows().filter((v) => v.slug !== topic.slug || v.week !== topic.week);
   keepVows(mineFor(topic) === pick ? rest : [{ slug: topic.slug, week: topic.week, pick, ep: nextEp(), label: topic.label }, ...rest]); voices = null; voice(); drawVow(); drawRecord(); drawMine(); void build("end");
 };
@@ -241,10 +244,10 @@ function drawMine() {
     else text.append(`${day(m.week)} 주에 ${m.how}. 새 답은 ${day(at)} 월요일`);
     li.append(text); if (t && list.includes(t)) li.append(Object.assign(document.createElement("a"), { href: `${BASE}t/${slug}/`, textContent: newest && newest > m.week ? "새 답으로 찍기" : "열기" })); return li;
   });
-  $("book-list").replaceChildren(...rows);
+  $("book-list").replaceChildren(...rows); turned = changed; drawWager();
   $("book-note").textContent = !rows.length ? MINE_EMPTY : changed ? `수첩의 주제 ${changed}개에서 1등이 바뀌었어요. 새 답으로 한 편 더 찍을 수 있어요.` : `찍거나 건 주제 ${mine.size}개. 새 답이 들어오면 1등이 바뀌었는지 여기서 먼저 알려 드려요.`;
 }
-const mark = () => { const done = new Set<string>(JSON.parse(localStorage.getItem("done") ?? "[]")); for (const a of document.querySelectorAll<HTMLElement>("#topics a, #sheet .go")) a.classList.toggle("done", done.has(a.dataset.slug! + topic.week)); };
+const mark = () => { const done = new Set<string>(JSON.parse(localStorage.getItem("done") ?? "[]")); for (const a of document.querySelectorAll<HTMLElement>("#sheet .go")) a.classList.toggle("done", done.has(a.dataset.slug! + topic.week)); };
 async function copy(): Promise<string> { const p = part ? sequelPost(part) : post(topic, mine.value.trim(), mineFor(topic)); try { await navigator.clipboard.writeText(`${p.title}\n\n${p.body}\n\n${p.tags.map((x) => `#${x}`).join(" ")}`); return "제목과 설명을 복사했어요. 출처도 들어 있어요."; } catch { return notice.notCopied; } }
 $("copy").onclick = async () => say(await copy());
 $("remind").onclick = () => { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([ics(topic.week, location.origin + BASE, upcoming(topic.week, new Date()))], { type: "text/calendar" })), download: "next-story.ics" }); a.click(); $("remind").textContent = "파일을 열면 달력에 들어가요"; };
@@ -270,7 +273,6 @@ const days = late(topic.week, new Date()); if (days) banner(notice.stale(topic.w
 const waiting = tracks().filter((x) => x.seen < newest); // 지난번에 온 뒤로 새 답이 들어왔다
 if (waiting.length) { const found = waiting.filter((x) => hits(x.id).some((h) => h.week > x.seen)); banner(found.length ? `지켜보던 영상 ${found.length}편을 AI가 근거로 들었어요. ${told(found[0].id)}.` : `${day(newest)} 주의 새 답이 들어왔어요. 지켜보던 영상 ${waiting.length}편은 아직 안 나왔어요.`); keep(tracks().map((x) => ({ ...x, seen: newest }))); }
 addEventListener("offline", () => say(notice.offline));
-if (vows().length || read<string[]>("done", []).length) $("studio").classList.add("back"); // 다시 온 사람에게는 내기와 수첩이 영상보다 먼저 나온다
+if (vows().length || read<string[]>("done", []).length) $("studio").classList.add("back"); // 다시 온 사람에게는 약속 한 줄이 영상보다 먼저 나온다
 drawTracks(); drawVow(); drawRecord(); drawTrial(); drawMine(); openResults();
-$("topics").querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
 mark(); void build();
