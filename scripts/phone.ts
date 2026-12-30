@@ -35,7 +35,7 @@ const root=document.querySelector("dialog[open]")??document.body, name=e=>(e.id|
 for(const e of root.querySelectorAll("*")){ if(!seen(e)||e.closest("svg,canvas,noscript")) continue;
  const own=[...e.childNodes].some(x=>x.nodeType===3&&x.textContent.trim()); if(own){ n++; const s=getComputedStyle(e), px=parseFloat(s.fontSize), b=back(e); small=Math.min(small,px); if(px<14) bad.push("작은 글자 "+px+" "+name(e));
   if(b&&!e.closest(":disabled")){const x=lum(rgb(s.color)),y=lum(b),k=(Math.max(x,y)+.05)/(Math.min(x,y)+.05); least=Math.min(least,k); if(k<(px>=24?3:4.5)) bad.push("흐린 글자 "+k.toFixed(1)+" "+name(e))} if(e.scrollWidth>e.clientWidth+2&&s.overflow==="visible"&&s.display!=="inline") bad.push("글자가 칸을 넘침 "+name(e)); }
- if(e.matches("button,input,summary,#to-bet,nav a,.logo,.menu a,.gaps .go,.cta2,#from a")){const h=e.getBoundingClientRect().height; tap=Math.min(tap,h); if(h<43.5) bad.push("누르기 작음 "+Math.round(h)+" "+name(e))} }
+ if(e.matches("button,input,summary,a")){const h=e.getBoundingClientRect().height; tap=Math.min(tap,h); if(h<43.5) bad.push("누르기 작음 "+Math.round(h)+" "+name(e))} }
 if(document.documentElement.scrollWidth>W) bad.push("옆으로 넘침 "+document.documentElement.scrollWidth);
 return {bad:[...new Set(bad)],least,small,tap,n}`;
 let fails = 0; const table: string[] = []; await send("Page.enable");

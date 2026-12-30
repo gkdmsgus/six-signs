@@ -26,6 +26,8 @@ button:disabled, input:disabled { opacity: .5; cursor: default; }
 :focus-visible { outline: 3px solid var(--hot); outline-offset: 3px; border-radius: var(--r); }
 svg { display: block; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* 글 속 링크도 누르는 높이는 44px. 줄 안의 위아래 여백은 줄 간격을 바꾸지 않는다 */
+:where(p, li, span, small, b, summary, footer, div) > :where(a) { padding-block: 12px; }
 .small { font-size: 15px; color: var(--dim); }
 .small, .bets small, .eyes span, .gaps span, .menu span, .find, .time { font-variant-numeric: tabular-nums; }
 .plain { text-decoration: underline; text-underline-offset: 4px; padding: 8px 0; }
@@ -176,7 +178,7 @@ summary::after { content: ""; flex: none; width: 10px; height: 10px; border-righ
 .lede { font-size: 18px; line-height: 1.6; margin: 4px 0 16px; } .lede b:not(.sign) { color: var(--hot-t); } .lede .sign { margin-right: 6px; }
 .gaps { list-style: none; padding: 0; }
 .gaps li { display: grid; gap: 4px; padding: 12px 0 14px; border-top: 2px solid var(--soft); }
-.gaps .go { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; text-decoration: none; }
+.gaps .go { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; text-decoration: none; padding-block: 0; }
 .gaps strong { font-size: 22px; line-height: 1.3; }
 .gaps em { flex: none; font: 800 14px/1 "Noto Sans KR", sans-serif; background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 7px 12px 8px; transition: background .15s, color .15s; }
 .gaps .go:hover em, .gaps .go:active em { background: var(--ink); color: #fff; }
