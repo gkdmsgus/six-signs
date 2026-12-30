@@ -40,12 +40,40 @@ npm run shots    # 표지, 공유 그림, 설명서 사진. BROWSER 필요
 | 주마다 쌓은 `entities` | 예언이 맞았는지 | `src/history.json` |
 
 - **갱신**: `.github/workflows/deploy.yml`이 매주 월요일 03:00 UTC(`cron: "0 3 * * 1"`)에 `npm run data`로 새 주를 받고 다시 배포합니다. 적어 둔 주는 다시 부르지 않습니다.
-- **링크와 측정 주**: 자료 옆에 그 자료가 나온 GenRank.com 페이지를 세 가지로 답니다. 고른 주제, 주제 전체 판의 줄, 빈자리, 근거 영상에는 그 **질문** 페이지(`/q/`)와 측정 주, 주제와 빈자리 줄에는 **카테고리** 순위(`/c/`), AI가 부른 이름마다 그 **이름의 페이지**(`/e/`)입니다. API 응답의 `question.categories`와 `entities[].slug`를 `src/topics.json`에 적어 두고 `src/view.ts`의 `link()`, `shelfLink()`, `named()`가 붙입니다.
+- **링크와 측정 주**: 아래 표처럼 자료가 나오는 곳마다 답니다.
 - **주소마다 제목, 설명, 공유 그림**: `src/meta.ts`의 `metaFor()`가 첫 화면, 빈자리, 예언, 그 주에 찍을 수 있는 주제마다(12월 27일 주에는 29개) 다른 `<title>`, 설명, `og:image`(`public/og/<주제>.png`)를 냅니다. 빌드할 때는 `scripts/pages.ts`가 그것을 첫 HTML에 넣고, 화면에서 방이나 주제를 옮길 때는 `src/main.ts`의 `retitle()`이 같은 것으로 바꿉니다.
 - **키**: 받는 스크립트가 환경 변수로만 읽습니다. 화면 코드에는 없습니다.
 - **빈 결과, 느림, 오류**: 화면에 뜨는 안내 글은 `src/notice.ts`에 모아 두고 `src/main.ts`, `src/view.ts`, `src/duet.ts`가 씁니다. 그 주에 쉬는 주제(12월 27일 주에는 6개)의 주소로 들어오면 쉬는 까닭과 그 질문의 GenRank.com 링크, 찍을 수 있는 주제를 적은 쪽이 나옵니다(`scripts/pages.ts`, 예: `/t/sneakers-everyday-wear-ko/`). 새 주를 못 받음, 느린 연결, 실패와 다시 만들기, 빈자리나 근거 영상이 없음, 카메라를 못 씀. 손 인식을 못 받거나 기기가 느리면 끄고, 화면을 눌러 넘기게 합니다.
 
+### 자료 옆의 GenRank.com 링크
+주소는 API 응답의 `question.slug`, `question.categories`, `entities[].slug`에서 옵니다. `src/view.ts`의 `link()`, `shelfLink()`, `named()`가 첫 HTML에, `src/main.ts`의 `cite()`가 누른 뒤에 그리는 자료에 붙입니다. 하나라도 빠지면 `npm run check`가 실패합니다.
+
+| 자료가 나오는 곳 | 질문과 측정 주 `/q/` | 카테고리 `/c/` | 이름 `/e/` |
+|---|---|---|---|
+| 고른 주제의 발견 한 문장 | 있음 | 있음 | |
+| 대본 첫 줄, 촬영 결과 | 있음 | | |
+| 같은 영상을 보고도 바꾼 1등 | 있음 | 있음 | 주마다 |
+| 대본에 쓴 여섯의 답 | 있음 | 있음 | 이름마다 |
+| 근거로 든 영상 | 영상마다 | | |
+| 빈자리 목록 | 줄마다 | 줄마다 | |
+| 예언 판, 연습 결과 | 있음 | | 연습 결과의 이름마다 |
+| 내 수첩, 예언 기록, 지켜보는 영상 | 줄마다 | | |
+
+예: [액션캠 질문](https://www.genrank.com/ko-kr/q/action-cameras-vlogging-sports-ko), [드론 및 액션캠 카테고리](https://www.genrank.com/ko-kr/c/products-electronics-drones), [DJI Mini 4K](https://www.genrank.com/ko-kr/e/dji-mini-4k)
+
 ## 자료에서 찾은 것
+**구글 AI는 같은 유튜브 영상을 보고도 1등을 바꿉니다.** 지난주와 같은 영상을 다시 근거로 든 57번 가운데 22번(39%)은 1등이 다른 이름이 됐습니다. 근거가 그대로여도 답은 그대로가 아닙니다.
+
+[입문용 드론](https://www.genrank.com/ko-kr/q/electronics-drones-best-general)을 물었을 때 Gemini는 다섯 주 내내 [같은 영상](https://youtu.be/K2VWMPQD2Lc)을 근거로 들면서 1등을 매주 바꿨습니다.
+
+| 11월 22일 주 | 11월 29일 주 | 12월 6일 주 | 12월 13일 주 | 12월 20일 주 |
+|---|---|---|---|---|
+| DJI Mini 4K | DJI Neo | DJI Mini 4K | DJI Neo | HHSL 시리즈 |
+
+![같은 영상을 보고도 1등을 바꿔요](docs/mobile-8-finding.png)
+
+한 응답의 1등 이름(`entities`)과 근거 영상(`citations`)을 주마다 이어 붙여야 보입니다. 세는 곳은 `src/finding.ts`의 `sameFilm()`이고, 새 주가 들어오면 수와 대표 사례가 따라 바뀝니다. 두 주 모두 1등으로 읽힌 이름이 있는 답만 셌고, "DJI Neo"와 "DJI Neo 2"처럼 한쪽이 다른 쪽을 품는 이름은 바뀌지 않은 것으로 봤습니다. 그래서 예언 판에는 "누가 답을 바꿀지"를 걸게 했습니다.
+
 질문 35개의 여섯 주(2026-11-22 ~ 12-27) 답 1,259개에 달린 출처를 셌습니다. 아래 숫자는 12월 27일 주 기준이고, 월요일마다 새 답을 받으면 화면의 숫자가 따라 바뀝니다.
 
 - **AI가 근거로 든 유튜브 영상 269편 가운데 숏츠는 21편뿐입니다.** 이번 주에 찍을 수 있는 29개 주제 중 17개는 구글 AI가 세 번 넘게 영상을 근거로 들었는데 숏츠가 0편입니다.

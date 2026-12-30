@@ -42,11 +42,13 @@ const firsts = (j: Raw, slug: string) => Object.fromEntries((j.responses ?? []).
 /** 1등으로 읽힌 이름마다 그 이름의 GenRank.com 페이지(/e/…). 화면에서 이름 옆에 링크로 단다 */
 const pages = (slug: string, ...weeks: Raw[]) => { const out: Record<string, string> = {}; for (const j of weeks) for (const r of j.responses ?? []) if (r.response_text) for (const e of r.entities) if (e.rank === 1 && e.slug && !DROP[slug]?.test(clean(e.name))) out[clean(e.name)] ??= e.slug; return Object.fromEntries(Object.entries(out).sort()); };
 mkdirSync("data", { recursive: true });
+// 지난 주들의 이름 페이지는 적어 둔 것을 이어 쓴다. 지난 답을 다시 부르지 않는다
+const had: Record<string, Record<string, string>> = existsSync("src/topics.json") ? Object.fromEntries((JSON.parse(readFileSync("src/topics.json", "utf8")) as Topic[]).map((t) => [t.slug, t.pages ?? {}])) : {};
 const [week, before] = [sunday(0), sunday(1)], out: Topic[] = [];
 for (const [slug, label] of TOPICS) {
   const now = await get(slug, week), was = await get(slug, before);
   if (!now.responses?.length || !was.responses?.length) { console.log("재지 않은 주가 있어 뺌:", slug); continue; }
-  out.push({ slug, label, question: now.question!.text, week, before, now: firsts(now, slug), was: firsts(was, slug), cat: now.question!.categories?.[0], pages: pages(slug, now, was) });
+  out.push({ slug, label, question: now.question!.text, week, before, now: firsts(now, slug), was: firsts(was, slug), cat: now.question!.categories?.[0], pages: { ...had[slug], ...pages(slug, now, was) } });
 }
 if (out.length < 12) throw new Error("받은 주제가 모자라 저장하지 않았습니다");
 writeFileSync("src/topics.json", JSON.stringify(out, null, 1) + "\n");

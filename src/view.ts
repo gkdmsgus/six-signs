@@ -4,6 +4,7 @@ import { nextLook } from "./calendar.ts";
 import { notice } from "./notice.ts";
 import { portrait } from "./stage.js";
 import { AIS, ask, day, facts, hook, josa, pageOf, shape, shelfOf, sign, source, spice, week, type Topic } from "./story.ts";
+import { sameFilm } from "./finding.ts";
 import { habit, odds, type History } from "./oracle.ts";
 import { gap, gaps, shelf, span, tally, type Gap, type Videos } from "./videos.ts";
 
@@ -12,9 +13,11 @@ import type { Room } from "./meta.ts";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const link = (t: Topic, text: string) => `<a href="${ask(t)}">${esc(text)}</a>`;
 /** AI가 부른 이름. 그 이름의 GenRank.com 페이지가 있으면 링크로 */
-const named = (t: Topic, names: string[]) => names.map((n) => { const u = pageOf(t, n); return u ? `<a href="${u}">${esc(n)}</a>` : esc(n); }).join(", ");
+export const named = (t: Topic, names: string[]) => names.map((n) => { const u = pageOf(t, n); return u ? `<a href="${u}">${esc(n)}</a>` : esc(n); }).join(", ");
 /** 그 질문이 속한 카테고리 순위로 가는 링크 */
 const shelfLink = (t: Topic, text = "카테고리 순위") => (shelfOf(t) ? ` <a class="nw" href="${shelfOf(t)}">${text}</a>` : "");
+/** 자료 옆에 붙이는 짧은 링크: 그 질문과 측정 주 */
+export const at = (t: Topic, w = t.week) => link(t, `${day(w)} 주 질문 보기`);
 /** 고른 주제의 자료가 나온 곳: 질문 페이지(측정 주)와 카테고리 페이지 */
 export const from = (t: Topic) => link(t, `${day(t.week)} 주, GenRank.com 질문 보기`) + shelfLink(t);
 export const usable = (all: Topic[]) => all.filter((t) => spice(t) > 0).sort((a, b) => spice(b) - spice(a));
@@ -51,6 +54,18 @@ export function finding(all: Topic[], h: History): string {
 <p class="small">가장 자주 바뀐 질문: ${restless(all, h).map((t) => link(t, t.label)).join(", ")}. 링크는 그 질문의 GenRank.com 페이지예요. 출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a></p>`;
 }
 
+const KO = ["영", "한", "두", "세", "네", "다섯", "여섯"];
+/** 데이터에서 찾은 것: 같은 영상을 다시 근거로 들고도 1등이 달라진다. 이름과 근거 영상을 주마다 이어 붙여야 보인다 */
+export function sameEyes(all: Topic[], v: Videos, h: History, base: string): string {
+  const f = sameFilm(v, h, (s) => all.some((t) => t.slug === s)), b = f.best, t = b && all.find((x) => x.slug === b.slug); if (!b || !t || !f.moved) return "";
+  const n = b.weeks.length, every = b.moved === n - 1, open = spice(t) > 0;
+  return `<section class="same" id="same"><h2>같은 영상을 보고도 1등을 바꿔요</h2>
+<p>구글 AI 둘이 지난주와 <b>같은 유튜브 영상</b>을 다시 근거로 든 ${f.seen}번 가운데 <b>${f.moved}번</b>은 1등이 다른 이름이 됐어요. 근거가 그대로여도 답은 그대로가 아니에요.</p>
+<div class="case">${portrait(b.ai, [0.3, 0.3], "wobble")}<p><b>${AIS[b.ai][1]}, ${esc(t.label)}</b>${KO[n] ?? n} 주 내내 <a href="https://youtu.be/${b.id}" target="_blank" rel="noreferrer">같은 영상</a>을 들면서 1등을 ${every ? "매주" : `${KO[b.moved] ?? b.moved} 번`} 바꿨어요.</p>
+<ol>${b.weeks.map((w, i) => `<li><span>${day(w)} 주</span><b>${named(t, b.names[i].slice(0, 1)) || "1등을 대지 않음"}</b></li>`).join("")}</ol>
+<p class="small">${link(t, `${day(b.weeks[0])} ~ ${day(b.weeks.at(-1)!)} 주, GenRank.com 질문 보기`)}${shelfLink(t)}${open ? ` <a href="${base}t/${t.slug}/">이 주제로 찍기</a>` : ""}</p></div>
+<p class="small">질문 ${f.questions}개, ${day(f.from)} ~ ${day(f.to)} ${span(v)}. 두 주 모두 1등으로 읽힌 이름이 있는 답만 셌고, "DJI Neo"와 "DJI Neo 2"처럼 한쪽이 다른 쪽을 품는 이름은 같은 것으로 봤어요. 출처: <a href="https://www.genrank.com/ko-kr/sources">GenRank.com</a></p></section>`;
+}
 /** 여섯이 답을 가장 자주 바꾼 질문 셋 */
 const restless = (all: Topic[], h: History) => { const n = (t: Topic) => odds(h, t.slug).reduce((a, x) => ({ s: a.s + x.seen, m: a.m + x.moved }), { s: 0, m: 0 }); return [...all].sort((a, b) => n(b).m / (n(b).s || 1) - n(a).m / (n(a).s || 1)).slice(0, 3); };
 /** 유튜브를 근거로 드는 AI는 누구인가. 숏츠를 올리는 사람에게 필요한 사실이다 */
@@ -58,7 +73,7 @@ export function watchers(v: Videos, list: Topic[]): string {
   const w = tally(v), cited = w.by.reduce((n, x) => n + x.cited, 0), google = w.by.filter((x) => /Gemini|구글/.test(x.ai)).reduce((n, x) => n + x.cited, 0);
   const none = w.never.reduce((n, x) => n + x.answers, 0), sum = Math.max(...w.by.map((x) => x.cited / x.answers));
   return `<h2>유튜브를 근거로 드는 AI는 누구일까요</h2>
-<p class="lede">유튜브 영상을 근거로 든 답 ${cited}개 가운데 <b>${google}개가 구글 AI</b>였어요. ${josa(w.never.map((x) => x.ai).join(", "), "은는")} 답 ${none}개에서 <b>한 번도</b> 들지 않았어요.</p>
+<p class="lede">유튜브 영상을 근거로 든 답 ${cited}개 가운데 <b>${google}개가 구글 AI</b>였어요. ${josa(w.never.map((x) => x.ai).join(", "), "은는")} 답 ${none}개에서 <b>한 번도</b> 들지 않았어요. <a href="https://www.genrank.com/ko-kr/sources">${day(w.to)} 주까지, GenRank.com 인용 출처 보기</a></p>
 <ul class="eyes">${w.by.map((x, i) => { const k = x.cited / x.answers; return `<li class="${x.cited ? "sees" : "blind"}">${portrait(i, [0, 0.4], k > 0.1 ? "grin" : x.cited ? "smile" : "flat", !x.cited)}<b>${x.ai}</b><span>답 ${x.answers}개 중 ${x.cited}개</span><i style="--k:${(k / sum).toFixed(3)}"></i></li>`; }).join("")}</ul>
 <p class="small">질문 ${w.questions}개, ${day(w.from)} ~ ${day(w.to)} ${span(v)}의 답 ${w.answers}개에 달린 출처를 셌어요. 유튜브를 가장 자주 인용한 질문: ${[...list].sort((a, b) => gap(v, b.slug).cited / (gap(v, b.slug).asked || 1) - gap(v, a.slug).cited / (gap(v, a.slug).asked || 1)).slice(0, 3).map((t) => link(t, t.label)).join(", ")}. 출처: <a href="https://www.genrank.com/ko-kr/sources">GenRank.com</a></p>`;
 }
@@ -74,7 +89,7 @@ export function empties(v: Videos, list: Topic[], base: string, tag = "h2"): str
   const all = gaps(v, list.map((t) => t.slug)), open = all.filter((g) => g.empty), w = tally(v), films = new Set(Object.values(v.log).flat(2).filter((x) => x !== null)), shorts = [...films].filter((x) => x.startsWith("s:")).length;
   const row = (g: Gap) => { const t = list.find((x) => x.slug === g.slug)!; return `<li><a class="go" href="${base}t/${t.slug}/"><strong>${esc(t.label)}</strong><em>이걸로 찍기</em></a>${reel(g)}<span>답 ${g.asked}개 중 ${g.cited}개가 유튜브를 인용. 나온 영상 ${g.films}편, 숏츠 ${g.shorts}편${g.old ? `, 제목이 작년인 영상 ${g.old}편` : ""}. <span class="nw">${link(t, `${day(w.to)} 주 질문`)}${shelfLink(t, "카테고리")}</span></span></li>`; };
   return `<${tag}>구글 AI는 영상을 찾는데 숏츠가 없는 주제 ${open.length}개</${tag}>
-<p class="lede">AI가 답의 근거로 든 유튜브 영상 ${films.size}편 가운데 <b>숏츠는 ${shorts}편뿐</b>이에요. 아래 주제에서는 구글 AI가 영상을 거듭 찾았는데, 근거로 나온 숏츠가 한 편도 없었어요.</p>
+<p class="lede">AI가 답의 근거로 든 유튜브 영상 ${films.size}편 가운데 <b>숏츠는 ${shorts}편뿐</b>이에요. 아래 주제에서는 구글 AI가 영상을 거듭 찾았는데, 근거로 나온 숏츠가 한 편도 없었어요. <a href="https://www.genrank.com/ko-kr/sources">${day(w.to)} 주까지, GenRank.com 인용 출처 보기</a></p>
 ${open.length ? `<p class="small key"><b></b> 유튜브를 인용한 답 <b class="off"></b> 인용하지 않은 답</p><ol class="gaps">${open.slice(0, 6).map(row).join("")}</ol>${open.length > 6 ? `<details><summary>빈자리 ${open.length - 6}개 더</summary><ol class="gaps" start="7">${open.slice(6).map(row).join("")}</ol></details>` : ""}` : `<p class="empty">${notice.noGap}</p>`}
 <p class="small">한 칸이 답 하나예요. ${day(w.from)} ~ ${day(w.to)} ${span(v)}, 구글 AI 개요와 Gemini의 답을 셌어요. 영상을 근거로 든 답이 세 개 이상이고 숏츠가 없으면 빈자리로 봐요. 유튜브에 숏츠가 아예 없다는 뜻은 아니고, 여기 올린다고 AI가 꼭 근거로 드는 것도 아니에요. 출처: <a href="https://www.genrank.com/ko-kr/sources">GenRank.com</a></p>`;
 }
@@ -121,7 +136,8 @@ export function render(all: Topic[], slug: string | null, base: string, v: Video
 <div class="pick"><h2 class="sr">주제 고르기</h2><div class="today" id="topics"><span>오늘 찍을 주제</span><button type="button" id="more" aria-haspopup="dialog"><b id="topic-name">${esc(t.label)}</b><em>바꾸기</em></button></div><p class="find"><span id="spot">${spot(v, t)}</span> <span id="from">${from(t)}</span></p><p id="part" hidden></p></div>
 <div class="make"><p id="note" role="status"></p><div id="bar" hidden><progress max="1" value="0"></progress><button type="button" id="cancel">그만두기</button></div><button type="button" id="shoot">${ICON.cam}<span>AI 여섯이랑 같이 찍기</span></button><button type="button" id="save">영상만 받기</button></div>
 ${wager(next)}
-<div class="about"><p class="line"><b>대본 첫 줄</b><span id="hook">${esc(hook(facts(t), t.label))}</span></p></div>
+<div class="about"><p class="line"><b>대본 첫 줄</b><span id="hook">${esc(hook(facts(t), t.label))}</span> <span class="at" id="hook-from">${at(t)}</span></p></div>
+${sameEyes(all, v, h, base)}
 <section class="vow" id="vow"><div class="head"><h2>버릇을 보고 걸기</h2><b class="sign">${day(next)} 월요일</b></div><p>다음 주에 답을 바꿀 AI를 한 명 고르세요. 영상 끝에 들어가고, 새 답이 들어오면 맞았는지 알려 드려요. 그 결과로 2편을 찍어요.</p><div id="betting">${bets(h, t)}</div><p class="small" id="vow-note" role="status">고르면 마지막 장면에 들어가요.</p></section>
 ${notebook()}
 <section class="extra"><h2>내 것 넣기</h2>

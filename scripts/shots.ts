@@ -50,6 +50,7 @@ const click = (sel: string) => run(`document.querySelector(${JSON.stringify(sel)
 const does = (n: 1 | 2 | 3) => !only || only === "docs" || only === `docs${n}`;
 await size(375, 812); await open(URL0); await run("localStorage.clear()"); await open(URL0);
 if (does(1)) { await wait(10000); await shot("mobile-1-first"); // 견본 속 사람이 팻말을 든 때
+await run(`document.getElementById("same").scrollIntoView();scrollBy(0,-20)`); await wait(600); await shot("mobile-8-finding"); await run("scrollTo(0,0)"); // 자료에서 찾은 것
 await click('nav [data-room="gaps"]'); await wait(500); await shot("mobile-2-gaps");
 await click('nav [data-room="studio"]'); await click('#bets [data-pick="5"]'); await run(`document.getElementById("vow").scrollIntoView()`); await wait(700); await shot("mobile-5-oracle");
 await click('#trial [data-pick="5"]'); await click(".go2"); await wait(4600); await run(`scrollTo(0,0)`); await wait(200); await shot("mobile-6-part2"); await click("#part button"); await wait(500);

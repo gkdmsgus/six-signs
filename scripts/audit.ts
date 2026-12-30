@@ -39,6 +39,9 @@ for (const p of pages) {
   // 자료 옆 링크는 세 가지다: 질문(/q/), 카테고리(/c/), 그리고 AI가 부른 이름마다 그 이름의 페이지(/e/)
   if (!/href="https:\/\/www\.genrank\.com\/ko-kr\/c\/[^"]+"/.test(spotAt)) no("발견 문장 옆에 카테고리 링크가 없음");
   const saidAt = t.match(/<ul class="said">([\s\S]*?)<\/ul>/)?.[1] ?? ""; for (const [, li] of saidAt.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)) if (!/1등을 대지 않음/.test(li) && !/href="https:\/\/www\.genrank\.com\/ko-kr\/e\/[^"]+"/.test(li)) no("AI가 부른 이름에 그 이름의 GenRank 페이지 링크가 없음");
+  // 찾은 것: 수, 주마다의 이름과 그 이름의 페이지, 질문 링크가 한 칸에 있고, 찍기 단추보다 뒤에 온다
+  const same = t.match(/<section class="same" id="same">[\s\S]*?<\/section>/)?.[0] ?? ""; if (same) { if (!/\d+번 가운데 <b>\d+번<\/b>/.test(same) || !/ko-kr\/q\//.test(same) || !/youtu\.be\//.test(same) || t.indexOf('id="same"') < t.indexOf('id="shoot"')) no("찾은 것에 수나 링크가 모자람"); for (const [, li] of same.matchAll(/<li>([\s\S]*?)<\/li>/g)) if (!/ko-kr\/e\/|1등을 대지 않음/.test(li)) no("찾은 것의 이름에 링크 없음"); }
+  if (!/id="hook-from"><a href="https:\/\/www\.genrank\.com\/ko-kr\/q\//.test(t)) no("대본 첫 줄 옆에 질문 링크 없음");
   if (!/<details class="proof" id="answers" open>/.test(t)) no("답과 근거 영상이 접혀 있음");
   // 접어 둔 곳을 빼고도, 수가 나오는 묶음마다 질문 링크가 있다
   const openText = t.replace(/<details[\s\S]*?<\/details>/g, ""), q = /href="https:\/\/www\.genrank\.com\/ko-kr\/q\/[^"]+"/;

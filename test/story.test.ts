@@ -8,7 +8,8 @@ import { clean, facts, josa, post, script, shape, sign, spice, week, vow, type T
 import { notice } from "../src/notice.ts";
 import { beats, POP, same, sequel, STAMP } from "../src/beats.ts";
 import { habit, judge, lapsed, moved, odds, type History } from "../src/oracle.ts";
-import { answers, empties, finding, lineup, render, shown, spot, usable, watchers } from "../src/view.ts";
+import { answers, empties, finding, lineup, render, shown, spot, usable, watchers, at, sameEyes } from "../src/view.ts";
+import { differs, sameFilm } from "../src/finding.ts";
 import { palm, Raise, thumb, Verdict, UP, DOWN } from "../src/hand.ts";
 import { headOf, metaFor } from "../src/meta.ts";
 import { first, second } from "../src/scene.ts";
@@ -197,7 +198,7 @@ test("자료 옆 링크: 질문, 카테고리, 그리고 AI가 부른 이름마�
   const first = render(all, null, "/", videos, past), find = first.slice(first.indexOf('<p class="find">'), first.indexOf('<p id="part"'));
   assert.match(find, /\/ko-kr\/q\/[^"]+"[\s\S]*\/ko-kr\/c\/[^"]+"/); assert.match(first, /<details class="proof" id="answers" open>/);
   for (const [, li] of first.match(/<ol class="gaps">([\s\S]*?)<\/ol>/)![1].matchAll(/<li>([\s\S]*?)<\/li>/g)) assert.match(li, /\/ko-kr\/q\/[\s\S]*\/ko-kr\/c\//);
-  assert.match(readFileSync("scripts/fetch.ts", "utf8"), /cat: now\.question!\.categories\?\.\[0\], pages: pages\(slug, now, was\)/);
+  assert.match(readFileSync("scripts/fetch.ts", "utf8"), /cat: now\.question!\.categories\?\.\[0\], pages: \{ \.\.\.had\[slug\], \.\.\.pages\(slug, now, was\) \}/);
 });
 test("주소마다 제목, 설명, 공유 그림이 다르고, 빌드와 화면 이동이 같은 것을 쓴다", () => {
   const list = usable(all), metas = [metaFor(list, videos, past, "studio", null), metaFor(list, videos, past, "gaps", null), metaFor(list, videos, past, "oracle", null), ...list.map((t) => metaFor(list, videos, past, "studio", t.slug))];
@@ -211,6 +212,22 @@ test("내 수첩: 첫 HTML에 있고, 찍거나 건 주제마다 그 뒤로 답�
   const html = render(all, null, "/", videos, past); assert.match(html, /<section class="book" id="book"[^>]*><h2 id="book-h">내 수첩<\/h2><p id="book-note" role="status">[^<]*1등이 바뀌었는지[^<]*<\/p><ul id="book-list"><\/ul>/);
   assert.equal(html.match(/id="mine"/g)!.length, 1, "내 1등 입력 칸과 이름이 겹치지 않는다");
   const m = readFileSync("src/main.ts", "utf8"); assert.match(m, /function remember\(t: Topic\)/); assert.match(m, /moved\(weeks\[m\.week\]\[i\], weeks\[newest\]\[i\]\)/); assert.match(m, /\(f\) => \{ remember\(t\); return give\(f\); \}/); assert.match(m, /"tracks", "done", "tried"/);
+});
+test("찾은 것: 같은 영상을 다시 근거로 든 번수와 1등이 달라진 번수를 따로 세어도 같다", () => {
+  assert.equal(differs(["DJI Neo"], ["DJI Neo 2"]), false); assert.equal(differs(["GoPro Hero 13 Black"], ["고프로 히어로 시리즈"]), false); assert.equal(differs(["DJI Mini 4K"], ["DJI Neo"]), true); assert.equal(differs([], ["DJI Neo"]), null);
+  const f = sameFilm(videos, past), weeks = [...new Set(Object.keys(videos.log).map((k) => k.split("|")[1]))].sort(); let seen = 0, turned = 0;
+  for (const key of Object.keys(videos.log)) { const [slug, w] = key.split("|"), last = weeks[weeks.indexOf(w) - 1]; if (!last) continue; for (let i = 0; i < 6; i++) { const a = new Set((videos.log[`${slug}|${last}`]?.[i] ?? []).map((x) => x.replace("s:", ""))); if (!(videos.log[key][i] ?? []).some((x) => a.has(x.replace("s:", "")))) continue; const d = differs(past[slug]?.[last]?.[i] ?? [], past[slug]?.[w]?.[i] ?? []); if (d === null) continue; seen++; if (d) turned++; } }
+  assert.deepEqual([f.seen, f.moved], [seen, turned]); assert.ok(f.moved > 0 && f.moved < f.seen);
+  const b = f.best!; b.weeks.forEach((w, i) => { assert.ok(videos.log[`${b.slug}|${w}`][b.ai]!.some((x) => x.endsWith(b.id)), "대표 사례의 모든 주가 그 영상을 근거로 들었다"); assert.deepEqual(b.names[i], past[b.slug][w][b.ai]); });
+  assert.equal(b.weeks.slice(1).filter((_, i) => differs(b.names[i], b.names[i + 1])).length, b.moved);
+  const html = sameEyes(all, videos, past, "/"); assert.ok(html.includes(`${f.seen}번 가운데 <b>${f.moved}번</b>`) && html.includes(`/ko-kr/q/${b.slug}"`) && html.includes(`youtu.be/${b.id}"`));
+  for (const [, li] of html.matchAll(/<li>([\s\S]*?)<\/li>/g)) assert.match(li, /\d+월 \d+일 주[\s\S]*(genrank\.com\/ko-kr\/e\/|1등을 대지 않음)/, "주마다 그 이름의 페이지 링크");
+  assert.equal(sameEyes(all, { log: {}, titles: {} }, past, "/"), "", "자료가 없으면 칸을 만들지 않는다");
+});
+test("누른 뒤에 그리는 자료에도 GenRank 질문 링크와 측정 주가 붙는다", () => {
+  const m = readFileSync("src/main.ts", "utf8"), d = readFileSync("src/duet.ts", "utf8");
+  for (const [what, re] of [["연습 결과", /list, cite\(topic\.slug, topic\.week\)/], ["연습 결과의 이름", /const called = \(names: string\[\]\) => named\(topic,/], ["예언 기록", /cite\(v\.slug, j \? j\.next : v\.week\)/], ["수첩", /cite\(slug, newest && newest > m\.week \? newest : m\.week\)/], ["지켜보기", /cite\(h\.slug, h\.week\)/], ["촬영 결과", /\(\) => cite\(t\.slug, t\.week\)/], ["대본 첫 줄", /\$\("hook-from"\)\.innerHTML = askAt\(t\)/]] as const) assert.match(m, re, what);
+  assert.match(d, /"영상에 쓴 답: ", cite\(\)/); const t = usable(all)[0]; assert.match(at(t), new RegExp(`/ko-kr/q/${t.slug}">\\d+월 \\d+일 주 질문 보기</a>$`));
 });
 test("말투: 화면에 뜨는 글은 해요체로 통일한다. 영상 대본과 올릴 글만 합니다체", () => {
   // 토스의 보이스톤 메이커가 하는 일을 따랐다: 딱딱한 어미를 해요체로, 수동을 능동으로, 뜻 없는 말을 뺀다
