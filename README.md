@@ -12,11 +12,11 @@
 |---|---|---|
 | ![예언](docs/mobile-5-oracle.png) | ![2편](docs/mobile-6-part2.png) | ![결과](docs/mobile-4-result.png) |
 
-| 엄지 판정 |
-|---|
-| ![엄지 판정](docs/mobile-7-thumb.png) |
+| 엄지 판정 | 자료에서 찾은 것 | 아직 비어 있을 때 |
+|---|---|---|
+| ![엄지 판정](docs/mobile-7-thumb.png) | ![같은 영상을 보고도 1등을 바꿔요](docs/mobile-8-finding.png) | ![건 예언이 없을 때의 안내](docs/mobile-9-empty.png) |
 
-휴대폰 375×812의 실제 화면입니다. 같이 찍기는 사람 대신 코드로 그린 그림을 카메라에 넣고, 손 자리도 그 그림에 맞춰 알려 주었습니다. PC는 [docs/desktop.png](docs/desktop.png).
+휴대폰 375×812의 실제 화면입니다. 같이 찍기는 사람 대신 코드로 그린 그림을 카메라에 넣고, 손 자리도 그 그림에 맞춰 알려 주었습니다. PC는 [docs/desktop.png](docs/desktop.png). 화면 꾸밈은 [src/style.css](src/style.css) 한 파일에 있고, 폭 320~430 여섯 가지에서 잰 값과 바뀌는 배치는 [휴대폰 화면](#휴대폰-화면)에 적었습니다.
 
 ## 돌리기
 Node 24가 필요합니다.
@@ -43,7 +43,7 @@ npm run shots    # 표지, 공유 그림, 설명서 사진. BROWSER 필요
 - **링크와 측정 주**: 아래 표처럼 자료가 나오는 곳마다 답니다.
 - **주소마다 제목, 설명, 공유 그림**: `src/meta.ts`의 `metaFor()`가 첫 화면, 빈자리, 예언, 그 주에 찍을 수 있는 주제마다(12월 27일 주에는 29개) 다른 `<title>`, 설명, `og:image`(`public/og/<주제>.png`)를 냅니다. 빌드할 때는 `scripts/pages.ts`가 그것을 첫 HTML에 넣고, 화면에서 방이나 주제를 옮길 때는 `src/main.ts`의 `retitle()`이 같은 것으로 바꿉니다.
 - **키**: 받는 스크립트가 환경 변수로만 읽습니다. 화면 코드에는 없습니다.
-- **빈 결과, 느림, 오류**: 화면에 뜨는 안내 글은 `src/notice.ts`에 모아 두고 `src/main.ts`, `src/view.ts`, `src/duet.ts`가 씁니다. 그 주에 쉬는 주제(12월 27일 주에는 6개)의 주소로 들어오면 쉬는 까닭과 그 질문의 GenRank.com 링크, 찍을 수 있는 주제를 적은 쪽이 나옵니다(`scripts/pages.ts`, 예: `/t/sneakers-everyday-wear-ko/`). 새 주를 못 받음, 느린 연결, 실패와 다시 만들기, 빈자리나 근거 영상이 없음, 카메라를 못 씀. 손 인식을 못 받거나 기기가 느리면 끄고, 화면을 눌러 넘기게 합니다.
+- **빈 결과, 느림, 오류**: [아래 표](#비었거나-느리거나-막혔을-때)처럼 화면에서 알립니다.
 
 ### 자료 옆의 GenRank.com 링크
 주소는 API 응답의 `question.slug`, `question.categories`, `entities[].slug`에서 옵니다. `src/view.ts`의 `link()`, `shelfLink()`, `named()`가 첫 HTML에, `src/main.ts`의 `cite()`가 누른 뒤에 그리는 자료에 붙입니다. 하나라도 빠지면 `npm run check`가 실패합니다.
@@ -61,6 +61,23 @@ npm run shots    # 표지, 공유 그림, 설명서 사진. BROWSER 필요
 
 예: [액션캠 질문](https://www.genrank.com/ko-kr/q/action-cameras-vlogging-sports-ko), [드론 및 액션캠 카테고리](https://www.genrank.com/ko-kr/c/products-electronics-drones), [DJI Mini 4K](https://www.genrank.com/ko-kr/e/dji-mini-4k)
 
+## 비었거나 느리거나 막혔을 때
+글은 `src/notice.ts`에 모아 두었습니다. 카메라, 마이크, 저장이 막혔을 때의 글까지 모두 [docs/design.md](docs/design.md)에 있습니다.
+
+| 때 | 화면에 뜨는 글 | 그리는 곳 |
+|---|---|---|
+| **빈 결과**: 건 예언이 없음 | "아직 건 예언이 없어요. 하나 걸어 두면 1월 4일 월요일에 맞았는지 여기서 알려 드려요." | `src/view.ts` `render()` |
+| **빈 결과**: 지켜보는 영상이 없음 | "아직 지켜보는 영상이 없어요. 위에 주소를 넣으면, AI가 근거로 들었는지 여기서 알려 드려요." | `src/view.ts` `render()` |
+| **빈 결과**: 그 주제의 답에 영상이 없음 | "… 답에서는 6주 동안 영상을 근거로 든 AI가 없었어요."와 그 질문의 링크 | `src/view.ts` `shown()` |
+| **빈 결과**: 빈자리가 없는 주 | "이번 주에는 빈자리가 없어요. 영상을 거듭 찾은 주제마다 숏츠가 이미 근거로 나왔어요." | `src/view.ts` `empties()` |
+| **빈 결과**: 이번 주에 쉬는 주제(12월 27일 주에는 6개) | 쉬는 까닭, 그 질문의 링크, 대신 찍을 주제 (예: `/t/sneakers-everyday-wear-ko/`) | `scripts/pages.ts` |
+| **느림**: 미리 보기가 3.5초 넘게 걸림 | "연결이 느려요. 글꼴을 받고 있으니 조금만 기다려 주세요." | `src/main.ts` `build()` |
+| **오류**: 미리 보기를 못 만듦 | "미리 보기를 못 만들었어요. 인터넷 연결을 보고 다시 눌러 주세요."와 **다시 만들기** | `src/main.ts` `build()` |
+| **오류**: 인터넷이 끊김 | "인터넷이 끊겼어요. 이미 뜬 주제는 계속 만들 수 있어요." | `src/main.ts` |
+| **오류**: API에서 새 주를 못 받음 | "새 답이 아직 안 왔어요(2일 늦음). 지금은 12월 27일 주의 답을 보여 드려요." | `src/main.ts` |
+
+손 인식을 못 받거나 기기가 느리면 끄고, 화면을 눌러 넘기게 합니다.
+
 ## 자료에서 찾은 것
 **구글 AI는 같은 유튜브 영상을 보고도 1등을 바꿉니다.** 지난주와 같은 영상을 다시 근거로 든 57번 가운데 22번(39%)은 1등이 다른 이름이 됐습니다. 근거가 그대로여도 답은 그대로가 아닙니다.
 
@@ -69,8 +86,6 @@ npm run shots    # 표지, 공유 그림, 설명서 사진. BROWSER 필요
 | 11월 22일 주 | 11월 29일 주 | 12월 6일 주 | 12월 13일 주 | 12월 20일 주 |
 |---|---|---|---|---|
 | DJI Mini 4K | DJI Neo | DJI Mini 4K | DJI Neo | HHSL 시리즈 |
-
-![같은 영상을 보고도 1등을 바꿔요](docs/mobile-8-finding.png)
 
 한 응답의 1등 이름(`entities`)과 근거 영상(`citations`)을 주마다 이어 붙여야 보입니다. 세는 곳은 `src/finding.ts`의 `sameFilm()`이고, 새 주가 들어오면 수와 대표 사례가 따라 바뀝니다. 두 주 모두 1등으로 읽힌 이름이 있는 답만 셌고, "DJI Neo"와 "DJI Neo 2"처럼 한쪽이 다른 쪽을 품는 이름은 바뀌지 않은 것으로 봤습니다. 화면에서는 이 사실 바로 아래에서 다음 주에 누가 답을 바꿀지 걸 수 있습니다.
 

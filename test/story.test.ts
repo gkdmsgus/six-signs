@@ -58,6 +58,11 @@ test("빈 결과를 화면에서 알린다: 영상이 없는 주제, 만들 주�
   const t = usable(all)[0]; assert.ok(shown({ titles: {}, log: { [`${t.slug}|2026-12-20`]: [[], [], [], [], [], []] } }, t).includes("영상을 근거로 든 AI가 없었어요"));
   assert.ok(render([], null, "/", videos, past).includes(notice.noTopic));
 });
+test("비어 있는 자리마다 다음에 할 일을 적은 안내가 나온다", () => {
+  const h = render(all, null, "/", videos, past, "oracle"); assert.match(h, /id="vow-none"><div class="vacant">[\s\S]*?아직 건 예언이 없어요/); assert.match(h, /id="track-none"><div class="vacant">[\s\S]*?아직 지켜보는 영상이 없어요/); assert.doesNotMatch(h, /id="record" hidden/);
+  const none = shown({ titles: {}, log: { [`${all[0].slug}|2026-12-20`]: [[], [], [], [], [], []] } }, all[0]); assert.match(none, /class="vacant"/); assert.match(none, /영상을 근거로 든 AI가 없었어요/); assert.match(none, /ko-kr\/q\//);
+  const m = readFileSync("src/main.ts", "utf8"); for (const k of ["vow-none", "track-none"]) assert.ok(m.includes(`$("${k}").hidden`), `${k}: 기록이 생기면 숨긴다`);
+});
 test("늦은 답, 느린 연결, 오류 안내가 있고 화면 코드가 쓴다", () => { assert.match(notice.stale("2026-12-20", 2), /새 답이 아직 안 왔어요\(2일 늦음\).*12월 20일/); const m = readFileSync("src/main.ts", "utf8"); for (const k of ["stale", "slow", "broken", "offline", "notUrl"]) assert.ok(m.includes(`notice.${k}`), k); });
 
 test("빈자리: 구글 AI가 영상을 세 번 넘게 찾았고 숏츠가 없을 때만", () => {
@@ -181,7 +186,7 @@ test("첫 화면: 다음 결과가 나오는 날과 내기가 첫 HTML에 있고
   const html = render(all, null, "/", videos, past); assert.match(html, /id="wager"><b class="sign">\d+월 \d+일 월요일<\/b><span id="wager-note" role="status">새 답이 와요\.<\/span> <a href="#vow" id="to-bet">누가 바꿀지 걸기<\/a>/);
   // 첫 화면은 하나씩만: 쓰는 순서 세 걸음, 골라 둔 주제 하나, 찍기 단추, 약속 한 줄. 고르는 판은 아래 한 곳뿐이고 수첩은 그 뒤다
   const studio = html.slice(html.indexOf('id="studio"'), html.indexOf('id="gaps"')), at = (s: string) => studio.indexOf(s); assert.equal(studio.match(/class="bets"/g)!.length, 1); assert.ok(!studio.includes('id="faces"') && !studio.includes('class="chips"'));
-  assert.match(studio, /<ol class="how" aria-label="쓰는 순서"><li>찍기 누르기<\/li><li>빈손 들기<\/li><li>올리기<\/li><\/ol>/); assert.match(studio, /<span>오늘 찍을 주제<\/span><button type="button" id="more" aria-haspopup="dialog"><b id="topic-name">[^<]+<\/b><em>바꾸기<\/em><\/button>/);
+  assert.match(studio, /<ol class="how" aria-label="쓰는 순서"><li>찍기 누르기<\/li><li>빈손 들기<\/li><li>올리기<\/li><\/ol>/); assert.match(studio, /<span>오늘 찍을 주제<\/span><button type="button" id="more" aria-haspopup="dialog"><b id="topic-name">[^<]+<\/b><em>바꾸기<\/em><span id="tape"><i class="reel"[^>]*>(<b( class="on")?><\/b>)+<\/i><\/span><\/button>/);
   const order = ['class="how"', 'class="screen"', 'id="topics"', 'id="shoot"', 'id="wager"', 'id="vow"', 'id="book"', 'id="mine"'].map(at); assert.deepEqual(order, [...order].sort((a, b) => a - b)); assert.ok(order[0] > 0);
   assert.equal(html.match(/data-slug="[^"]+" aria-current="true"/g)!.length, 1, "주제 판에 지금 주제 하나만 표시");
   assert.ok(html.indexOf('id="wager"') < html.indexOf('id="vow"')); assert.match(html, /<h1>빈손을 들면 팻말이 쥐어져요<br>AI 여섯과 숏츠 찍기<\/h1>/);

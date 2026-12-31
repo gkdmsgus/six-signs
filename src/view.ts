@@ -30,6 +30,8 @@ export const ICON = {
   again: svg('<path d="M5 12a7 7 0 1 0 2.300-5.200"/><path d="M4.500 4.500v3.500h3.500"/>'),
   x: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
 };
+/** 비어 있는 자리: 심심한 AI 하나와 다음에 할 일. 빈칸으로 두지 않는다. more는 이미 만든 HTML */
+export const vacant = (who: number, text: string, more = "") => `<div class="vacant">${portrait(who, [0.5, 0.4], "flat")}<p>${esc(text)}${more ? ` ${more}` : ""}</p></div>`;
 /** 여섯이 선반 위에 나란히 선 장식. look은 모두가 보는 쪽 */
 export const row6 = (mood: string, look: [number, number] = [0, 0.2]) => `<div class="six" aria-hidden="true">${AIS.map((_, i) => portrait(i, look, mood)).join("")}</div>`;
 
@@ -79,6 +81,8 @@ export function watchers(v: Videos, list: Topic[]): string {
 }
 /** 답 하나가 칸 하나. 영상을 근거로 들었으면 채운다 */
 const reel = (g: Gap) => `<i class="reel" role="img" aria-label="답 ${g.asked}개 중 ${g.cited}개가 영상을 근거로 듦">${g.answers.map((x) => `<b${x ? ' class="on"' : ""}></b>`).join("")}</i>`;
+/** 고른 주제의 답을 필름 칸으로. 아래 한 문장(spot)과 같은 수다. 잰 답이 없으면 그리지 않는다 */
+export const tape = (v: Videos, t: Topic) => { const g = gap(v, t.slug); return g.asked ? reel(g) : ""; };
 /** 고른 주제가 빈자리인지 한 줄로 */
 export function spot(v: Videos, t: Topic): string {
   const g = gap(v, t.slug), seen = `구글의 두 AI 답 ${g.asked}개 중 ${g.cited}개가 유튜브를 인용했`;
@@ -111,7 +115,7 @@ export function trial(t: Topic): string {
 export function shown(v: Videos, t: Topic): string {
   const list = shelf(v, t.slug), weeks = tally(v).weeks;
   const row = (c: (typeof list)[number]) => `<li><a href="https://youtu.be/${c.id}" target="_blank" rel="noreferrer">${esc(c.title)}</a><span>${c.shorts ? "숏츠, " : ""}${c.ais.join(", ")}가 ${c.times > 1 ? `${c.times}번 ` : ""}근거로 듦 ${link(t, `${day(c.week)} 주 질문 보기`)}</span></li>`;
-  return `<h3>${esc(t.label)} 답이 근거로 든 영상${list.length ? ` ${list.length}편` : ""}</h3>${list.length ? `<ul class="films">${list.slice(0, 4).map(row).join("")}</ul>${list.length > 4 ? `<details><summary>나머지 ${list.length - 4}편</summary><ul class="films">${list.slice(4).map(row).join("")}</ul></details>` : ""}` : `<p class="empty">${esc(notice.noVideo(t.label, weeks))} ${link(t, "GenRank.com 질문 보기")}</p>`}`;
+  return `<h3>${esc(t.label)} 답이 근거로 든 영상${list.length ? ` ${list.length}편` : ""}</h3>${list.length ? `<ul class="films">${list.slice(0, 4).map(row).join("")}</ul>${list.length > 4 ? `<details><summary>나머지 ${list.length - 4}편</summary><ul class="films">${list.slice(4).map(row).join("")}</ul></details>` : ""}` : vacant(4, notice.noVideo(t.label, weeks), link(t, "GenRank.com 질문 보기"))}`;
 }
 /** 주제마다 이번 주 이야기를 몇 글자로 */
 function kind(t: Topic): string {
@@ -133,7 +137,7 @@ export function render(all: Topic[], slug: string | null, base: string, v: Video
 <div class="room studio" id="studio"${on("studio")}>
 <div class="hero"><p class="kicker">내일 올릴 숏츠가 없는 밤, 카메라만 켜세요</p><h1>${headline(slug ? t.label : null)}</h1><ol class="how" aria-label="쓰는 순서"><li>찍기 누르기</li><li>빈손 들기</li><li>올리기</li></ol></div>
 <div class="view"><div class="screen"><canvas id="stage" width="540" height="960" aria-label="${esc(t.label)} 영상 미리 보기"></canvas><img id="poster" src="${base}cover/${t.slug}.webp" alt="AI 여섯이 ${esc(t.label)} 1등 팻말을 든 장면" width="540" height="960"><div class="tabs" role="group" aria-label="미리 보기 고르기"><button type="button" id="with" aria-pressed="true"><span>같이 찍은 견본</span></button><button type="button" id="alone" aria-pressed="false"><span>영상만</span></button></div><button type="button" id="play" data-state="mute" aria-label="소리 켜고 보기">${ICON.mute}${ICON.stop}${ICON.again}</button></div></div>
-<div class="pick"><h2 class="sr">주제 고르기</h2><div class="today" id="topics"><span>오늘 찍을 주제</span><button type="button" id="more" aria-haspopup="dialog"><b id="topic-name">${esc(t.label)}</b><em>바꾸기</em></button></div><p class="find"><span id="spot">${spot(v, t)}</span> <span id="from">${from(t)}</span></p><p id="part" hidden></p></div>
+<div class="pick"><h2 class="sr">주제 고르기</h2><div class="today" id="topics"><span>오늘 찍을 주제</span><button type="button" id="more" aria-haspopup="dialog"><b id="topic-name">${esc(t.label)}</b><em>바꾸기</em><span id="tape">${tape(v, t)}</span></button></div><p class="find"><span id="spot">${spot(v, t)}</span> <span id="from">${from(t)}</span></p><p id="part" hidden></p></div>
 <div class="make"><p id="note" role="status"></p><div id="bar" hidden><progress max="1" value="0"></progress><button type="button" id="cancel">그만두기</button></div><button type="button" id="shoot">${ICON.cam}<span>AI 여섯이랑 같이 찍기</span></button><button type="button" id="save">영상만 받기</button></div>
 ${wager(next)}
 <div class="about"><p class="line"><b>대본 첫 줄</b><span id="hook">${esc(hook(facts(t), t.label))}</span> <span class="at" id="hook-from">${at(t)}</span></p></div>
@@ -149,13 +153,13 @@ ${notebook()}
 <div class="room page" id="gaps"${on("gaps")}>
 <p class="kicker">어디에 올릴까요</p>${empties(v, list, base, "h1")}
 <section class="who" id="who">${watchers(v, list)}</section>
-<form id="track"><h2><label for="mine-url">올린 영상을 지켜볼까요?</label></h2><p>주소를 넣어 두면, 새 답이 들어온 뒤 다시 왔을 때 AI가 근거로 들었는지 먼저 알려 드려요. 다음 답은 ${day(next)} 월요일이에요.</p><div><input id="mine-url" inputmode="url" autocomplete="off" placeholder="유튜브 주소"><button>지켜보기</button></div><p id="track-note" role="status"></p><ul id="tracked"></ul></form>
+<form id="track"><h2><label for="mine-url">올린 영상을 지켜볼까요?</label></h2><p>주소를 넣어 두면, 새 답이 들어온 뒤 다시 왔을 때 AI가 근거로 들었는지 먼저 알려 드려요. 다음 답은 ${day(next)} 월요일이에요.</p><div><input id="mine-url" inputmode="url" autocomplete="off" placeholder="유튜브 주소"><button>지켜보기</button></div><p id="track-note" role="status"></p><div id="track-none">${vacant(2, notice.noTrack)}</div><ul id="tracked"></ul></form>
 </div>
 <div class="room page" id="oracle"${on("oracle")}>
 <p class="kicker">월요일마다 새 답이 들어와요</p><h1>다음 주, 누가 답을 바꿀까요</h1>
 <p class="lede"><b class="sign">${day(next)} 월요일</b> <span id="next-note">새 답이 들어오는 날이에요. 예언을 걸어 두면 이날 맞았는지 알려 드리고, 그 결과로 2편을 찍어요.</span></p>
 <p><a class="cta2" id="to-vow" href="${href(t)}">${esc(t.label)} 예언하러 가기</a></p>
-<section id="record" hidden><h2>내 예언 기록</h2><p id="score"></p><ul id="vows"></ul></section>
+<section id="record"><h2>내 예언 기록</h2><div id="vow-none">${vacant(3, notice.noVow(next))}</div><p id="score" hidden></p><ul id="vows"></ul></section>
 <section id="try">${trial(t)}</section>
 <section id="week">${row6("o", [0.5, -0.3])}${finding(all, h)}<p><button type="button" id="remind" class="plain">새 답이 들어오는 날 달력에 넣기</button></p></section>
 </div>

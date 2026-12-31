@@ -54,6 +54,9 @@ for (const p of pages) {
   if (!/id="wager"><b class="sign">\d+월 \d+일 월요일<\/b>[\s\S]*?id="to-bet"/.test(t)) no("첫 화면에 다음 답이 들어오는 날과 예언으로 가는 길이 없음");
   if (!/<ol class="how"[^>]*>(<li>[^<]+<\/li>){3}<\/ol>/.test(t) || !/id="more"[^>]*><b id="topic-name">[^<]+<\/b>/.test(t)) no("첫 화면에 쓰는 순서나 골라 둔 주제가 없음");
   { const s = t.slice(t.indexOf('id="studio"'), t.indexOf('id="gaps"')); if ((s.match(/class="bets"/g)?.length ?? 0) !== 1 || s.indexOf('id="shoot"') > s.indexOf('id="vow"') || s.indexOf('id="vow"') > s.indexOf('id="book"')) no("찍기 방의 차례가 다름: 찍기 단추, 예언 판 하나, 수첩"); }
+  // 처음 온 사람에게 비어 있는 자리(예언 기록, 지켜보는 영상)는 빈칸이 아니라 안내로 보인다. 필름 칸의 수는 옆 문장의 답 수와 같다
+  if (!/id="vow-none"><div class="vacant">[\s\S]*?아직 건 예언이 없어요/.test(t) || !/id="track-none"><div class="vacant">[\s\S]*?아직 지켜보는 영상이 없어요/.test(t)) no("비어 있는 자리에 안내가 없음");
+  { const n = Number(spotAt.match(/구글의 두 AI 답 (\d+)개/)?.[1] ?? 0), cells = (spotAt.match(/<span id="tape">([\s\S]*?)<\/span>/)?.[1].match(/<b[ >]/g) ?? []).length; if (cells !== n) no(`필름 칸 ${cells}개가 답 ${n}개와 다름`); }
   if (!/id="book"[\s\S]*?내 수첩[\s\S]*?1등이 바뀌었는지/.test(t)) no("첫 화면에 내 수첩이 없음");
   // 방 셋 가운데 그 주소의 방 하나만 열려 있다
   const want = p === "dist/gaps/index.html" ? "gaps" : p === "dist/oracle/index.html" ? "oracle" : "studio", shownRooms = [...t.matchAll(/<div class="room[^"]*" id="(\w+)"( hidden)?>/g)].filter((m) => !m[2]).map((m) => m[1]);

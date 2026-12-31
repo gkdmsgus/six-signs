@@ -8,7 +8,7 @@ import { judge, lapsed, moved, type History, type Judged, type Vow } from "./ora
 import { applyMeta, metaFor } from "./meta.ts";
 import { first, second } from "./scene.ts";
 import { cited, lead, recent, tally, videoId, type Videos } from "./videos.ts";
-import { answers, at as askAt, bets, from, headline, lineup, MINE_EMPTY, named, render, shown, spot, trial, WAGER, type Room } from "./view.ts";
+import { answers, at as askAt, bets, from, headline, lineup, MINE_EMPTY, named, render, shown, spot, tape, trial, vacant, WAGER, type Room } from "./view.ts";
 import { AIS, ask, day, facts, hook, josa, post, vow, type Topic } from "./story.ts";
 import "./style.css";
 
@@ -76,7 +76,7 @@ function pick(t: Topic, push = true) {
   for (const a of document.querySelectorAll<HTMLElement>("#sheet .go")) if (a.dataset.slug === t.slug) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
   $("topic-name").textContent = t.label;
   $("studio").querySelector("h1")!.innerHTML = headline(t.label); stage.setAttribute("aria-label", `${t.label} 영상 미리 보기`);
-  mine.placeholder = `예: ${facts(t).groups[0][0]}`; $("hook").textContent = hook(facts(t), t.label); $("said").innerHTML = answers(t); $("shown").innerHTML = shown(videos, t); $("spot").innerHTML = spot(videos, t); $("betting").innerHTML = bets(past, t); drawTrial(); drawVow(); drawPart(); $("from").innerHTML = from(t); $("hook-from").innerHTML = askAt(t);
+  mine.placeholder = `예: ${facts(t).groups[0][0]}`; $("hook").textContent = hook(facts(t), t.label); $("said").innerHTML = answers(t); $("shown").innerHTML = shown(videos, t); $("spot").innerHTML = spot(videos, t); $("tape").innerHTML = tape(videos, t); $("betting").innerHTML = bets(past, t); drawTrial(); drawVow(); drawPart(); $("from").innerHTML = from(t); $("hook-from").innerHTML = askAt(t);
   Object.assign($<HTMLAnchorElement>("to-vow"), { href: `${BASE}t/${t.slug}/`, textContent: `${t.label} 예언하러 가기` });
   if (push) visit(`${BASE}t/${t.slug}/`); if (room === "studio") retitle(); void build();
 }
@@ -185,7 +185,7 @@ function drawNext() {
 }
 function drawRecord() {
   drawNext();
-  const s = score(), all2 = vows(); $("record").hidden = !all2.length; $("score").textContent = s.all ? `${s.all}번 중 ${s.hit}번 맞혔어요.` : "아직 결과가 나온 예언이 없어요.";
+  const s = score(), all2 = vows(); $("score").hidden = !all2.length; $("vow-none").hidden = !!all2.length; $("vow-none").innerHTML = vacant(3, notice.noVow(upcoming(topic.week, new Date()).toISOString().slice(0, 10))); $("score").textContent = s.all ? `${s.all}번 중 ${s.hit}번 맞혔어요.` : "아직 결과가 나온 예언이 없어요.";
   $("vows").replaceChildren(...all2.map((v) => {
     const j = judge(past, v), li = document.createElement("li"), when = `${day(v.week)} 주 ${tellOf(v)}`; li.append(Object.assign(document.createElement("b"), { textContent: `${when}, ${who(v.pick)}` }), Object.assign(document.createElement("span"), { textContent: !j ? lapsed(past, v) ? notice.lapsed : nextLook(v.week) > new Date() ? `${day(nextLook(v.week).toISOString().slice(0, 10))} 월요일에 확인` : "새 답을 기다리는 중" : j.hit === null ? notice.void : j.hit ? "맞음" : "빗나감", className: j?.hit ? "hit" : "" }), cite(v.slug, j ? j.next : v.week));
     if (j && j.hit !== null && all.some((x) => x.slug === v.slug)) li.append(button(`${(v.ep ?? 1) + 1}편 만들기`, () => showPart({ v, j, trial: false }), "plain")); return li;
@@ -261,6 +261,7 @@ const hits = (id: string) => cited(whole).filter((c) => c.id === id), newest = t
 const label = (slug: string) => all.find((t) => t.slug === slug)?.label ?? "";
 const told = (id: string) => { const h = hits(id); return h.length ? `${day(h[0].week)} 주 ${h[0].ai}의 ${label(h[0].slug)} 답에 근거로 나왔어요${h.length > 1 ? ` (모두 ${h.length}번)` : ""}` : `아직 질문 ${tally(videos).questions}개의 답에 나오지 않았어요`; };
 function drawTracks() {
+  $("track-none").hidden = !!tracks().length;
   $("tracked").replaceChildren(...tracks().map((x) => { const li = document.createElement("li"), a = Object.assign(document.createElement("a"), { href: `https://youtu.be/${x.id}`, textContent: videos.titles[x.id] ?? x.url, target: "_blank", rel: "noreferrer" }), b = Object.assign(document.createElement("button"), { type: "button", textContent: "그만 보기", className: "plain" }), s = Object.assign(document.createElement("span"), { textContent: told(x.id) }); b.onclick = () => { keep(tracks().filter((y) => y.id !== x.id)); drawTracks(); }; const h = hits(x.id)[0]; if (h) s.append(" ", cite(h.slug, h.week)); li.append(a, s, b); return li; }));
 }
 /** 주소를 받아 지켜보기에 넣고, 화면에 띄울 말을 돌려준다 */
